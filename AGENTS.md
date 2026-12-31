@@ -66,11 +66,11 @@ catalog schema documentation lives at `../docs/schema.md` and
     `EmptyState`, `Select`/`SelectItem`, `Switch`, `ToggleGroup`/`ToggleItem`,
     `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Popover`.
   - `charts/charts-page.tsx`, `charts-builder.tsx`, `filter-row.tsx`,
-    `result-filter-row.tsx`, `star-rating-filter.tsx`, `year-date-filter.tsx`,
+    `star-rating-filter.tsx`, `year-date-filter.tsx`,
     `export-status-filter.tsx`, `metadata-filters.tsx`,
     `camera-lens-filter.tsx`, `exif-range-filter.tsx`, `stats-chart.tsx`,
     `stats-table.tsx` — common + metadata + custom query filters, chart
-    display options/result filters, Recharts chart/table display. Camera/lens
+    display options, Recharts chart/table display. Camera/lens
     multi-select listboxes and numeric EXIF sliders sit in a default-closed
     `Metadata` `Collapsible` below the common filter row in a 3-column grid.
   - `charts/` common filter controls map to fixed filter clause IDs
@@ -278,6 +278,8 @@ Example (current `Select`):
 - `Input` — styled `<input>` accepting all native input props/ref.
 - `Card`, `CardTitle`, `CardDescription` — card shell + heading/description
   typography.
+- `SectionHeading` — uppercase section label with a trailing divider line
+  (same style as the `Collapsible` trigger, without the chevron).
 - `Alert` — error alert (`role="alert"`, error styling).
 - `EmptyState` — dashed empty-state container (pass padding/margin via
   `className`).
@@ -460,24 +462,24 @@ categories/series. Compilation/execution is memoized in `ChartsBuilder` on
     Group by (excluding same as X) — followed by the chart display row:
     Bar/Line/Area toggle (Radix ToggleGroup), Stack series switch (bar/area
     with grouping; disabled for line), Normalize to 100% switch (requires
-    grouping), all vertically centered. Below a divider is the filter section:
-    a compact single-line row of common filter controls (star rating, export
-    status, year/date) with the right-aligned "Add filter" button, then a
-    default-closed `Metadata` collapsible panel in three equal columns (camera
-    multi-select listbox, lens multi-select listbox, numeric EXIF third-stop
-    range sliders for focal length, aperture, shutter speed, ISO; each slider
-    label sits above its slider and its value text has `min-w-20` to prevent
-    layout shift), then custom filter rows only when present (no empty
-    placeholder). Custom rows support add/remove, property-aware
-    operators/inputs (select for static/distinct options, number/date/text
-    inputs, between pairs, unary is-set operators). Current UI exposes all
-    filter operators except `in`/`notIn` (supported by compiler for future
-    multi-select UI). Common `between` filters support null/empty bounds as
-    unbounded on that side.
-  - Result filters card: generic Result filters list (add/remove rows with
-    kind select + N input; currently At least N results or Top N categories),
-    with no empty placeholder. All post-query transforms live here, separate
-    from SQL filters.
+    grouping), and a right-aligned "Show items with at least [N] results"
+    switch + positive-integer input (maps to a `minResults` result filter,
+    default checked with N=1; input disabled when unchecked), all vertically
+    centered. Below a `Filters` `SectionHeading` divider is the filter
+    section: a compact single-line row of common filter controls (star
+    rating, export status, year/date) with the right-aligned "Add filter"
+    button, then a default-closed `Metadata` collapsible panel in three equal
+    columns (camera multi-select listbox, lens multi-select listbox, numeric
+    EXIF third-stop range sliders for focal length, aperture, shutter speed,
+    ISO; each slider label sits above its slider and its value text has
+    `min-w-20` to prevent layout shift), then custom filter rows only when
+    present (no empty placeholder). Custom rows support add/remove,
+    property-aware operators/inputs (select for static/distinct options,
+    number/date/text inputs, between pairs, unary is-set operators). Current
+    UI exposes all filter operators except `in`/`notIn` (supported by compiler
+    for future multi-select UI). Common `between` filters support null/empty
+    bounds as unbounded on that side. The underlying generic `resultFilters`
+    store/engine pipeline (including `topN`) remains in place for future UI.
   - Results: Chart/Table tabs (Radix Tabs); error/empty/loading states; chart
     component uses Recharts, table is a scrollable numeric table.
 - Dashboard `/` remains as the simple upload + total/camera/lens overview.

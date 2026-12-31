@@ -99,6 +99,31 @@ const SHUTTER_APEX_LEVELS: readonly number[] = [
   ...SHUTTER_FAST_DENOMINATORS.map((denominator) => Math.log2(denominator)),
 ];
 
+// Conventional photographic aperture f-numbers from f/1 through f/22.
+const APERTURE_CONVENTIONAL_LEVELS = [
+  1, 1.1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.5, 2.8, 3.2, 3.5, 4, 4.5, 5, 5.6,
+  6.3, 7.1, 8, 9, 10, 11, 13, 14, 16, 18, 20, 22,
+] as const;
+
+// Stored aperture is EXIF ApertureValue (APEX) = 2 * log2(f-number).
+// Below f/1 and above f/22 continue the geometric third-stop ladder.
+const APERTURE_BELOW_STOPS = Array.from(
+  { length: 12 },
+  (_, index) => (-(12 - index)) / 3,
+);
+const APERTURE_COMMON_APEX = APERTURE_CONVENTIONAL_LEVELS.map(
+  (fNumber) => 2 * Math.log2(fNumber),
+);
+const APERTURE_ABOVE_STOPS = Array.from(
+  { length: 24 },
+  (_, index) => (28 + index) / 3,
+);
+const APERTURE_APEX_LEVELS: readonly number[] = [
+  ...APERTURE_BELOW_STOPS,
+  ...APERTURE_COMMON_APEX,
+  ...APERTURE_ABOVE_STOPS,
+];
+
 const ISO_CONVENTIONAL_LEVELS = [
   25, 32, 40, 50, 64, 80, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800,
   1000, 1250, 1600, 2000, 3200, 4000, 5000, 6400, 8000, 10000, 12800, 16000,
@@ -147,11 +172,26 @@ export const STOP_SCALES: Record<ExifRangeKey, StopScale> = {
     key: "aperture",
     propertyId: "aperture",
     label: "Aperture",
-    toStop: (aperture) => 6 * Math.log2(aperture),
-    fromStop: (stop) => 2 ** (stop / 6),
-    format: (aperture) => {
-      const truncated = Math.floor(aperture * 10 + 1e-9) / 10;
-      return `f/${truncated.toFixed(1)}`;
+    toStop: (apex) => coordinateFromLevels(APERTURE_APEX_LEVELS, apex),
+    fromStop: (stop) => valueFromLevels(APERTURE_APEX_LEVELS, stop),
+    format: (apex) => {
+      const fNumber = 2 ** (apex / 2);
+      if (fNumber < 1 - 1e-6) {
+        const truncated = Math.floor(fNumber * 100 + 1e-9) / 100;
+        return `f/${truncated.toFixed(2)}`;
+      }
+      if (fNumber > 22 + 1e-6) {
+        return `f/${Math.floor(fNumber + 1e-9)}`;
+      }
+      const conventional = APERTURE_CONVENTIONAL_LEVELS.find(
+        (value) => Math.abs(2 * Math.log2(value) - apex) < 1e-4,
+      );
+      if (conventional !== undefined) {
+        return Number.isInteger(conventional)
+          ? `f/${conventional}`
+          : `f/${conventional.toFixed(1)}`;
+      }
+      return `f/${Math.floor(fNumber + 1e-9)}`;
     },
   },
   shutterSpeed: {

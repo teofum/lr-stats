@@ -223,7 +223,8 @@ Example (current `Select`):
 - `Collapsible` — Radix Collapsible wrapper taking a `title` and children;
   default-closed unless `defaultOpen` is set.
 - `MultiSelectListbox` — compact scrollable multi-select listbox (`h-36`,
-  ~5–6 rows visible) with `role="listbox"`/`role="option"` semantics.
+  ~5–6 rows visible) with `role="listbox"`/`role="option"` semantics; selected
+  rows only brighten text (plus filled checkbox) with no row background.
 - `Input` — styled `<input>` accepting all native input props/ref.
 - `Card`, `CardTitle`, `CardDescription` — card shell + heading/description
   typography.
@@ -409,7 +410,9 @@ categories/series. Compilation/execution is memoized in `ChartsBuilder` on
     top (star rating, export status, year/date), then a default-closed
     `Metadata` collapsible panel in three equal columns (camera multi-select
     listbox, lens multi-select listbox, numeric EXIF third-stop range sliders
-    for focal length, aperture, shutter speed, ISO), then custom filter rows
+    for focal length, aperture, shutter speed, ISO; each slider label sits
+    above its slider and its value text has `min-w-20` to prevent layout
+    shift), then custom filter rows
     only when present (no empty placeholder). Custom rows support add/remove,
     property-aware operators/inputs (select for static/distinct options,
     number/date/text inputs, between pairs, unary is-set operators). Current

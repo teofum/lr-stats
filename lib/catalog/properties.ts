@@ -266,7 +266,8 @@ export const PROPERTIES = {
   },
   aperture: {
     id: "aperture",
-    label: "Aperture (f-number)",
+    label: "Aperture",
+    description: "APEX (ApertureValue) = 2*log2(f-number)",
     category: "exif",
     type: "number",
     expression: "exif.aperture",

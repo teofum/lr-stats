@@ -42,7 +42,7 @@ export default function CameraLensFilter({
 
   return (
     <div className="min-w-0">
-      <h3 className="mb-1.5 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+      <h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
         {label}
       </h3>
       <MultiSelectListbox

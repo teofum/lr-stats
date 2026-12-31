@@ -33,9 +33,15 @@ export {
 export { executeQueryPlan, executeSql } from "./engine";
 export { buildChartData } from "./chart-data";
 export { queryPropertyOptions } from "./facets";
+export {
+  RESULT_FILTER_KINDS,
+  applyResultFilters,
+  type ResultFilterKindOption,
+} from "./result-filters";
 export type {
   ChartData,
   ChartDatum,
+  ChartDisplayOptions,
   ChartSeries,
   ChartType,
   FilterClause,
@@ -52,6 +58,8 @@ export type {
   QueryTableColumn,
   QueryTableData,
   RawQueryResult,
+  ResultFilter,
+  ResultFilterKind,
   SqlParam,
   SqlQuery,
   StatsQuery,

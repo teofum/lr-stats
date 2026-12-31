@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -27,24 +29,80 @@ const CHART_COLORS = [
   "#6366f1",
 ];
 
-const TOOLTIP_STYLE = {
-  backgroundColor: "#18181b",
-  borderColor: "#3f3f46",
-  borderRadius: "8px",
-  color: "#fafafa",
-  fontSize: "12px",
-};
+interface TooltipEntry {
+  name?: string | number;
+  value?: number | string;
+  color?: string;
+  dataKey?: string | number;
+}
+
+interface ChartTooltipProps {
+  active?: boolean;
+  payload?: TooltipEntry[];
+  label?: string | number;
+  formatValue: (value: number) => string;
+}
+
+function ChartTooltip({
+  active,
+  payload,
+  label,
+  formatValue,
+}: ChartTooltipProps) {
+  if (!active || !payload || payload.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-zinc-100 shadow-lg">
+      {label !== undefined && (
+        <p className="mb-1.5 font-semibold text-zinc-100">{label}</p>
+      )}
+      <ul className="space-y-1">
+        {payload.map((item, index) => (
+          <li
+            key={`${item.dataKey ?? item.name ?? index}`}
+            className="flex items-center justify-between gap-4"
+          >
+            <span className="flex items-center gap-1.5 text-zinc-300">
+              <span
+                className="h-2 w-2 shrink-0 rounded-full"
+                style={{ backgroundColor: item.color ?? "#a1a1aa" }}
+              />
+              {item.name ?? item.dataKey ?? "Value"}
+            </span>
+            <span className="font-mono tabular-nums text-zinc-100">
+              {typeof item.value === "number"
+                ? formatValue(item.value)
+                : String(item.value ?? "—")}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 interface StatsChartProps {
   chartData: ChartData;
 }
 
 export default function StatsChart({ chartData }: StatsChartProps) {
-  const { data, series, xLabel, yLabel, yDecimals, chartType, stacked } =
-    chartData;
+  const {
+    data,
+    series,
+    xLabel,
+    yLabel,
+    yDecimals,
+    chartType,
+    stacked,
+    normalized,
+  } = chartData;
   const formatter = new Intl.NumberFormat(undefined, {
     maximumFractionDigits: yDecimals,
   });
+  const formatValue = (value: number) =>
+    normalized ? `${formatter.format(value)}%` : formatter.format(value);
   const angled = data.length > 6;
   const tickInterval = data.length > 18 ? "preserveStartEnd" : 0;
 
@@ -68,7 +126,7 @@ export default function StatsChart({ chartData }: StatsChartProps) {
       tick={{ fontSize: 11, fill: "currentColor" }}
       tickLine={false}
       axisLine={{ stroke: "currentColor" }}
-      tickFormatter={(value: number) => formatter.format(value)}
+      tickFormatter={(value: number) => formatValue(value)}
     />
   );
   const grid = (
@@ -80,10 +138,13 @@ export default function StatsChart({ chartData }: StatsChartProps) {
   );
   const tooltip = (
     <Tooltip
-      cursor={{ fill: "rgba(161, 161, 170, 0.12)" }}
-      contentStyle={TOOLTIP_STYLE}
-      labelStyle={{ color: "#fafafa", fontWeight: 600 }}
+      cursor={
+        chartType === "bar"
+          ? { fill: "rgba(161, 161, 170, 0.12)" }
+          : { stroke: "rgba(161, 161, 170, 0.4)", strokeWidth: 1 }
+      }
       wrapperStyle={{ outline: "none" }}
+      content={<ChartTooltip formatValue={formatValue} />}
     />
   );
   const legend = (
@@ -121,6 +182,35 @@ export default function StatsChart({ chartData }: StatsChartProps) {
                 />
               ))}
             </LineChart>
+          ) : chartType === "area" ? (
+            <AreaChart
+              data={data}
+              margin={{ top: 8, right: 16, bottom: 8, left: 8 }}
+            >
+              {grid}
+              {xAxis}
+              {yAxis}
+              {tooltip}
+              {legend}
+              {series.map((entry, index) => {
+                const color = CHART_COLORS[index % CHART_COLORS.length];
+                return (
+                  <Area
+                    key={entry.key}
+                    type="monotone"
+                    dataKey={entry.key}
+                    name={entry.label}
+                    stroke={color}
+                    fill={color}
+                    fillOpacity={stacked ? 0.35 : 0.18}
+                    strokeWidth={2}
+                    stackId={stacked ? "stack" : undefined}
+                    dot={data.length <= 24 ? { r: 2, strokeWidth: 0 } : false}
+                    activeDot={{ r: 4 }}
+                  />
+                );
+              })}
+            </AreaChart>
           ) : (
             <BarChart
               data={data}

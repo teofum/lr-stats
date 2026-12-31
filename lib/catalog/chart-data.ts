@@ -3,6 +3,7 @@ import {
   getProperty,
   type PropertyDefinition,
 } from "./properties";
+import { applyResultFilters } from "./result-filters";
 import type {
   ChartData,
   ChartDatum,
@@ -68,13 +69,11 @@ export function buildChartData(
   const result =
     results.find((entry) => entry.key === "stats") ?? results[0] ?? null;
   const rawRows = result?.rows ?? [];
-  const { x, y, groupBy, chartType, stacked } = plan.meta;
+  const { x, y, groupBy, display } = plan.meta;
 
   const xBuckets = new Map<string, CategoryBucket>();
-  const groupMeta = new Map<
-    string,
-    { raw: unknown; label: string; total: number }
-  >();
+  const groupRawByKey = new Map<string, unknown>();
+  const groupLabelByKey = new Map<string, string>();
 
   for (const row of rawRows) {
     const rawX = row.x_value;
@@ -99,17 +98,9 @@ export function buildChartData(
 
     if (groupBy) {
       const groupKey = valueKey(rawGroup);
-      let groupInfo = groupMeta.get(groupKey);
-      if (!groupInfo) {
-        groupInfo = {
-          raw: rawGroup,
-          label: formatValueForMeta(groupBy, rawGroup),
-          total: 0,
-        };
-        groupMeta.set(groupKey, groupInfo);
-      }
-      if (metricValue !== null) {
-        groupInfo.total += metricValue;
+      if (!groupRawByKey.has(groupKey)) {
+        groupRawByKey.set(groupKey, rawGroup);
+        groupLabelByKey.set(groupKey, formatValueForMeta(groupBy, rawGroup));
       }
       xBucket.values.set(groupKey, metricValue);
     } else {
@@ -117,7 +108,34 @@ export function buildChartData(
     }
   }
 
-  const xList = [...xBuckets.values()].sort((a, b) => {
+  // Post-query result filters act on category totals before sorting/normalizing.
+  let xList = applyResultFilters([...xBuckets.values()], display.resultFilters);
+
+  // Recompute group/series totals from the categories that survived filtering.
+  const groupMeta = new Map<
+    string,
+    { raw: unknown; label: string; total: number }
+  >();
+  if (groupBy) {
+    for (const bucket of xList) {
+      for (const [groupKey, value] of bucket.values.entries()) {
+        let info = groupMeta.get(groupKey);
+        if (!info) {
+          info = {
+            raw: groupRawByKey.get(groupKey),
+            label: groupLabelByKey.get(groupKey) ?? "Unknown",
+            total: 0,
+          };
+          groupMeta.set(groupKey, info);
+        }
+        if (value !== null) {
+          info.total += value;
+        }
+      }
+    }
+  }
+
+  xList = [...xList].sort((a, b) => {
     if (x.sort === "count") {
       return b.total - a.total || a.label.localeCompare(b.label);
     }
@@ -137,19 +155,41 @@ export function buildChartData(
       }
       return compareRawValues(a.raw, b.raw, groupBy.type);
     });
-    groups.forEach(([groupKey, info], index) => {
+    groups.forEach(([groupKey], index) => {
       const seriesKey = `series_${index}`;
       groupKeyToSeries.set(groupKey, seriesKey);
-      series.push({ key: seriesKey, label: info.label });
+      series.push({ key: seriesKey, label: groupMeta.get(groupKey)!.label });
     });
   } else {
     series.push({ key: "value", label: y.label });
   }
 
+  const shouldNormalize = display.normalized && groupBy !== null;
   const emptyValue = y.metric === "count" ? 0 : null;
+
   const data: ChartDatum[] = xList.map((bucket) => {
     const datum: ChartDatum = { x: bucket.label };
-    if (groupBy) {
+
+    if (shouldNormalize) {
+      let categoryTotal = 0;
+      for (const groupKey of groupMeta.keys()) {
+        const value = bucket.values.get(groupKey);
+        if (typeof value === "number") {
+          categoryTotal += value;
+        }
+      }
+
+      for (const groupKey of groupMeta.keys()) {
+        const seriesKey = groupKeyToSeries.get(groupKey);
+        if (!seriesKey) {
+          continue;
+        }
+        const value = bucket.values.get(groupKey);
+        const numeric = typeof value === "number" ? value : 0;
+        datum[seriesKey] =
+          categoryTotal > 0 ? (numeric / categoryTotal) * 100 : 0;
+      }
+    } else if (groupBy) {
       for (const groupKey of groupMeta.keys()) {
         const seriesKey = groupKeyToSeries.get(groupKey);
         if (!seriesKey) {
@@ -161,10 +201,17 @@ export function buildChartData(
     } else {
       datum.value = bucket.values.get("value") ?? emptyValue;
     }
+
     return datum;
   });
 
-  const formatter = makeNumberFormatter(y.decimals);
+  const yDecimals = shouldNormalize ? 1 : y.decimals;
+  const formatter = makeNumberFormatter(yDecimals);
+  const formatMetric = (value: number): string =>
+    shouldNormalize
+      ? `${formatter.format(value)}%`
+      : formatter.format(value);
+
   const tableColumns = [
     { key: "x", label: x.label, align: "left" as const },
     ...series.map((entry) => ({
@@ -180,7 +227,7 @@ export function buildChartData(
     for (const entry of series) {
       const value = datum[entry.key];
       tableRow[entry.key] =
-        typeof value === "number" ? formatter.format(value) : null;
+        typeof value === "number" ? formatMetric(value) : null;
     }
     return tableRow;
   });
@@ -191,8 +238,9 @@ export function buildChartData(
     table: { columns: tableColumns, rows: tableRows },
     xLabel: x.label,
     yLabel: y.label,
-    yDecimals: y.decimals,
-    chartType,
-    stacked,
+    yDecimals,
+    chartType: display.chartType,
+    stacked: display.stacked,
+    normalized: shouldNormalize,
   };
 }

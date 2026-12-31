@@ -269,8 +269,12 @@ ORDER BY x_value ASC${groupProperty ? ", group_value ASC" : ""}
       decimals: metric.decimals,
     },
     groupBy: groupProperty ? dimensionMeta(groupProperty) : null,
-    chartType: query.chartType,
-    stacked: query.stacked,
+    display: {
+      ...query.display,
+      resultFilters: query.display.resultFilters.map((filter) => ({
+        ...filter,
+      })),
+    },
   };
 
   const compiled: SqlQuery = {

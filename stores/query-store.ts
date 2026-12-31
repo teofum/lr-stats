@@ -1,7 +1,9 @@
 import { create } from "zustand";
 import type {
+  ChartDisplayOptions,
   FilterClause,
   FilterSet,
+  ResultFilter,
   StatsQuery,
 } from "@/lib/catalog";
 
@@ -21,18 +23,22 @@ const initialQuery: StatsQuery = {
   xAxis: "captureYear",
   yAxis: "count",
   groupBy: null,
-  chartType: "bar",
-  stacked: false,
+  display: {
+    chartType: "bar",
+    stacked: false,
+    normalized: false,
+    resultFilters: [],
+  },
 };
 
-let filterCounter = 0;
+let idCounter = 0;
 
-function nextFilterId(): string {
-  filterCounter += 1;
+function nextId(prefix: string): string {
+  idCounter += 1;
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
     return crypto.randomUUID();
   }
-  return `filter-${Date.now()}-${filterCounter}`;
+  return `${prefix}-${Date.now()}-${idCounter}`;
 }
 
 interface QueryStoreState {
@@ -48,8 +54,19 @@ interface QueryStoreState {
   removeFilter: (filterSetId: string, filterId: string) => void;
   updateQuery: (
     queryId: string,
-    patch: Partial<Omit<StatsQuery, "id" | "filterSetId">>,
+    patch: Partial<Omit<StatsQuery, "id" | "filterSetId" | "display">>,
   ) => void;
+  updateDisplay: (
+    queryId: string,
+    patch: Partial<Omit<ChartDisplayOptions, "resultFilters">>,
+  ) => void;
+  addResultFilter: (queryId: string) => void;
+  updateResultFilter: (
+    queryId: string,
+    filterId: string,
+    patch: Partial<Omit<ResultFilter, "id">>,
+  ) => void;
+  removeResultFilter: (queryId: string, filterId: string) => void;
   resetQueries: () => void;
 }
 
@@ -61,12 +78,32 @@ function createInitialState() {
   };
 }
 
+function updateDisplayForQuery(
+  state: QueryStoreState,
+  queryId: string,
+  updater: (display: ChartDisplayOptions) => ChartDisplayOptions,
+) {
+  const query = state.queries[queryId];
+  if (!query) {
+    return state;
+  }
+  return {
+    queries: {
+      ...state.queries,
+      [queryId]: {
+        ...query,
+        display: updater(query.display),
+      },
+    },
+  };
+}
+
 export const useQueryStore = create<QueryStoreState>()((set) => ({
   ...createInitialState(),
 
   addFilter: (filterSetId) => {
     const newFilter: FilterClause = {
-      id: nextFilterId(),
+      id: nextId("filter"),
       property: "rating",
       operator: "gte",
       value: "3",
@@ -138,8 +175,8 @@ export const useQueryStore = create<QueryStoreState>()((set) => ({
       if (patch.xAxis && nextQuery.groupBy === patch.xAxis) {
         nextQuery.groupBy = null;
       }
-      if (patch.chartType === "line") {
-        nextQuery.stacked = false;
+      if (!nextQuery.groupBy) {
+        nextQuery.display = { ...nextQuery.display, normalized: false };
       }
       return {
         queries: {
@@ -148,6 +185,63 @@ export const useQueryStore = create<QueryStoreState>()((set) => ({
         },
       };
     });
+  },
+
+  updateDisplay: (queryId, patch) => {
+    set((state) => {
+      const query = state.queries[queryId];
+      if (!query) {
+        return state;
+      }
+      return updateDisplayForQuery(state, queryId, (display) => {
+        const nextDisplay: ChartDisplayOptions = { ...display, ...patch };
+        if (patch.chartType === "line") {
+          nextDisplay.stacked = false;
+        }
+        if (patch.normalized && !query.groupBy) {
+          nextDisplay.normalized = false;
+        }
+        return nextDisplay;
+      });
+    });
+  },
+
+  addResultFilter: (queryId) => {
+    set((state) =>
+      updateDisplayForQuery(state, queryId, (display) => ({
+        ...display,
+        resultFilters: [
+          ...display.resultFilters,
+          {
+            id: nextId("result-filter"),
+            kind: "topN",
+            value: 5,
+          },
+        ],
+      })),
+    );
+  },
+
+  updateResultFilter: (queryId, filterId, patch) => {
+    set((state) =>
+      updateDisplayForQuery(state, queryId, (display) => ({
+        ...display,
+        resultFilters: display.resultFilters.map((filter) =>
+          filter.id === filterId ? { ...filter, ...patch } : filter,
+        ),
+      })),
+    );
+  },
+
+  removeResultFilter: (queryId, filterId) => {
+    set((state) =>
+      updateDisplayForQuery(state, queryId, (display) => ({
+        ...display,
+        resultFilters: display.resultFilters.filter(
+          (filter) => filter.id !== filterId,
+        ),
+      })),
+    );
   },
 
   resetQueries: () => {

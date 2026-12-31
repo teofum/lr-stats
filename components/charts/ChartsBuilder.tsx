@@ -2,7 +2,14 @@
 
 import { useMemo, useState } from "react";
 import type { Database } from "sql.js";
-import { ChartBar, ChartColumn, ChartLine, Plus, Table2 } from "lucide-react";
+import {
+  ChartArea,
+  ChartBar,
+  ChartColumn,
+  ChartLine,
+  Plus,
+  Table2,
+} from "lucide-react";
 import { Switch, Tabs, ToggleGroup } from "radix-ui";
 import {
   AXIS_PROPERTIES,
@@ -19,6 +26,7 @@ import {
 import { useQueryStore } from "@/stores/query-store";
 import Select from "@/components/ui/Select";
 import FilterRow from "./FilterRow";
+import ResultFilterRow from "./ResultFilterRow";
 import StatsChart from "./StatsChart";
 import StatsTable from "./StatsTable";
 
@@ -31,6 +39,12 @@ const Y_AXIS_OPTIONS = METRIC_LIST.map((metric) => ({
   label: metric.label,
 }));
 
+const CHART_TYPE_OPTIONS = [
+  { value: "bar", label: "Bar", icon: ChartBar },
+  { value: "line", label: "Line", icon: ChartLine },
+  { value: "area", label: "Area", icon: ChartArea },
+] as const;
+
 interface ChartsBuilderProps {
   db: Database;
 }
@@ -41,6 +55,8 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
   const activeQueryId = useQueryStore((state) => state.activeQueryId);
   const addFilter = useQueryStore((state) => state.addFilter);
   const updateQuery = useQueryStore((state) => state.updateQuery);
+  const updateDisplay = useQueryStore((state) => state.updateDisplay);
+  const addResultFilter = useQueryStore((state) => state.addResultFilter);
   const [view, setView] = useState<"chart" | "table">("chart");
 
   const query = queries[activeQueryId];
@@ -86,6 +102,8 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
 
   const { chartData, error } = evaluation;
   const isEmpty = chartData !== null && chartData.data.length === 0;
+  const hasGroups = query.groupBy !== null;
+  const canStack = hasGroups && query.display.chartType !== "line";
 
   return (
     <div className="space-y-6">
@@ -131,11 +149,11 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
             Query settings
           </h2>
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            Choose the dimension, metric, optional grouping, and chart style.
+            Choose the dimension, metric, and optional grouping for the query.
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
             <label
               htmlFor="x-axis"
@@ -190,54 +208,138 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
               options={groupOptions}
             />
           </div>
+        </div>
+      </section>
 
+      <section className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
+        <div className="mb-4">
+          <h2 className="text-lg font-semibold tracking-tight">
+            Chart display
+          </h2>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            Control how results are charted, scaled, and filtered after the
+            query runs.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-end gap-6">
           <div className="space-y-1.5">
             <span className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
               Chart type
             </span>
             <ToggleGroup.Root
               type="single"
-              value={query.chartType}
+              value={query.display.chartType}
               onValueChange={(value) => {
                 if (value) {
-                  updateQuery(query.id, { chartType: value as ChartType });
+                  updateDisplay(query.id, { chartType: value as ChartType });
                 }
               }}
               aria-label="Chart type"
               className="flex h-9 items-center gap-1 rounded-lg border border-zinc-300 bg-white p-1 dark:border-zinc-700 dark:bg-zinc-900"
             >
-              <ToggleGroup.Item
-                value="bar"
-                className="flex h-full flex-1 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium text-zinc-600 transition-colors data-[state=on]:bg-zinc-100 data-[state=on]:text-zinc-900 dark:text-zinc-400 dark:data-[state=on]:bg-zinc-800 dark:data-[state=on]:text-zinc-50"
-              >
-                <ChartBar className="h-3.5 w-3.5" aria-hidden="true" />
-                Bar
-              </ToggleGroup.Item>
-              <ToggleGroup.Item
-                value="line"
-                className="flex h-full flex-1 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium text-zinc-600 transition-colors data-[state=on]:bg-zinc-100 data-[state=on]:text-zinc-900 dark:text-zinc-400 dark:data-[state=on]:bg-zinc-800 dark:data-[state=on]:text-zinc-50"
-              >
-                <ChartLine className="h-3.5 w-3.5" aria-hidden="true" />
-                Line
-              </ToggleGroup.Item>
+              {CHART_TYPE_OPTIONS.map((option) => {
+                const Icon = option.icon;
+                return (
+                  <ToggleGroup.Item
+                    key={option.value}
+                    value={option.value}
+                    className="flex h-full items-center justify-center gap-1.5 rounded-md px-3 text-xs font-medium text-zinc-600 transition-colors data-[state=on]:bg-zinc-100 data-[state=on]:text-zinc-900 dark:text-zinc-400 dark:data-[state=on]:bg-zinc-800 dark:data-[state=on]:text-zinc-50"
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    {option.label}
+                  </ToggleGroup.Item>
+                );
+              })}
             </ToggleGroup.Root>
           </div>
-        </div>
 
-        {query.groupBy && query.chartType === "bar" && (
-          <label className="mt-4 inline-flex cursor-pointer items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+          <label
+            className={`inline-flex items-center gap-2 pb-1.5 text-sm ${
+              canStack
+                ? "cursor-pointer text-zinc-600 dark:text-zinc-400"
+                : "cursor-not-allowed text-zinc-400 dark:text-zinc-600"
+            }`}
+          >
             <Switch.Root
-              checked={query.stacked}
+              checked={query.display.stacked}
+              disabled={!canStack}
               onCheckedChange={(checked) =>
-                updateQuery(query.id, { stacked: checked })
+                updateDisplay(query.id, { stacked: checked })
               }
-              className="relative h-5 w-9 rounded-full bg-zinc-300 transition-colors data-[state=checked]:bg-zinc-900 dark:bg-zinc-700 dark:data-[state=checked]:bg-zinc-100"
+              aria-label="Stack series"
+              className="relative h-5 w-9 rounded-full bg-zinc-300 transition-colors data-[state=checked]:bg-zinc-900 disabled:opacity-50 dark:bg-zinc-700 dark:data-[state=checked]:bg-zinc-100"
             >
               <Switch.Thumb className="block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-[18px] dark:bg-zinc-950 dark:data-[state=checked]:bg-zinc-900" />
             </Switch.Root>
             Stack series
           </label>
-        )}
+
+          <label
+            className={`inline-flex items-center gap-2 pb-1.5 text-sm ${
+              hasGroups
+                ? "cursor-pointer text-zinc-600 dark:text-zinc-400"
+                : "cursor-not-allowed text-zinc-400 dark:text-zinc-600"
+            }`}
+            title={hasGroups ? undefined : "Requires Group by"}
+          >
+            <Switch.Root
+              checked={query.display.normalized}
+              disabled={!hasGroups}
+              onCheckedChange={(checked) =>
+                updateDisplay(query.id, { normalized: checked })
+              }
+              aria-label="Normalize to percentages"
+              className="relative h-5 w-9 rounded-full bg-zinc-300 transition-colors data-[state=checked]:bg-zinc-900 disabled:opacity-50 dark:bg-zinc-700 dark:data-[state=checked]:bg-zinc-100"
+            >
+              <Switch.Thumb className="block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-[18px] dark:bg-zinc-950 dark:data-[state=checked]:bg-zinc-900" />
+            </Switch.Root>
+            Normalize to 100%
+          </label>
+        </div>
+        <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+          Normalization requires grouping and makes each X-axis category&apos;s
+          grouped values sum to 100% (useful with stacked charts). Stacking is
+          available for bar and area charts.
+        </p>
+
+        <div className="mt-6 border-t border-zinc-200 pt-5 dark:border-zinc-800">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-semibold tracking-tight">
+                Result filters
+              </h3>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                Filter categories after aggregation — e.g. keep categories with
+                at least N results or only the top N categories.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => addResultFilter(query.id)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800 shadow-sm transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add result filter
+            </button>
+          </div>
+
+          {query.display.resultFilters.length === 0 ? (
+            <p className="mt-3 rounded-lg border border-dashed border-zinc-300 px-4 py-4 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
+              No post-query result filters applied.
+            </p>
+          ) : (
+            <div className="mt-3 space-y-2">
+              {query.display.resultFilters.map((filter) => (
+                <ResultFilterRow
+                  key={filter.id}
+                  queryId={query.id}
+                  filter={filter}
+                />
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
       <section className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
@@ -252,7 +354,9 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
                 {chartData
                   ? `${chartData.data.length} ${
                       chartData.data.length === 1 ? "category" : "categories"
-                    }${query.groupBy ? ` · ${chartData.series.length} series` : ""}`
+                    }${query.groupBy ? ` · ${chartData.series.length} series` : ""}${
+                      chartData.normalized ? " · normalized" : ""
+                    }`
                   : "Adjust the query above to see results."}
               </p>
             </div>
@@ -286,7 +390,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
             </div>
           ) : isEmpty ? (
             <p className="mt-6 rounded-lg border border-dashed border-zinc-300 px-4 py-10 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-              No photos match the current filters.
+              No data matches the current filters and display options.
             </p>
           ) : chartData ? (
             <div className="mt-4">

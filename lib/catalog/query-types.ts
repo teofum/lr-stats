@@ -50,7 +50,22 @@ export type MetricId =
   | "avgAperture"
   | "avgFocalLength";
 
-export type ChartType = "bar" | "line";
+export type ChartType = "bar" | "line" | "area";
+
+export type ResultFilterKind = "minResults" | "topN";
+
+export interface ResultFilter {
+  id: string;
+  kind: ResultFilterKind;
+  value: number;
+}
+
+export interface ChartDisplayOptions {
+  chartType: ChartType;
+  stacked: boolean;
+  normalized: boolean;
+  resultFilters: ResultFilter[];
+}
 
 export interface StatsQuery {
   id: string;
@@ -59,8 +74,7 @@ export interface StatsQuery {
   xAxis: string;
   yAxis: MetricId;
   groupBy: string | null;
-  chartType: ChartType;
-  stacked: boolean;
+  display: ChartDisplayOptions;
 }
 
 export type SqlParam = string | number | null;
@@ -88,8 +102,7 @@ export interface QueryPlanMeta {
   x: QueryDimensionMeta;
   y: QueryMetricMeta;
   groupBy: QueryDimensionMeta | null;
-  chartType: ChartType;
-  stacked: boolean;
+  display: ChartDisplayOptions;
 }
 
 /**
@@ -137,4 +150,5 @@ export interface ChartData {
   yDecimals: number;
   chartType: ChartType;
   stacked: boolean;
+  normalized: boolean;
 }

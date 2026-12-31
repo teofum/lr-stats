@@ -1,6 +1,6 @@
 import type { CatalogStats } from "@/lib/catalog";
-import { Card, CardDescription } from "@/components/ui/Card";
-import BreakdownTable from "./BreakdownTable";
+import { Card, CardDescription } from "@/components/ui/card";
+import BreakdownTable from "./breakdown-table";
 
 const numberFormatter = new Intl.NumberFormat();
 

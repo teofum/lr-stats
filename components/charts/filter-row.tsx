@@ -14,9 +14,9 @@ import {
   type PropertyOption,
 } from "@/lib/catalog";
 import { useQueryStore } from "@/stores/query-store";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Select, SelectItem } from "@/components/ui/Select";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectItem } from "@/components/ui/select";
 
 const UI_OPERATORS: readonly FilterOperator[] = [
   "eq",

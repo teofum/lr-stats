@@ -51,16 +51,16 @@ catalog schema documentation lives at `../docs/schema.md` and
   - `charts/page.tsx` — stats query/chart builder page.
   - `layout.tsx` — fonts, metadata, shared `SiteHeader` navigation.
 - `components/` — React UI:
-  - `SiteHeader.tsx` — nav between Dashboard/Charts + loaded catalog indicator.
-  - `CatalogUploader.tsx` — reusable file input for `.lrcat` uploads.
-  - `CatalogStatsApp.tsx`, `StatsDashboard.tsx`, `BreakdownTable.tsx` —
+  - `site-header.tsx` — nav between Dashboard/Charts + loaded catalog indicator.
+  - `catalog-uploader.tsx` — reusable file input for `.lrcat` uploads.
+  - `catalog-stats-app.tsx`, `stats-dashboard.tsx`, `breakdown-table.tsx` —
     dashboard overview using the catalog store.
   - `ui/` — reusable generic UI components built on Tailwind + Radix:
     `Button`, `Input`, `Card`/`CardTitle`/`CardDescription`, `Alert`,
     `EmptyState`, `Select`/`SelectItem`, `Switch`, `ToggleGroup`/`ToggleItem`,
     `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`.
-  - `charts/ChartsPage.tsx`, `ChartsBuilder.tsx`, `FilterRow.tsx`,
-    `ResultFilterRow.tsx`, `StatsChart.tsx`, `StatsTable.tsx` — filter/query
+  - `charts/charts-page.tsx`, `charts-builder.tsx`, `filter-row.tsx`,
+    `Resultfilter-row.tsx`, `stats-chart.tsx`, `stats-table.tsx` — filter/query
     controls, chart display options/result filters, Recharts chart/table
     display.
 - `stores/` — Zustand client stores:
@@ -113,6 +113,9 @@ Rules:
 
 ### General rules
 
+- **File naming:** all `.ts`/`.tsx` filenames are lowercase kebab-case (e.g.
+  `filter-row.tsx`, `toggle-group.tsx`). React component exports stay
+  PascalCase (`FilterRow`, `ToggleGroup`).
 - Generic UI elements (buttons, inputs, cards, selects, switches, toggles,
   tabs, alerts, empty states, etc.) always go through `components/ui`. Do not
   re-inline their Tailwind class strings in feature components.
@@ -125,8 +128,9 @@ Rules:
   component.
 - Follow the style of the reference repos (`teofum/fumagalli.ar`
   `src/components/ui` and `teofum/node_thing` `src/ui`):
-  - Small, focused components in `components/ui`, PascalCase filenames and
-    exported component names (`Button.tsx`, `Select.tsx`, `ToggleGroup.tsx`).
+  - Small, focused components in `components/ui`; kebab-case filenames with
+    PascalCase component exports (`button.tsx` -> `Button`, `select.tsx` ->
+    `Select`, `toggle-group.tsx` -> `ToggleGroup`/`ToggleItem`).
   - Use `cn` from `classnames` to merge base + conditional + caller classes.
   - Forward refs (`forwardRef`) and pass through/rest props where sensible;
     accept `className` overrides and merge them last.
@@ -373,7 +377,7 @@ hundred categories/series), which fits Recharts' responsive React components:
 `XAxis`/`YAxis`, `Tooltip`, `Legend`, and `Bar`/`Line`/`Area` series (bar/area
 support stacking; area can overlap or stack). Normalized data displays `%` on
 axes, tooltips, and table cells via a custom shared tooltip. The adapter is
-`components/charts/StatsChart.tsx` (client-only) and consumes `ChartData`
+`components/charts/stats-chart.tsx` (client-only) and consumes `ChartData`
 produced by `lib/catalog/chart-data.ts`. Do not put SQL or query logic inside
 chart components.
 

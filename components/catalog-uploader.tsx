@@ -2,7 +2,7 @@
 
 import { Upload } from "lucide-react";
 import type { ChangeEvent } from "react";
-import { Card } from "@/components/ui/Card";
+import { Card } from "@/components/ui/card";
 
 interface CatalogUploaderProps {
   onFile: (file: File) => void;

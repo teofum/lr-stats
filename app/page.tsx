@@ -1,4 +1,4 @@
-import CatalogStatsApp from "@/components/CatalogStatsApp";
+import CatalogStatsApp from "@/components/catalog-stats-app";
 
 export default function Home() {
   return (

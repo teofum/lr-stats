@@ -1,5 +1,5 @@
 import type { BreakdownEntry } from "@/lib/catalog";
-import { Card, CardDescription, CardTitle } from "@/components/ui/Card";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 
 const numberFormatter = new Intl.NumberFormat();
 

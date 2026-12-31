@@ -7,9 +7,9 @@ import {
   type ResultFilterKind,
 } from "@/lib/catalog";
 import { useQueryStore } from "@/stores/query-store";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Select, SelectItem } from "@/components/ui/Select";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectItem } from "@/components/ui/select";
 
 const KIND_OPTIONS = RESULT_FILTER_KINDS.map((option) => ({
   value: option.value,

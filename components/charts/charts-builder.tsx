@@ -23,18 +23,18 @@ import {
   type PropertyOption,
 } from "@/lib/catalog";
 import { useQueryStore } from "@/stores/query-store";
-import { Alert } from "@/components/ui/Alert";
-import { Button } from "@/components/ui/Button";
-import { Card, CardDescription, CardTitle } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Select, SelectItem } from "@/components/ui/Select";
-import { Switch } from "@/components/ui/Switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
-import { ToggleGroup, ToggleItem } from "@/components/ui/ToggleGroup";
-import FilterRow from "./FilterRow";
-import ResultFilterRow from "./ResultFilterRow";
-import StatsChart from "./StatsChart";
-import StatsTable from "./StatsTable";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Select, SelectItem } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleItem } from "@/components/ui/toggle-group";
+import FilterRow from "./filter-row";
+import ResultFilterRow from "./result-filter-row";
+import StatsChart from "./stats-chart";
+import StatsTable from "./stats-table";
 
 const X_AXIS_OPTIONS = AXIS_PROPERTIES.map((property) => ({
   value: property.id,

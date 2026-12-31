@@ -1,34 +1,31 @@
 "use client";
 
-import { useMemo } from "react";
-import { queryCatalogStats } from "@/lib/catalog";
 import { useCatalogStore } from "@/stores/catalog-store";
-import { Alert } from "@/components/ui/Alert";
-import CatalogUploader from "./CatalogUploader";
-import StatsDashboard from "./StatsDashboard";
+import { Alert } from "@/components/ui/alert";
+import { EmptyState } from "@/components/ui/empty-state";
+import CatalogUploader from "@/components/catalog-uploader";
+import ChartsBuilder from "./charts-builder";
 
-export default function CatalogStatsApp() {
+export default function ChartsPage() {
   const db = useCatalogStore((state) => state.db);
   const fileName = useCatalogStore((state) => state.fileName);
   const status = useCatalogStore((state) => state.status);
   const error = useCatalogStore((state) => state.error);
   const loadCatalog = useCatalogStore((state) => state.loadCatalog);
 
-  const stats = useMemo(() => (db ? queryCatalogStats(db) : null), [db]);
-
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-12 sm:px-10">
+    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-6 py-10 sm:px-10">
       <header className="space-y-2">
         <p className="text-sm font-medium uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
           Lightroom Classic
         </p>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Catalog stats
+          Stats charts
         </h1>
         <p className="max-w-2xl text-zinc-600 dark:text-zinc-400">
-          Load a <code className="font-mono text-sm">.lrcat</code> file to see
-          photo counts by camera and lens. Everything runs locally in your
-          browser — the catalog is never uploaded.
+          Build flexible stats views from your catalog: filter photos, pick an X
+          and Y axis, optionally group by another property, and switch between
+          chart and table views.
         </p>
       </header>
 
@@ -40,8 +37,12 @@ export default function CatalogStatsApp() {
 
       {status === "error" && error && <Alert>{error}</Alert>}
 
-      {status === "ready" && stats && (
-        <StatsDashboard fileName={fileName} stats={stats} />
+      {status === "ready" && db ? (
+        <ChartsBuilder db={db} />
+      ) : (
+        <EmptyState className="py-10">
+          Load a Lightroom catalog above to start building stats charts.
+        </EmptyState>
       )}
     </div>
   );

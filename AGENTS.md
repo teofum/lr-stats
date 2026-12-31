@@ -37,6 +37,9 @@ catalog schema documentation lives at `../docs/schema.md` and
   `import { Dialog, Select, Popover, Tabs, Tooltip } from "radix-ui"`) —
   accessible UI primitives. Style them with Tailwind; do not introduce another
   component library unless we decide to replace this.
+- `react-aria-components` + `@internationalized/date` — styled React Aria
+  date-range picker components, currently used for the capture-date range
+  filter.
 - `recharts` — charting library (3.x). Use it for all stats charts; keep
   chart rendering behind our own adapter so query/data shaping stays
   library-agnostic.
@@ -65,7 +68,7 @@ catalog schema documentation lives at `../docs/schema.md` and
     `Button`, `Input`, `Card`/`CardTitle`/`CardDescription`, `Alert`,
     `EmptyState`, `Select`/`SelectItem`, `Switch`, `ToggleGroup`/`ToggleItem`,
     `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Popover`, `DropdownMenu`/
-    `DropdownMenuItem`, `NumberInput`, `SectionHeading`.
+    `DropdownMenuItem`, `DateRangePicker`, `NumberInput`, `SectionHeading`.
   - `charts/charts-page.tsx`, `charts-builder.tsx`, `filter-row.tsx`,
     `star-rating-filter.tsx`, `year-date-filter.tsx`,
     `export-status-filter.tsx`, `color-label-filter.tsx`, `metadata-filters.tsx`,
@@ -83,8 +86,8 @@ catalog schema documentation lives at `../docs/schema.md` and
     lists the custom filter properties and creates the new filter with the
     selected property. Star rating supports `>= /= / <=` and
     click-again-to-unrated (0); year/date toggles `none | year | date` (Radix
-    range slider bounded by data min/max year, or date between inputs where
-    empty bounds are unbounded); export status uses a multi-select ToggleGroup
+    range slider bounded by data min/max year, or React Aria date-range picker
+    storing `captureDate between [start, end]`); export status uses a multi-select ToggleGroup
     with icon tooltips where both off or both on means filter off; color label
     toggles Red/Yellow/Green/Blue/Purple/Unlabeled with colored Circle icons,
     where empty/all-selected means off. Icon ToggleItems use the square
@@ -308,6 +311,9 @@ Example (current `Select`):
   `open`/`onOpenChange`); used for the nav catalog badge uploader popover.
 - `DropdownMenu` / `DropdownMenuItem` — simplified Radix DropdownMenu wrapper
   taking `trigger` + items (`align`, `sideOffset`, `className`).
+- `DateRangePicker` — styled React Aria date-range field + popover range
+  calendar, with clear button; takes `value`/`onChange` using
+  `CalendarDate` endpoints and `aria-label`.
 
 ## State architecture (Zustand)
 

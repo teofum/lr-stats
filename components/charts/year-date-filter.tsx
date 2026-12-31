@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarDate, parseDate } from "@internationalized/date";
 import { useState } from "react";
 import {
   COMMON_FILTER_IDS,
@@ -7,7 +8,7 @@ import {
   type NumericRange,
 } from "@/lib/catalog";
 import { useQueryStore } from "@/stores/query-store";
-import { Input } from "@/components/ui/input";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { RangeSlider } from "@/components/ui/range-slider";
 import { ToggleGroup, ToggleItem } from "@/components/ui/toggle-group";
 
@@ -49,30 +50,49 @@ function getInitialYearValues(
   return bounds ? [bounds.min, bounds.max] : [0, 0];
 }
 
-function getInitialDateValues(
-  clause: FilterClause | undefined,
-): [string, string] {
-  if (clause?.property === "captureDate" && Array.isArray(clause.value)) {
-    return [
-      clause.value[0] === null || clause.value[0] === undefined
-        ? ""
-        : String(clause.value[0]),
-      clause.value[1] === null || clause.value[1] === undefined
-        ? ""
-        : String(clause.value[1]),
-    ];
+type DateRangeValue = { start: CalendarDate; end: CalendarDate };
+
+function toCalendarDate(value: unknown): CalendarDate | null {
+  if (typeof value !== "string" || value === "") {
+    return null;
   }
-  return ["", ""];
+  try {
+    return parseDate(value);
+  } catch {
+    return null;
+  }
+}
+
+function getInitialDateRange(
+  clause: FilterClause | undefined,
+  yearRange: NumericRange | null,
+): DateRangeValue | null {
+  if (clause?.property === "captureDate" && Array.isArray(clause.value)) {
+    const start = toCalendarDate(clause.value[0]);
+    const end = toCalendarDate(clause.value[1]);
+    if (start && end) {
+      return { start, end };
+    }
+    if ((start || end) && yearRange) {
+      return {
+        start: start ?? new CalendarDate(yearRange.min, 1, 1),
+        end: end ?? new CalendarDate(yearRange.max, 12, 31),
+      };
+    }
+  }
+  return null;
 }
 
 interface YearDateFilterProps {
   filterSetId: string;
   yearRange: NumericRange | null;
+  onFilterCommit?: () => void;
 }
 
 export default function YearDateFilter({
   filterSetId,
   yearRange,
+  onFilterCommit,
 }: YearDateFilterProps) {
   const filterSet = useQueryStore((state) => state.filterSets[filterSetId]);
   const upsertFilter = useQueryStore((state) => state.upsertFilter);
@@ -87,13 +107,13 @@ export default function YearDateFilter({
   const [yearValues, setYearValues] = useState<[number, number]>(() =>
     getInitialYearValues(clause, yearRange),
   );
-  const [[dateFrom, dateTo], setDateValues] = useState<[string, string]>(() =>
-    getInitialDateValues(clause),
+  const [dateRange, setDateRange] = useState<DateRangeValue | null>(() =>
+    getInitialDateRange(clause, yearRange),
   );
 
-  function setDateFilter(nextFrom: string, nextTo: string) {
-    setDateValues([nextFrom, nextTo]);
-    if (nextFrom === "" && nextTo === "") {
+  function setDateFilter(nextRange: DateRangeValue | null) {
+    setDateRange(nextRange);
+    if (!nextRange) {
       removeFilter(filterSetId, COMMON_FILTER_IDS.date);
       return;
     }
@@ -101,7 +121,7 @@ export default function YearDateFilter({
       id: COMMON_FILTER_IDS.date,
       property: "captureDate",
       operator: "between",
-      value: [nextFrom === "" ? null : nextFrom, nextTo === "" ? null : nextTo],
+      value: [nextRange.start.toString(), nextRange.end.toString()],
     });
   }
 
@@ -135,19 +155,7 @@ export default function YearDateFilter({
       return;
     }
 
-    if (dateFrom === "" && dateTo === "") {
-      removeFilter(filterSetId, COMMON_FILTER_IDS.date);
-    } else {
-      upsertFilter(filterSetId, {
-        id: COMMON_FILTER_IDS.date,
-        property: "captureDate",
-        operator: "between",
-        value: [
-          dateFrom === "" ? null : dateFrom,
-          dateTo === "" ? null : dateTo,
-        ],
-      });
-    }
+    setDateFilter(dateRange);
   }
 
   return (
@@ -178,6 +186,7 @@ export default function YearDateFilter({
               step={1}
               value={yearValues}
               onValueChange={setYearFilter}
+              onValueCommit={() => onFilterCommit?.()}
               thumbLabels={["Start year", "End year"]}
               aria-label="Year range"
             />
@@ -189,31 +198,11 @@ export default function YearDateFilter({
       )}
 
       {mode === "date" && (
-        <div className="flex items-center gap-1.5">
-          <div className="w-34">
-            <Input
-              type="date"
-              value={dateFrom}
-              onChange={(event) =>
-                setDateFilter(event.target.value, dateTo)
-              }
-              aria-label="Start date"
-            />
-          </div>
-          <span className="text-xs text-zinc-400" aria-hidden="true">
-            –
-          </span>
-          <div className="w-34">
-            <Input
-              type="date"
-              value={dateTo}
-              onChange={(event) =>
-                setDateFilter(dateFrom, event.target.value)
-              }
-              aria-label="End date"
-            />
-          </div>
-        </div>
+        <DateRangePicker
+          value={dateRange}
+          onChange={setDateFilter}
+          aria-label="Capture date range"
+        />
       )}
     </div>
   );

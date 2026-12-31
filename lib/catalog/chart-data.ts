@@ -79,6 +79,41 @@ function parseMonthIndex(value: unknown): number | null {
   return year * 12 + (month - 1);
 }
 
+function parseDayIndex(value: unknown): number | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) {
+    return null;
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (year < 1 || year > 9999 || month < 1 || month > 12 || day < 1 || day > 31) {
+    return null;
+  }
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  date.setUTCHours(0, 0, 0, 0);
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return Math.floor(date.getTime() / 86400000);
+}
+
+function formatDayIndex(index: number): string {
+  const date = new Date(index * 86400000);
+  const year = String(date.getUTCFullYear()).padStart(4, "0");
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 function fillCategoryGaps(
   buckets: CategoryBucket[],
   meta: QueryDimensionMeta,
@@ -116,6 +151,25 @@ function fillCategoryGaps(
     for (let year = min; year <= max; year += 1) {
       if (!existing.has(year)) {
         result.push(gapBucket(year));
+      }
+    }
+    return result;
+  }
+
+  if (meta.fillGaps === "day") {
+    const days = buckets
+      .map((bucket) => parseDayIndex(bucket.raw))
+      .filter((day): day is number => day !== null);
+    if (days.length === 0) {
+      return buckets;
+    }
+    const existing = new Set(days);
+    const min = Math.min(...days);
+    const max = Math.max(...days);
+    const result = [...buckets];
+    for (let day = min; day <= max; day += 1) {
+      if (!existing.has(day)) {
+        result.push(gapBucket(formatDayIndex(day)));
       }
     }
     return result;

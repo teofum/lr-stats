@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Database } from "sql.js";
 import {
   ChartArea,
@@ -12,17 +12,22 @@ import {
 } from "lucide-react";
 import {
   AXIS_PROPERTIES,
+  CUSTOM_FILTER_PROPERTIES,
   GROUP_PROPERTIES,
   METRIC_LIST,
   PROPERTY_LIST,
   buildChartData,
   compileStatsQuery,
   executeQueryPlan,
+  getMetric,
+  getProperty,
   isCommonFilterId,
+  queryPropertyCounts,
   queryPropertyOptions,
   queryPropertyRange,
   type ChartType,
   type ExifRangeKey,
+  type FilterSet,
   type NumericRange,
   type PropertyOption,
 } from "@/lib/catalog";
@@ -31,6 +36,10 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Collapsible } from "@/components/ui/collapsible";
+import {
+  DropdownMenu,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
 import { EmptyState } from "@/components/ui/empty-state";
 import { NumberInput } from "@/components/ui/number-input";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -40,7 +49,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleItem } from "@/components/ui/toggle-group";
 import ColorLabelFilter from "./color-label-filter";
 import ExportStatusFilter from "./export-status-filter";
-import FileFormatFilter from "./file-format-filter";
 import FilterRow from "./filter-row";
 import MetadataFilters from "./metadata-filters";
 import StarRatingFilter from "./star-rating-filter";
@@ -63,6 +71,19 @@ const CHART_TYPE_OPTIONS = [
   { value: "area", label: "Area", icon: ChartArea },
 ] as const;
 
+function switchLabelClass(enabled: boolean): string {
+  return `inline-flex items-center gap-2 text-sm transition-colors ${
+    enabled
+      ? "cursor-pointer text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+      : "cursor-not-allowed text-zinc-400 dark:text-zinc-600"
+  }`;
+}
+
+function parsePositiveInteger(raw: string): number | null {
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isInteger(parsed) && parsed >= 1 ? parsed : null;
+}
+
 interface ChartsBuilderProps {
   db: Database;
 }
@@ -73,6 +94,9 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
   const activeQueryId = useQueryStore((state) => state.activeQueryId);
   const addFilter = useQueryStore((state) => state.addFilter);
   const clearCustomFilters = useQueryStore((state) => state.clearCustomFilters);
+  const clearMetadataFilters = useQueryStore(
+    (state) => state.clearMetadataFilters,
+  );
   const updateQuery = useQueryStore((state) => state.updateQuery);
   const updateDisplay = useQueryStore((state) => state.updateDisplay);
   const setMinResultsFilter = useQueryStore(
@@ -80,9 +104,77 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
   );
   const [view, setView] = useState<"chart" | "table">("chart");
   const [minResultsInput, setMinResultsInput] = useState<string | null>(null);
+  const [metadataResetKey, setMetadataResetKey] = useState(0);
 
   const query = queries[activeQueryId];
   const filterSet = query ? filterSets[query.filterSetId] : undefined;
+  const activeFilterSetId = query?.filterSetId;
+  const [metadataOpen, setMetadataOpen] = useState(false);
+  const [propertyCounts, setPropertyCounts] = useState<{
+    camera: Record<string, number>;
+    lens: Record<string, number>;
+  } | null>(null);
+  const countTimerRef = useRef<number | null>(null);
+  const countedFilterSetRef = useRef<FilterSet | null>(null);
+
+  const computePropertyCounts = useCallback(
+    (targetFilterSet: FilterSet) => {
+      countedFilterSetRef.current = targetFilterSet;
+      setPropertyCounts({
+        camera: queryPropertyCounts(db, "camera", targetFilterSet),
+        lens: queryPropertyCounts(db, "lens", targetFilterSet),
+      });
+    },
+    [db],
+  );
+
+  const flushPropertyCounts = useCallback(() => {
+    if (countTimerRef.current !== null) {
+      window.clearTimeout(countTimerRef.current);
+      countTimerRef.current = null;
+    }
+    if (!activeFilterSetId) {
+      return;
+    }
+    const latest = useQueryStore.getState().filterSets[activeFilterSetId];
+    if (latest) {
+      computePropertyCounts(latest);
+    }
+  }, [activeFilterSetId, computePropertyCounts]);
+
+  useEffect(() => {
+    if (!metadataOpen || !filterSet) {
+      return;
+    }
+    if (countedFilterSetRef.current === filterSet) {
+      return;
+    }
+    const timeoutId = window.setTimeout(() => {
+      countTimerRef.current = null;
+      computePropertyCounts(filterSet);
+    }, 250);
+    countTimerRef.current = timeoutId;
+    return () => {
+      window.clearTimeout(timeoutId);
+      if (countTimerRef.current === timeoutId) {
+        countTimerRef.current = null;
+      }
+    };
+  }, [metadataOpen, filterSet, computePropertyCounts]);
+
+  function handleMetadataOpenChange(open: boolean) {
+    setMetadataOpen(open);
+    if (open) {
+      flushPropertyCounts();
+      return;
+    }
+    if (countTimerRef.current !== null) {
+      window.clearTimeout(countTimerRef.current);
+      countTimerRef.current = null;
+    }
+    countedFilterSetRef.current = null;
+    setPropertyCounts(null);
+  }
 
   const dynamicOptions = useMemo(() => {
     const entries = PROPERTY_LIST.filter(
@@ -151,6 +243,28 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
   );
   const minResultsEnabled = minResultsFilter !== undefined;
   const minResults = minResultsFilter?.value ?? 1;
+  const resultsTitle = `${getMetric(query.yAxis).label} by ${getProperty(query.xAxis).label}${
+    query.groupBy ? ` and ${getProperty(query.groupBy).label}` : ""
+  }`;
+
+  const filterSetId = filterSet.id;
+
+  function handleAddFilter(propertyId: string) {
+    const property = getProperty(propertyId);
+    const firstOption =
+      property.options?.[0] ?? dynamicOptions[property.id]?.[0];
+    const value =
+      firstOption?.value ?? (property.type === "boolean" ? "true" : "");
+    addFilter(filterSetId, propertyId, value);
+  }
+
+  function handleClearMetadataFilters() {
+    clearMetadataFilters(filterSetId);
+    setMetadataResetKey((key) => key + 1);
+    if (metadataOpen) {
+      flushPropertyCounts();
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -159,7 +273,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           <div className="space-y-1.5">
             <label
               htmlFor="x-axis"
-              className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+              className="cursor-pointer text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
             >
               Dimension
             </label>
@@ -181,7 +295,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           <div className="space-y-1.5">
             <label
               htmlFor="y-axis"
-              className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+              className="cursor-pointer text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
             >
               Metric
             </label>
@@ -205,7 +319,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           <div className="space-y-1.5">
             <label
               htmlFor="group-by"
-              className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+              className="cursor-pointer text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
             >
               Group by
             </label>
@@ -249,13 +363,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
             })}
           </ToggleGroup>
 
-          <label
-            className={`inline-flex items-center gap-2 text-sm ${
-              canStack
-                ? "cursor-pointer text-zinc-600 dark:text-zinc-400"
-                : "cursor-not-allowed text-zinc-400 dark:text-zinc-600"
-            }`}
-          >
+          <label className={switchLabelClass(canStack)}>
             <Switch
               checked={query.display.stacked}
               disabled={!canStack}
@@ -268,11 +376,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           </label>
 
           <label
-            className={`inline-flex items-center gap-2 text-sm ${
-              hasGroups
-                ? "cursor-pointer text-zinc-600 dark:text-zinc-400"
-                : "cursor-not-allowed text-zinc-400 dark:text-zinc-600"
-            }`}
+            className={switchLabelClass(hasGroups)}
             title={hasGroups ? undefined : "Requires Group by"}
           >
             <Switch
@@ -287,18 +391,18 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           </label>
 
           {query.yAxis === "count" && (
-            <div
-              className={`ml-auto inline-flex items-center gap-2 text-sm ${
-                minResultsEnabled
-                  ? "text-zinc-600 dark:text-zinc-400"
-                  : "text-zinc-400 dark:text-zinc-600"
-              }`}
-            >
+            <div className={`ml-auto ${switchLabelClass(true)}`}>
               <Switch
                 checked={minResultsEnabled}
                 onCheckedChange={(checked) => {
+                  const pending = minResultsInput
+                    ? parsePositiveInteger(minResultsInput)
+                    : null;
                   setMinResultsInput(null);
-                  setMinResultsFilter(query.id, checked ? minResults : null);
+                  setMinResultsFilter(
+                    query.id,
+                    checked ? (pending ?? minResults) : null,
+                  );
                 }}
                 aria-label="Show items with at least N results"
               />
@@ -311,18 +415,26 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
                 min={1}
                 step={1}
                 value={minResultsInput ?? String(minResults)}
-                disabled={!minResultsEnabled}
                 onValueChange={(raw) => {
                   if (!/^\d*$/.test(raw)) {
                     return;
                   }
                   setMinResultsInput(raw);
-                  const parsed = Number.parseInt(raw, 10);
-                  if (Number.isInteger(parsed) && parsed >= 1) {
+                  const parsed = parsePositiveInteger(raw);
+                  if (minResultsEnabled && parsed !== null) {
                     setMinResultsFilter(query.id, parsed);
                   }
                 }}
-                onBlur={() => setMinResultsInput(null)}
+                onBlur={() => {
+                  if (!minResultsInput) {
+                    setMinResultsInput(null);
+                    return;
+                  }
+                  const parsed = parsePositiveInteger(minResultsInput);
+                  if (parsed === null || minResultsEnabled) {
+                    setMinResultsInput(null);
+                  }
+                }}
                 containerClassName="w-20"
               />
               <label htmlFor="min-results">results</label>
@@ -330,29 +442,63 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           )}
         </div>
 
-        <SectionHeading className="mt-4">Filters</SectionHeading>
+        <div className="mt-4 flex items-center gap-2">
+          <SectionHeading className="min-w-0 flex-1">Filters</SectionHeading>
+          <DropdownMenu
+            align="end"
+            trigger={
+              <Button variant="ghost" size="xs">
+                <Plus className="h-3 w-3" aria-hidden="true" />
+                Add filters...
+              </Button>
+            }
+          >
+            {CUSTOM_FILTER_PROPERTIES.map((property) => (
+              <DropdownMenuItem
+                key={property.id}
+                onSelect={() => handleAddFilter(property.id)}
+              >
+                {property.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenu>
+        </div>
         <div className="mt-2">
           <div className="flex flex-wrap items-center gap-3">
             <StarRatingFilter filterSetId={filterSet.id} />
             <ExportStatusFilter filterSetId={filterSet.id} />
-            <FileFormatFilter filterSetId={filterSet.id} />
             <ColorLabelFilter filterSetId={filterSet.id} />
-            <YearDateFilter filterSetId={filterSet.id} yearRange={yearRange} />
-            <Button
-              className="ml-auto"
-              onClick={() => addFilter(filterSet.id)}
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Add filter
-            </Button>
+            <YearDateFilter
+              filterSetId={filterSet.id}
+              yearRange={yearRange}
+              onFilterCommit={metadataOpen ? flushPropertyCounts : undefined}
+            />
           </div>
 
-          <Collapsible title="Metadata" className="mt-3">
+          <Collapsible
+            title="Metadata"
+            className="mt-3"
+            open={metadataOpen}
+            onOpenChange={handleMetadataOpenChange}
+            action={
+              <Button
+                variant="ghost"
+                size="xs"
+                onClick={handleClearMetadataFilters}
+              >
+                Clear
+              </Button>
+            }
+          >
             <MetadataFilters
+              key={metadataResetKey}
               filterSetId={filterSet.id}
               cameraOptions={dynamicOptions.camera ?? []}
               lensOptions={dynamicOptions.lens ?? []}
+              cameraCounts={propertyCounts?.camera ?? null}
+              lensCounts={propertyCounts?.lens ?? null}
               ranges={metadataRanges}
+              onFilterCommit={metadataOpen ? flushPropertyCounts : undefined}
             />
           </Collapsible>
 
@@ -392,7 +538,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <CardTitle>Results</CardTitle>
+              <CardTitle>{resultsTitle}</CardTitle>
               <CardDescription>
                 {chartData
                   ? `${chartData.data.length} ${

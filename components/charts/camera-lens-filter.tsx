@@ -9,6 +9,7 @@ interface CameraLensFilterProps {
   propertyId: "camera" | "lens";
   label: string;
   options: readonly PropertyOption[];
+  counts?: Record<string, number> | null;
 }
 
 export default function CameraLensFilter({
@@ -16,6 +17,7 @@ export default function CameraLensFilter({
   propertyId,
   label,
   options,
+  counts,
 }: CameraLensFilterProps) {
   const filterSet = useQueryStore((state) => state.filterSets[filterSetId]);
   const upsertFilter = useQueryStore((state) => state.upsertFilter);
@@ -26,6 +28,19 @@ export default function CameraLensFilter({
     clause && Array.isArray(clause.value)
       ? clause.value.map((value) => String(value))
       : [];
+
+  const displayOptions = counts
+    ? options
+        .map((option) => ({
+          ...option,
+          count: counts[option.value] ?? 0,
+        }))
+        .sort(
+          (a, b) =>
+            b.count - a.count ||
+            a.label.localeCompare(b.label, undefined, { numeric: true }),
+        )
+    : options;
 
   function handleSelectionChange(nextSelected: string[]) {
     if (nextSelected.length === 0) {
@@ -47,7 +62,7 @@ export default function CameraLensFilter({
       </h3>
       <div className="relative min-h-36 flex-1">
         <MultiSelectListbox
-          options={options}
+          options={displayOptions}
           selected={selected}
           onSelectionChange={handleSelectionChange}
           aria-label={`${label} filter`}

@@ -41,12 +41,14 @@ interface ExifRangeFilterProps {
   filterSetId: string;
   rangeKey: ExifRangeKey;
   range: NumericRange | null;
+  onFilterCommit?: () => void;
 }
 
 export default function ExifRangeFilter({
   filterSetId,
   rangeKey,
   range,
+  onFilterCommit,
 }: ExifRangeFilterProps) {
   const scale = STOP_SCALES[rangeKey];
   const bounds = range ? getStopBounds(scale, range) : null;
@@ -110,6 +112,7 @@ export default function ExifRangeFilter({
           step={1}
           value={values}
           onValueChange={handleValueChange}
+          onValueCommit={() => onFilterCommit?.()}
           thumbLabels={[`Minimum ${scale.label}`, `Maximum ${scale.label}`]}
           aria-label={`${scale.label} range`}
         />

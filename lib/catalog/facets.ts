@@ -1,5 +1,7 @@
 import type { Database } from "sql.js";
 import { executeSql } from "./engine";
+import { compilePropertyCounts } from "./query-builder";
+import type { FilterSet } from "./query-types";
 import {
   formatPropertyValue,
   getProperty,
@@ -41,6 +43,26 @@ WHERE ${expression} IS NOT NULL
     return null;
   }
   return { min, max };
+}
+
+export function queryPropertyCounts(
+  db: Database,
+  propertyId: string,
+  filterSet: FilterSet,
+): Record<string, number> {
+  const result = executeSql(db, compilePropertyCounts(propertyId, filterSet));
+  const counts: Record<string, number> = {};
+  for (const row of result.rows) {
+    const option = row.option_value;
+    if (option === null || option === undefined) {
+      continue;
+    }
+    const count = Number(row.photo_count);
+    if (Number.isFinite(count)) {
+      counts[String(option)] = count;
+    }
+  }
+  return counts;
 }
 
 export function queryPropertyOptions(

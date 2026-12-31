@@ -44,7 +44,7 @@ export const RangeSlider = forwardRef<HTMLSpanElement, RangeSliderProps>(
         max={max}
         step={step}
         className={cn(
-          "relative flex h-5 w-full touch-none select-none items-center",
+          "relative flex h-5 w-full cursor-pointer touch-none select-none items-center",
           className,
         )}
         {...props}
@@ -56,7 +56,7 @@ export const RangeSlider = forwardRef<HTMLSpanElement, RangeSliderProps>(
           <SliderPrimitive.Thumb
             key={index}
             aria-label={thumbLabels[index]}
-            className="block h-4 w-4 rounded-full border border-zinc-400 bg-white shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-zinc-400 dark:border-zinc-500 dark:bg-zinc-100"
+            className="block h-4 w-4 cursor-pointer rounded-full border border-zinc-400 bg-white shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-zinc-400 dark:border-zinc-500 dark:bg-zinc-100"
           />
         ))}
       </SliderPrimitive.Root>

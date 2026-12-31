@@ -17,7 +17,6 @@ export {
   METRIC_LIST,
   PROPERTIES,
   PROPERTY_LIST,
-  RAW_FILE_FORMAT_VALUES,
   findProperty,
   formatPropertyValue,
   getMetric,
@@ -31,11 +30,13 @@ export {
 } from "./properties";
 export {
   QueryBuildError,
+  compilePropertyCounts,
   compileStatsQuery,
 } from "./query-builder";
 export { executeQueryPlan, executeSql } from "./engine";
 export { buildChartData } from "./chart-data";
 export {
+  queryPropertyCounts,
   queryPropertyOptions,
   queryPropertyRange,
   type NumericRange,

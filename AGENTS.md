@@ -146,6 +146,50 @@ Rules:
 
 ### General rules
 
+- **Tailwind CSS: no arbitrary values (except concentric radii).** Never use
+  arbitrary value classes (Tailwind utilities with square brackets around raw
+  CSS values) for colors, sizes, spacing, or typography. Bracket utilities are
+  only acceptable for `data-` state/attribute selectors (the existing
+  `data-[state=...]` / `data-[highlighted]` style variants), cases where
+  Tailwind has no standard utility for the property/expression, and the
+  **nested-radius exception** described below. For CSS variables, prefer
+  Tailwind v4's shorthand (`min-w-(--radix-select-trigger-width)`,
+  `max-w-(--radix-popover-content-available-width)`) over the old bracketed
+  `var()` syntax.
+  - **Colors are strict:** only theme colors (`zinc-*`, `red-*`, `amber-*`, etc.)
+    — never put hex codes or `rgb()` values in a bracket utility.
+  - **Sizes are strict:** use the Tailwind v4 spacing scale in `0.25` increments
+    (`h-4`, `w-34` = `8.5rem`, `h-105` = `420px`, `max-h-130` = `520px`,
+    `translate-x-4.5` = `18px`). Prefer `0.5` increments above `1.5`; smaller
+    pixel-level adjustments are fine when needed for alignment (e.g. borders).
+    Never put raw pixel/rem lengths in bracket utilities for height, max-height,
+    or width — use the spacing scale. Use standard `grid-cols-<n>` +
+    `col-span-<n>` or flex utilities (`flex-1`, `w-32`, etc.) instead of
+    arbitrary bracket `grid-cols` templates.
+  - **Radii nesting rule (nested-radius exception):** outer radii for all
+    controls (buttons, inputs, selects, toggle groups, tabs, listboxes, etc.)
+    are `rounded-xl` (12px). Inner elements that sit inside a control (toggle
+    buttons, tab triggers, listbox options, select items, star-rating buttons)
+    must use `inner radius = outer radius - container padding - container
+    border` so the corners stay concentric. Arbitrary rounding values are
+    allowed **only** to satisfy this math when no standard token matches:
+    - `p-1` (4px) + border (1px) inside `rounded-xl` (12px) -> inner
+      `rounded-[7px]` (toggle group items, select items, listbox options).
+    - `p-1` (4px) with no border inside `rounded-xl` -> inner `rounded-lg`
+      (8px) (tab triggers).
+    - `p-0.75` (3px) + border (1px) inside `rounded-xl` -> inner `rounded-lg`
+      (8px) (star-rating buttons).
+    Containers must use equal horizontal and vertical padding when their inner
+    controls are meant to align with the rounded corners (do not mix `px-*`
+    with a different effective vertical inset).
+  - **Typography is doubly strict:** text sizes must only use the standard scale
+    (`text-xs`, `text-sm`, `text-base`, `text-lg`, ...). Never put a raw font
+    size in a bracket text utility; if existing text is off-scale, snap it to
+    the closest standard size (`text-xs` for 11px).
+  - **Fonts:** `Geist` (via `next/font` `--font-geist-sans`) is the default sans
+    font and `Geist Mono` (`--font-geist-mono`) is the default mono font. Do not
+    override `body` with system fonts like Arial; the theme maps `--font-sans`
+    and `--font-mono` to the Geist variables.
 - **File naming:** all `.ts`/`.tsx` filenames are lowercase kebab-case (e.g.
   `filter-row.tsx`, `toggle-group.tsx`). React component exports stay
   PascalCase (`FilterRow`, `ToggleGroup`).
@@ -175,10 +219,11 @@ Rules:
     `data-[state=...]`, `data-[highlighted]`, etc. selectors.
 - Use `lucide-react` icons consistently; decorative icons get
   `aria-hidden="true"`, icon-only buttons need an `aria-label`.
-- Button-in-box/segmented controls: keep container corner radius equal to the
-  inner item radius + container padding/border so corners line up (e.g.
-  `rounded-md` items with `p-1` + border -> `rounded-[11px]` container; no
-  border with `p-1` -> `rounded-[10px]`). Inner toggle buttons should fill the
+- Button-in-box/segmented controls: outer containers are `rounded-xl` (12px),
+  and inner items follow the nesting rule (`outer = inner + padding + border`;
+  see the Radii nesting rule above, using the arbitrary rounding exception only
+  when the exact inner value is off the standard scale, e.g.
+  `rounded-[7px]` for `p-1` + border). Inner toggle buttons should fill the
   control height (`h-full`, watch tooltip wrappers).
 
 ### Radix wrapper pattern: composition over data props

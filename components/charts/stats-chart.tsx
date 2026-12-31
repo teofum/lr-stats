@@ -156,7 +156,7 @@ export default function StatsChart({ chartData }: StatsChartProps) {
 
   return (
     <figure className="w-full">
-      <div className="h-[420px] w-full text-zinc-500 dark:text-zinc-400">
+      <div className="h-105 w-full text-zinc-500 dark:text-zinc-400">
         <ResponsiveContainer width="100%" height="100%">
           {chartType === "line" ? (
             <LineChart

@@ -45,7 +45,7 @@ export default function SiteHeader() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                  className={`flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-medium transition-colors ${
                     active
                       ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50"
                       : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
@@ -65,7 +65,8 @@ export default function SiteHeader() {
             onOpenChange={setUploaderOpen}
             align="end"
             sideOffset={8}
-            className="w-[min(24rem,calc(100vw-3rem))] p-3"
+            collisionPadding={24}
+            className="w-96 max-w-(--radix-popover-content-available-width) p-3"
             trigger={
               <button
                 type="button"

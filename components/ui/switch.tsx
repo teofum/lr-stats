@@ -17,7 +17,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
         )}
         {...props}
       >
-        <SwitchPrimitive.Thumb className="block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-[18px] dark:bg-zinc-950 dark:data-[state=checked]:bg-zinc-900" />
+        <SwitchPrimitive.Thumb className="block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-4.5 dark:bg-zinc-950 dark:data-[state=checked]:bg-zinc-900" />
       </SwitchPrimitive.Root>
     );
   },

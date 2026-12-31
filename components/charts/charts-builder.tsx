@@ -282,7 +282,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
               onValueChange={(value) =>
                 updateQuery(query.id, { xAxis: value })
               }
-              triggerProps={{ id: "x-axis" }}
+              triggerProps={{ id: "x-axis", "aria-label": "Dimension" }}
             >
               {X_AXIS_OPTIONS.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
@@ -306,7 +306,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
                   yAxis: value as typeof query.yAxis,
                 })
               }
-              triggerProps={{ id: "y-axis" }}
+              triggerProps={{ id: "y-axis", "aria-label": "Metric" }}
             >
               {Y_AXIS_OPTIONS.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
@@ -330,7 +330,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
                   groupBy: value === "__none__" ? null : value,
                 })
               }
-              triggerProps={{ id: "group-by" }}
+              triggerProps={{ id: "group-by", "aria-label": "Group by" }}
             >
               {groupOptions.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
@@ -363,22 +363,19 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
             })}
           </ToggleGroup>
 
-          <label className={switchLabelClass(canStack)}>
-            <Switch
-              checked={query.display.stacked}
-              disabled={!canStack}
-              onCheckedChange={(checked) =>
-                updateDisplay(query.id, { stacked: checked })
-              }
-              aria-label="Stack series"
-            />
-            Stack series
-          </label>
-
-          <label
-            className={switchLabelClass(hasGroups)}
-            title={hasGroups ? undefined : "Requires Group by"}
+          <Switch
+            checked={query.display.stacked}
+            disabled={!canStack}
+            onCheckedChange={(checked) =>
+              updateDisplay(query.id, { stacked: checked })
+            }
+            aria-label="Stack series"
+            labelClassName={switchLabelClass(canStack)}
           >
+            Stack series
+          </Switch>
+
+          <div title={hasGroups ? undefined : "Requires Group by"}>
             <Switch
               checked={query.display.normalized}
               disabled={!hasGroups}
@@ -386,9 +383,11 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
                 updateDisplay(query.id, { normalized: checked })
               }
               aria-label="Normalize to percentages"
-            />
-            Normalize to 100%
-          </label>
+              labelClassName={switchLabelClass(hasGroups)}
+            >
+              Normalize to 100%
+            </Switch>
+          </div>
 
           {query.yAxis === "count" && (
             <div className={`ml-auto ${switchLabelClass(true)}`}>

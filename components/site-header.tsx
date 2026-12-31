@@ -66,7 +66,7 @@ export default function SiteHeader() {
             align="end"
             sideOffset={8}
             collisionPadding={24}
-            className="w-96 max-w-(--radix-popover-content-available-width) p-3"
+            className="w-96 max-w-[calc(100vw-3rem)] p-3"
             trigger={
               <button
                 type="button"

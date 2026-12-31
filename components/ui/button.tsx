@@ -1,4 +1,7 @@
+"use client";
+
 import cn from "classnames";
+import { Button as AriaButton } from "react-aria-components";
 import { forwardRef, type ComponentProps } from "react";
 
 export type ButtonVariant = "primary" | "outline" | "ghost";
@@ -34,17 +37,23 @@ export function buttonClassName(
 }
 
 export interface ButtonProps
-  extends ComponentProps<"button">,
-    ButtonStyleOptions {}
+  extends Omit<ComponentProps<"button">, "disabled">,
+    ButtonStyleOptions {
+  disabled?: boolean;
+}
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  function Button({ className, variant, size, type = "button", ...props }, ref) {
+  function Button(
+    { className, variant, size, type = "button", disabled, ...props },
+    ref,
+  ) {
     return (
-      <button
+      <AriaButton
         ref={ref}
         type={type}
+        isDisabled={disabled}
         className={buttonClassName({ variant, size }, className)}
-        {...props}
+        {...(props as ComponentProps<typeof AriaButton>)}
       />
     );
   },

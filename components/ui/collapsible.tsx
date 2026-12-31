@@ -1,0 +1,45 @@
+"use client";
+
+import cn from "classnames";
+import { ChevronDown } from "lucide-react";
+import { Collapsible as CollapsiblePrimitive } from "radix-ui";
+import type { ComponentProps, ReactNode } from "react";
+
+interface CollapsibleProps
+  extends Omit<ComponentProps<typeof CollapsiblePrimitive.Root>, "title"> {
+  title: ReactNode;
+  children: ReactNode;
+  contentClassName?: string;
+}
+
+export function Collapsible({
+  title,
+  children,
+  className,
+  contentClassName,
+  ...props
+}: CollapsibleProps) {
+  return (
+    <CollapsiblePrimitive.Root
+      className={cn("group/collapsible", className)}
+      {...props}
+    >
+      <CollapsiblePrimitive.Trigger className="flex w-full cursor-pointer items-center gap-2 rounded-lg py-1.5 text-left text-xs font-medium uppercase tracking-wide text-zinc-500 outline-none transition-colors hover:text-zinc-800 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:hover:text-zinc-200">
+        <ChevronDown
+          className="h-3.5 w-3.5 shrink-0 transition-transform group-data-[state=open]/collapsible:rotate-180"
+          aria-hidden="true"
+        />
+        <span>{title}</span>
+        <span
+          className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800"
+          aria-hidden="true"
+        />
+      </CollapsiblePrimitive.Trigger>
+      <CollapsiblePrimitive.Content
+        className={cn("overflow-hidden", contentClassName)}
+      >
+        <div className="pt-3">{children}</div>
+      </CollapsiblePrimitive.Content>
+    </CollapsiblePrimitive.Root>
+  );
+}

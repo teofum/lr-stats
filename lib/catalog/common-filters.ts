@@ -2,6 +2,12 @@ export const COMMON_FILTER_IDS = {
   rating: "common-rating",
   date: "common-date",
   exportStatus: "common-export",
+  camera: "common-camera",
+  lens: "common-lens",
+  focalLength: "common-focal-length",
+  aperture: "common-aperture",
+  shutterSpeed: "common-shutter-speed",
+  iso: "common-iso",
 } as const;
 
 const COMMON_FILTER_ID_SET = new Set<string>(Object.values(COMMON_FILTER_IDS));

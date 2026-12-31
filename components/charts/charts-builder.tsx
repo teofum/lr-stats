@@ -22,12 +22,15 @@ import {
   queryPropertyOptions,
   queryPropertyRange,
   type ChartType,
+  type ExifRangeKey,
+  type NumericRange,
   type PropertyOption,
 } from "@/lib/catalog";
 import { useQueryStore } from "@/stores/query-store";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { Collapsible } from "@/components/ui/collapsible";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Select, SelectItem } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
@@ -35,6 +38,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleItem } from "@/components/ui/toggle-group";
 import ExportStatusFilter from "./export-status-filter";
 import FilterRow from "./filter-row";
+import MetadataFilters from "./metadata-filters";
 import ResultFilterRow from "./result-filter-row";
 import StarRatingFilter from "./star-rating-filter";
 import StatsChart from "./stats-chart";
@@ -85,6 +89,18 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
 
   const yearRange = useMemo(
     () => queryPropertyRange(db, "captureYear"),
+    [db],
+  );
+
+  const metadataRanges = useMemo<
+    Record<ExifRangeKey, NumericRange | null>
+  >(
+    () => ({
+      focalLength: queryPropertyRange(db, "focalLength"),
+      aperture: queryPropertyRange(db, "aperture"),
+      shutterSpeed: queryPropertyRange(db, "shutterSpeed"),
+      iso: queryPropertyRange(db, "iso"),
+    }),
     [db],
   );
 
@@ -146,12 +162,16 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           <YearDateFilter filterSetId={filterSet.id} yearRange={yearRange} />
         </div>
 
-        {customFilters.length === 0 ? (
-          <EmptyState className="mt-4 py-6">
-            No custom filters applied — use the common filters above or add a
-            filter.
-          </EmptyState>
-        ) : (
+        <Collapsible title="Metadata" className="mt-3">
+          <MetadataFilters
+            filterSetId={filterSet.id}
+            cameraOptions={dynamicOptions.camera ?? []}
+            lensOptions={dynamicOptions.lens ?? []}
+            ranges={metadataRanges}
+          />
+        </Collapsible>
+
+        {customFilters.length > 0 && (
           <div className="mt-4 space-y-2">
             {customFilters.map((filter) => (
               <FilterRow

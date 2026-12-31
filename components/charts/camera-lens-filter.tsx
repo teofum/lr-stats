@@ -1,0 +1,56 @@
+"use client";
+
+import { COMMON_FILTER_IDS, type PropertyOption } from "@/lib/catalog";
+import { useQueryStore } from "@/stores/query-store";
+import { MultiSelectListbox } from "@/components/ui/multi-select-listbox";
+
+interface CameraLensFilterProps {
+  filterSetId: string;
+  propertyId: "camera" | "lens";
+  label: string;
+  options: readonly PropertyOption[];
+}
+
+export default function CameraLensFilter({
+  filterSetId,
+  propertyId,
+  label,
+  options,
+}: CameraLensFilterProps) {
+  const filterSet = useQueryStore((state) => state.filterSets[filterSetId]);
+  const upsertFilter = useQueryStore((state) => state.upsertFilter);
+  const removeFilter = useQueryStore((state) => state.removeFilter);
+  const filterId = COMMON_FILTER_IDS[propertyId];
+  const clause = filterSet?.filters.find((entry) => entry.id === filterId);
+  const selected =
+    clause && Array.isArray(clause.value)
+      ? clause.value.map((value) => String(value))
+      : [];
+
+  function handleSelectionChange(nextSelected: string[]) {
+    if (nextSelected.length === 0) {
+      removeFilter(filterSetId, filterId);
+      return;
+    }
+    upsertFilter(filterSetId, {
+      id: filterId,
+      property: propertyId,
+      operator: "in",
+      value: nextSelected,
+    });
+  }
+
+  return (
+    <div className="min-w-0">
+      <h3 className="mb-1.5 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        {label}
+      </h3>
+      <MultiSelectListbox
+        options={options}
+        selected={selected}
+        onSelectionChange={handleSelectionChange}
+        aria-label={`${label} filter`}
+      />
+    </div>
+  );
+}

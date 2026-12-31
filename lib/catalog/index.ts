@@ -42,6 +42,12 @@ export {
   isCommonFilterId,
 } from "./common-filters";
 export {
+  STOP_SCALES,
+  getStopBounds,
+  type ExifRangeKey,
+  type StopScale,
+} from "./stop-scales";
+export {
   RESULT_FILTER_KINDS,
   applyResultFilters,
   type ResultFilterKindOption,

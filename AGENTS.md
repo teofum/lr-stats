@@ -67,9 +67,12 @@ catalog schema documentation lives at `../docs/schema.md` and
     `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Popover`.
   - `charts/charts-page.tsx`, `charts-builder.tsx`, `filter-row.tsx`,
     `result-filter-row.tsx`, `star-rating-filter.tsx`, `year-date-filter.tsx`,
-    `export-status-filter.tsx`, `stats-chart.tsx`, `stats-table.tsx` —
-    common + custom query filters, chart display options/result filters,
-    Recharts chart/table display.
+    `export-status-filter.tsx`, `metadata-filters.tsx`,
+    `camera-lens-filter.tsx`, `exif-range-filter.tsx`, `stats-chart.tsx`,
+    `stats-table.tsx` — common + metadata + custom query filters, chart
+    display options/result filters, Recharts chart/table display. Camera/lens
+    multi-select listboxes and numeric EXIF sliders sit in a default-closed
+    `Metadata` `Collapsible` below the common filter row in a 3-column grid.
   - `charts/` common filter controls map to fixed filter clause IDs
     (`common-rating`, `common-date`, `common-export` in
     `lib/catalog/common-filters.ts`) so they live in the normal `FilterSet` but

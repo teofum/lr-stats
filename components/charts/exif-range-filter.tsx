@@ -1,0 +1,115 @@
+"use client";
+
+import { useState } from "react";
+import {
+  COMMON_FILTER_IDS,
+  STOP_SCALES,
+  getStopBounds,
+  type ExifRangeKey,
+  type NumericRange,
+  type StopScale,
+} from "@/lib/catalog";
+import { useQueryStore } from "@/stores/query-store";
+import { RangeSlider } from "@/components/ui/range-slider";
+
+function getInitialStops(
+  clauseValue: unknown,
+  scale: StopScale,
+  bounds: [number, number],
+): [number, number] {
+  if (Array.isArray(clauseValue)) {
+    const low = Number(clauseValue[0]);
+    const high = Number(clauseValue[1]);
+    if (Number.isFinite(low) && Number.isFinite(high)) {
+      const lowStop = Math.round(scale.toStop(low));
+      const highStop = Math.round(scale.toStop(high));
+      const clampedLow = Math.max(
+        bounds[0],
+        Math.min(bounds[1], Math.min(lowStop, highStop)),
+      );
+      const clampedHigh = Math.max(
+        bounds[0],
+        Math.min(bounds[1], Math.max(lowStop, highStop)),
+      );
+      return [clampedLow, clampedHigh];
+    }
+  }
+  return bounds;
+}
+
+interface ExifRangeFilterProps {
+  filterSetId: string;
+  rangeKey: ExifRangeKey;
+  range: NumericRange | null;
+}
+
+export default function ExifRangeFilter({
+  filterSetId,
+  rangeKey,
+  range,
+}: ExifRangeFilterProps) {
+  const scale = STOP_SCALES[rangeKey];
+  const bounds = range ? getStopBounds(scale, range) : null;
+  const filterSet = useQueryStore((state) => state.filterSets[filterSetId]);
+  const upsertFilter = useQueryStore((state) => state.upsertFilter);
+  const removeFilter = useQueryStore((state) => state.removeFilter);
+  const filterId = COMMON_FILTER_IDS[rangeKey];
+  const clause = filterSet?.filters.find((entry) => entry.id === filterId);
+
+  const [values, setValues] = useState<[number, number]>(() =>
+    bounds ? getInitialStops(clause?.value, scale, bounds) : [0, 0],
+  );
+
+  if (!bounds) {
+    return null;
+  }
+
+  function handleValueChange(nextValues: [number, number]) {
+    if (!bounds) {
+      return;
+    }
+    const low = Math.max(
+      bounds[0],
+      Math.min(bounds[1], Math.min(nextValues[0], nextValues[1])),
+    );
+    const high = Math.max(
+      bounds[0],
+      Math.min(bounds[1], Math.max(nextValues[0], nextValues[1])),
+    );
+    const clamped: [number, number] = [low, high];
+    setValues(clamped);
+
+    if (clamped[0] === bounds[0] && clamped[1] === bounds[1]) {
+      removeFilter(filterSetId, filterId);
+      return;
+    }
+
+    upsertFilter(filterSetId, {
+      id: filterId,
+      property: scale.propertyId,
+      operator: "between",
+      value: [scale.fromStop(clamped[0]), scale.fromStop(clamped[1])],
+    });
+  }
+
+  return (
+    <div className="grid h-9 grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-2">
+      <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
+        {scale.label}
+      </span>
+      <RangeSlider
+        min={bounds[0]}
+        max={bounds[1]}
+        step={1}
+        value={values}
+        onValueChange={handleValueChange}
+        thumbLabels={[`Minimum ${scale.label}`, `Maximum ${scale.label}`]}
+        aria-label={`${scale.label} range`}
+      />
+      <span className="whitespace-nowrap text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
+        {scale.format(scale.fromStop(values[0]))}–
+        {scale.format(scale.fromStop(values[1]))}
+      </span>
+    </div>
+  );
+}

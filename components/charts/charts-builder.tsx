@@ -32,6 +32,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Collapsible } from "@/components/ui/collapsible";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Input } from "@/components/ui/input";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Select, SelectItem } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -39,7 +41,6 @@ import { ToggleGroup, ToggleItem } from "@/components/ui/toggle-group";
 import ExportStatusFilter from "./export-status-filter";
 import FilterRow from "./filter-row";
 import MetadataFilters from "./metadata-filters";
-import ResultFilterRow from "./result-filter-row";
 import StarRatingFilter from "./star-rating-filter";
 import StatsChart from "./stats-chart";
 import StatsTable from "./stats-table";
@@ -71,8 +72,11 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
   const addFilter = useQueryStore((state) => state.addFilter);
   const updateQuery = useQueryStore((state) => state.updateQuery);
   const updateDisplay = useQueryStore((state) => state.updateDisplay);
-  const addResultFilter = useQueryStore((state) => state.addResultFilter);
+  const setMinResultsFilter = useQueryStore(
+    (state) => state.setMinResultsFilter,
+  );
   const [view, setView] = useState<"chart" | "table">("chart");
+  const [minResultsInput, setMinResultsInput] = useState<string | null>(null);
 
   const query = queries[activeQueryId];
   const filterSet = query ? filterSets[query.filterSetId] : undefined;
@@ -139,6 +143,11 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
   const isEmpty = chartData !== null && chartData.data.length === 0;
   const hasGroups = query.groupBy !== null;
   const canStack = hasGroups && query.display.chartType !== "line";
+  const minResultsFilter = query.display.resultFilters.find(
+    (filter) => filter.kind === "minResults",
+  );
+  const minResultsEnabled = minResultsFilter !== undefined;
+  const minResults = minResultsFilter?.value ?? 1;
 
   return (
     <div className="space-y-6">
@@ -273,9 +282,55 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
             />
             Normalize to 100%
           </label>
+
+          <div
+            className={`ml-auto inline-flex items-center gap-2 text-sm ${
+              minResultsEnabled
+                ? "text-zinc-600 dark:text-zinc-400"
+                : "text-zinc-400 dark:text-zinc-600"
+            }`}
+          >
+            <Switch
+              checked={minResultsEnabled}
+              onCheckedChange={(checked) => {
+                setMinResultsInput(null);
+                setMinResultsFilter(query.id, checked ? minResults : null);
+              }}
+              aria-label="Show items with at least N results"
+            />
+            <label htmlFor="min-results">
+              Show items with at least
+            </label>
+            <div className="w-16">
+              <Input
+                id="min-results"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                step={1}
+                value={minResultsInput ?? String(minResults)}
+                disabled={!minResultsEnabled}
+                onChange={(event) => {
+                  const raw = event.target.value;
+                  if (!/^\d*$/.test(raw)) {
+                    return;
+                  }
+                  setMinResultsInput(raw);
+                  const parsed = Number.parseInt(raw, 10);
+                  if (Number.isInteger(parsed) && parsed >= 1) {
+                    setMinResultsFilter(query.id, parsed);
+                  }
+                }}
+                onBlur={() => setMinResultsInput(null)}
+                className="text-center"
+              />
+            </div>
+            <label htmlFor="min-results">results</label>
+          </div>
         </div>
 
-        <div className="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+        <SectionHeading className="mt-4">Filters</SectionHeading>
+        <div className="mt-2">
           <div className="flex flex-wrap items-center gap-3">
             <StarRatingFilter filterSetId={filterSet.id} />
             <ExportStatusFilter filterSetId={filterSet.id} />
@@ -311,36 +366,6 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
             </div>
           )}
         </div>
-      </Card>
-
-      <Card>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h3 className="text-sm font-semibold tracking-tight">
-              Result filters
-            </h3>
-            <CardDescription>
-              Filter categories after aggregation — e.g. keep categories with
-              at least N results or only the top N categories.
-            </CardDescription>
-          </div>
-          <Button onClick={() => addResultFilter(query.id)}>
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Add result filter
-          </Button>
-        </div>
-
-        {query.display.resultFilters.length > 0 && (
-          <div className="mt-3 space-y-2">
-            {query.display.resultFilters.map((filter) => (
-              <ResultFilterRow
-                key={filter.id}
-                queryId={query.id}
-                filter={filter}
-              />
-            ))}
-          </div>
-        )}
       </Card>
 
       <Card>

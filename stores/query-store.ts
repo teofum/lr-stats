@@ -27,7 +27,7 @@ const initialQuery: StatsQuery = {
     chartType: "bar",
     stacked: false,
     normalized: false,
-    resultFilters: [],
+    resultFilters: [{ id: "min-results", kind: "minResults", value: 1 }],
   },
 };
 
@@ -68,6 +68,7 @@ interface QueryStoreState {
     patch: Partial<Omit<ResultFilter, "id">>,
   ) => void;
   removeResultFilter: (queryId: string, filterId: string) => void;
+  setMinResultsFilter: (queryId: string, value: number | null) => void;
   resetQueries: () => void;
 }
 
@@ -263,6 +264,46 @@ export const useQueryStore = create<QueryStoreState>()((set) => ({
           (filter) => filter.id !== filterId,
         ),
       })),
+    );
+  },
+
+  setMinResultsFilter: (queryId, value) => {
+    set((state) =>
+      updateDisplayForQuery(state, queryId, (display) => {
+        const existing = display.resultFilters.find(
+          (filter) => filter.kind === "minResults",
+        );
+        if (value === null) {
+          return {
+            ...display,
+            resultFilters: display.resultFilters.filter(
+              (filter) => filter.kind !== "minResults",
+            ),
+          };
+        }
+        const nextValue = Math.max(1, Math.floor(value));
+        if (existing) {
+          return {
+            ...display,
+            resultFilters: display.resultFilters.map((filter) =>
+              filter.kind === "minResults"
+                ? { ...filter, value: nextValue }
+                : filter,
+            ),
+          };
+        }
+        return {
+          ...display,
+          resultFilters: [
+            ...display.resultFilters,
+            {
+              id: nextId("result-filter"),
+              kind: "minResults",
+              value: nextValue,
+            },
+          ],
+        };
+      }),
     );
   },
 

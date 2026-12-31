@@ -17,7 +17,7 @@ export default function CatalogStatsApp() {
   const stats = useMemo(() => (db ? queryCatalogStats(db) : null), [db]);
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-12 sm:px-10">
+    <div className="flex flex-1 flex-col gap-8">
       <header className="space-y-2">
         <p className="text-sm font-medium uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
           Lightroom Classic
@@ -32,11 +32,12 @@ export default function CatalogStatsApp() {
         </p>
       </header>
 
-      <CatalogUploader
-        onFile={(file) => void loadCatalog(file)}
-        loading={status === "loading"}
-        fileName={status === "idle" ? undefined : fileName}
-      />
+      {status !== "ready" && (
+        <CatalogUploader
+          onFile={(file) => void loadCatalog(file)}
+          loading={status === "loading"}
+        />
+      )}
 
       {status === "error" && error && <Alert>{error}</Alert>}
 

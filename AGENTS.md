@@ -49,18 +49,24 @@ catalog schema documentation lives at `../docs/schema.md` and
 - `app/` — Next.js App Router entry points:
   - `page.tsx` — main dashboard (catalog upload + overview stats).
   - `charts/page.tsx` — stats query/chart builder page.
-  - `layout.tsx` — fonts, metadata, shared `SiteHeader` navigation.
+  - `layout.tsx` — fonts, metadata, shared `SiteHeader` navigation, and the
+    global page container (`max-w-6xl`, `px-6 py-10 sm:px-10`, background).
+    Pages provide only their content, not their own max-width/padding wrappers
+    (matching the header's `max-w-6xl` + `px-6 sm:px-10`).
 - `components/` — React UI:
-  - `site-header.tsx` — nav between Dashboard/Charts + loaded catalog indicator.
-  - `catalog-uploader.tsx` — reusable file input for `.lrcat` uploads.
+  - `site-header.tsx` — nav between Dashboard/Charts + loaded catalog badge
+    (opens a Radix Popover containing `CatalogUploader` to replace the catalog).
+  - `catalog-uploader.tsx` — reusable catalog upload dropzone/button (hidden
+    file input, click or drag-and-drop) used on empty pages and in the nav
+    catalog-badge popover for replacing the current catalog.
   - `catalog-stats-app.tsx`, `stats-dashboard.tsx`, `breakdown-table.tsx` —
     dashboard overview using the catalog store.
   - `ui/` — reusable generic UI components built on Tailwind + Radix:
     `Button`, `Input`, `Card`/`CardTitle`/`CardDescription`, `Alert`,
     `EmptyState`, `Select`/`SelectItem`, `Switch`, `ToggleGroup`/`ToggleItem`,
-    `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`.
+    `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Popover`.
   - `charts/charts-page.tsx`, `charts-builder.tsx`, `filter-row.tsx`,
-    `Resultfilter-row.tsx`, `stats-chart.tsx`, `stats-table.tsx` — filter/query
+    `result-filter-row.tsx`, `stats-chart.tsx`, `stats-table.tsx` — filter/query
     controls, chart display options/result filters, Recharts chart/table
     display.
 - `stores/` — Zustand client stores:
@@ -189,6 +195,9 @@ Example (current `Select`):
   (`checked`, `onCheckedChange`, `disabled`, `aria-label`, etc.).
 - `ToggleGroup` / `ToggleItem` — segmented/toggle controls (Radix ToggleGroup).
 - `Tabs` / `TabsList` / `TabsTrigger` / `TabsContent` — Radix Tabs wrappers.
+- `Popover` — simplified Radix Popover wrapper taking `trigger` + children
+  content props (`align`, `sideOffset`, `className`, controlled
+  `open`/`onOpenChange`); used for the nav catalog badge uploader popover.
 
 ## State architecture (Zustand)
 
@@ -351,7 +360,10 @@ categories/series. Compilation/execution is memoized in `ChartsBuilder` on
 
 - `SiteHeader` links Dashboard (`/`) and Charts (`/charts`) and shows the
   loaded catalog filename.
-- `/charts`: uploader (shared catalog store) + `ChartsBuilder`:
+- Empty pages show `CatalogUploader` only while no catalog is ready; once a
+  catalog is loaded it is hidden and the nav badge popover contains the
+  uploader for replacing it (new file resets/replaces the catalog store).
+- `/charts`: `ChartsBuilder` (uploader handled by page/shared nav popover):
   - Filters card: add/remove filter rows; property-aware operators and inputs
     (select for static/distinct options, number/date/text inputs, between
     pairs, unary is-set operators). Current UI exposes all filter operators

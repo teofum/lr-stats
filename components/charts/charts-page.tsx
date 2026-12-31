@@ -8,13 +8,12 @@ import ChartsBuilder from "./charts-builder";
 
 export default function ChartsPage() {
   const db = useCatalogStore((state) => state.db);
-  const fileName = useCatalogStore((state) => state.fileName);
   const status = useCatalogStore((state) => state.status);
   const error = useCatalogStore((state) => state.error);
   const loadCatalog = useCatalogStore((state) => state.loadCatalog);
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-6 py-10 sm:px-10">
+    <div className="flex flex-1 flex-col gap-8">
       <header className="space-y-2">
         <p className="text-sm font-medium uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
           Lightroom Classic
@@ -29,21 +28,22 @@ export default function ChartsPage() {
         </p>
       </header>
 
-      <CatalogUploader
-        onFile={(file) => void loadCatalog(file)}
-        loading={status === "loading"}
-        fileName={status === "idle" ? undefined : fileName}
-      />
+      {status !== "ready" && (
+        <CatalogUploader
+          onFile={(file) => void loadCatalog(file)}
+          loading={status === "loading"}
+        />
+      )}
 
       {status === "error" && error && <Alert>{error}</Alert>}
 
       {status === "ready" && db ? (
         <ChartsBuilder db={db} />
-      ) : (
+      ) : status === "idle" ? (
         <EmptyState className="py-10">
           Load a Lightroom catalog above to start building stats charts.
         </EmptyState>
-      )}
+      ) : null}
     </div>
   );
 }

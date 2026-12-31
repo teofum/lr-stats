@@ -1,9 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartColumn, Database, LayoutDashboard } from "lucide-react";
+import {
+  ChartColumn,
+  ChevronDown,
+  Database,
+  LayoutDashboard,
+} from "lucide-react";
 import { useCatalogStore } from "@/stores/catalog-store";
+import { Popover } from "@/components/ui/popover";
+import CatalogUploader from "./catalog-uploader";
 
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -14,6 +22,8 @@ export default function SiteHeader() {
   const pathname = usePathname();
   const fileName = useCatalogStore((state) => state.fileName);
   const status = useCatalogStore((state) => state.status);
+  const loadCatalog = useCatalogStore((state) => state.loadCatalog);
+  const [uploaderOpen, setUploaderOpen] = useState(false);
 
   return (
     <header className="border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
@@ -50,13 +60,40 @@ export default function SiteHeader() {
         </div>
 
         {status !== "idle" && fileName && (
-          <div
-            className="flex min-w-0 items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
-            title={fileName}
+          <Popover
+            open={uploaderOpen}
+            onOpenChange={setUploaderOpen}
+            align="end"
+            sideOffset={8}
+            className="w-[min(24rem,calc(100vw-3rem))] p-3"
+            trigger={
+              <button
+                type="button"
+                className="flex min-w-0 items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs text-zinc-600 transition-colors hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-zinc-800"
+                title={fileName}
+                aria-label={`Loaded catalog: ${fileName}. Change catalog.`}
+              >
+                <Database
+                  className="h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="max-w-56 truncate font-mono">{fileName}</span>
+                <ChevronDown
+                  className="h-3.5 w-3.5 shrink-0 text-zinc-400"
+                  aria-hidden="true"
+                />
+              </button>
+            }
           >
-            <Database className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="max-w-56 truncate font-mono">{fileName}</span>
-          </div>
+            <CatalogUploader
+              title="Replace catalog"
+              onFile={(file) => {
+                setUploaderOpen(false);
+                void loadCatalog(file);
+              }}
+              loading={status === "loading"}
+            />
+          </Popover>
         )}
       </div>
     </header>

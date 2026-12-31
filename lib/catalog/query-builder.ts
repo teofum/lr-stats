@@ -60,7 +60,7 @@ function coerceValue(
   property: PropertyDefinition,
   operator: FilterOperator,
   value: FilterValue,
-): string | number | Array<string | number> | null {
+): string | number | Array<string | number | null> | null {
   if (operator === "isSet" || operator === "isNotSet") {
     return null;
   }
@@ -75,7 +75,15 @@ function coerceValue(
         `${property.label} needs a start and end value.`,
       );
     }
-    return [coerceScalar(property, value[0]), coerceScalar(property, value[1])];
+    const start =
+      value[0] === null || value[0] === ""
+        ? null
+        : coerceScalar(property, value[0]);
+    const end =
+      value[1] === null || value[1] === ""
+        ? null
+        : coerceScalar(property, value[1]);
+    return [start, end];
   }
 
   if (operator === "in" || operator === "notIn") {
@@ -83,7 +91,12 @@ function coerceValue(
     if (values.length === 0) {
       return [];
     }
-    return values.map((entry) => coerceScalar(property, entry));
+    return values.map((entry) => {
+      if (entry === null) {
+        throw new QueryBuildError(`Missing value for ${property.label}.`);
+      }
+      return coerceScalar(property, entry);
+    });
   }
 
   if (Array.isArray(value)) {
@@ -149,7 +162,22 @@ function buildFilterSql(
         params: [String((value as string | number) ?? "")],
       };
     case "between": {
-      const [start, end] = value as Array<string | number>;
+      const [start, end] = value as Array<string | number | null>;
+      if (start === null && end === null) {
+        return { sql: "1", params: [] };
+      }
+      if (start === null) {
+        return {
+          sql: `${expression} <= ?`,
+          params: [end as string | number],
+        };
+      }
+      if (end === null) {
+        return {
+          sql: `${expression} >= ?`,
+          params: [start],
+        };
+      }
       return {
         sql: `${expression} BETWEEN ? AND ?`,
         params: [start, end],

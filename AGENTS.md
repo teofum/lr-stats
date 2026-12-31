@@ -66,9 +66,18 @@ catalog schema documentation lives at `../docs/schema.md` and
     `EmptyState`, `Select`/`SelectItem`, `Switch`, `ToggleGroup`/`ToggleItem`,
     `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Popover`.
   - `charts/charts-page.tsx`, `charts-builder.tsx`, `filter-row.tsx`,
-    `result-filter-row.tsx`, `stats-chart.tsx`, `stats-table.tsx` — filter/query
-    controls, chart display options/result filters, Recharts chart/table
-    display.
+    `result-filter-row.tsx`, `star-rating-filter.tsx`, `year-date-filter.tsx`,
+    `export-status-filter.tsx`, `stats-chart.tsx`, `stats-table.tsx` —
+    common + custom query filters, chart display options/result filters,
+    Recharts chart/table display.
+  - `charts/` common filter controls map to fixed filter clause IDs
+    (`common-rating`, `common-date`, `common-export` in
+    `lib/catalog/common-filters.ts`) so they live in the normal `FilterSet` but
+    are hidden from the custom filter row list. Star rating supports `>= /= / <=`
+    and click-again-to-unrated (0); year/date toggles `none | year | date`
+    (Radix range slider bounded by data min/max year, or date between inputs
+    where empty bounds are unbounded); export status uses two independent
+    toggles where both off or both on means filter off.
 - `stores/` — Zustand client stores:
   - `catalog-store.ts` — immutable loaded catalog (`db`, filename, load
     status/error, `loadCatalog`/`resetCatalog`).
@@ -92,7 +101,9 @@ catalog schema documentation lives at `../docs/schema.md` and
     Recharts-ready data + pivot table data + series/axis metadata; applies
     post-query result filters and optional percentage normalization.
   - `facets.ts` — `queryPropertyOptions` for static/dynamic filter dropdown
-    values (distinct values from whitelisted property expressions).
+    values and `queryPropertyRange` for numeric min/max bounds (used by the
+    year range filter), both from whitelisted property expressions.
+  - `common-filters.ts` — fixed IDs and detection for common filter clauses.
   - `index.ts` — public exports for the data layer.
 - `public/sql-wasm.wasm` — copied from `sql.js`; keep in sync if upgrading
   `sql.js`.
@@ -184,6 +195,13 @@ Example (current `Select`):
 - `Button` — `<button>` wrapper; `variant`: `primary | outline | ghost`
   (default `outline`), `size`: `sm | md | icon` (default `md`), defaults
   `type="button"`.
+- `ToggleButton` — Radix Toggle styled like `Button` with active
+  `data-[state=on]` styles.
+- `Tooltip` — Radix Tooltip wrapper (`content`, `children`, `side`,
+  `delay`); `IconButtonWithTooltip` and `ToggleIconButtonWithTooltip` combine
+  tooltip + icon button. Use tooltips on icon-only buttons to clarify icons.
+- `RangeSlider` — two-thumb Radix Slider wrapper (`value: [min, max]`,
+  `onValueChange`, `min`, `max`, `step`, `thumbLabels`).
 - `Input` — styled `<input>` accepting all native input props/ref.
 - `Card`, `CardTitle`, `CardDescription` — card shell + heading/description
   typography.
@@ -221,7 +239,7 @@ Two stores with clear separation of concerns:
      id, so multiple `StatsQuery`s can reference the same `filterSetId` later.
    - `queries: Record<string, StatsQuery>` + `activeQueryId` — currently one
      default query is used by the charts page; the map supports multiple.
-   - Mutations: `addFilter`, `updateFilter`, `removeFilter`, `updateQuery`,
+   - Mutations: `addFilter`, `upsertFilter`, `updateFilter`, `removeFilter`, `updateQuery`,
      `updateDisplay`, result-filter actions, `resetQueries`. Setting an X axis
      equal to the current group resets the group to null (and clears
      normalization); clearing grouping clears normalization; switching to a
@@ -364,10 +382,13 @@ categories/series. Compilation/execution is memoized in `ChartsBuilder` on
   catalog is loaded it is hidden and the nav badge popover contains the
   uploader for replacing it (new file resets/replaces the catalog store).
 - `/charts`: `ChartsBuilder` (uploader handled by page/shared nav popover):
-  - Filters card: add/remove filter rows; property-aware operators and inputs
-    (select for static/distinct options, number/date/text inputs, between
-    pairs, unary is-set operators). Current UI exposes all filter operators
-    except `in`/`notIn` (supported by compiler for future multi-select UI).
+  - Filters card: a compact single-line row of common filter controls at the
+    top (star rating, year/date, export status) followed by custom filter rows.
+    Custom rows support add/remove, property-aware operators/inputs (select for
+    static/distinct options, number/date/text inputs, between pairs, unary
+    is-set operators). Current UI exposes all filter operators except
+    `in`/`notIn` (supported by compiler for future multi-select UI). Common
+    `between` filters support null/empty bounds as unbounded on that side.
   - Query settings: X axis, Y axis metric, Group by (excluding same as X).
   - Chart display card: Bar/Line/Area toggle (Radix ToggleGroup), Stack series
     switch (bar/area with grouping; disabled for line), Normalize to 100%

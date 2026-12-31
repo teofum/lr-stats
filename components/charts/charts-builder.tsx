@@ -18,7 +18,9 @@ import {
   buildChartData,
   compileStatsQuery,
   executeQueryPlan,
+  isCommonFilterId,
   queryPropertyOptions,
+  queryPropertyRange,
   type ChartType,
   type PropertyOption,
 } from "@/lib/catalog";
@@ -31,10 +33,13 @@ import { Select, SelectItem } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleItem } from "@/components/ui/toggle-group";
+import ExportStatusFilter from "./export-status-filter";
 import FilterRow from "./filter-row";
 import ResultFilterRow from "./result-filter-row";
+import StarRatingFilter from "./star-rating-filter";
 import StatsChart from "./stats-chart";
 import StatsTable from "./stats-table";
+import YearDateFilter from "./year-date-filter";
 
 const X_AXIS_OPTIONS = AXIS_PROPERTIES.map((property) => ({
   value: property.id,
@@ -78,6 +83,11 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
     return Object.fromEntries(entries) as Record<string, PropertyOption[]>;
   }, [db]);
 
+  const yearRange = useMemo(
+    () => queryPropertyRange(db, "captureYear"),
+    [db],
+  );
+
   const evaluation = useMemo(() => {
     if (!query || !filterSet) {
       return { chartData: null, error: "Query configuration is missing." };
@@ -105,6 +115,9 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
       (property) => ({ value: property.id, label: property.label }),
     ),
   ];
+  const customFilters = filterSet.filters.filter(
+    (filter) => !isCommonFilterId(filter.id),
+  );
 
   const { chartData, error } = evaluation;
   const isEmpty = chartData !== null && chartData.data.length === 0;
@@ -127,13 +140,20 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           </Button>
         </div>
 
-        {filterSet.filters.length === 0 ? (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <StarRatingFilter filterSetId={filterSet.id} />
+          <YearDateFilter filterSetId={filterSet.id} yearRange={yearRange} />
+          <ExportStatusFilter filterSetId={filterSet.id} />
+        </div>
+
+        {customFilters.length === 0 ? (
           <EmptyState className="mt-4 py-6">
-            No filters applied — all photos in the catalog are included.
+            No custom filters applied — use the common filters above or add a
+            filter.
           </EmptyState>
         ) : (
           <div className="mt-4 space-y-2">
-            {filterSet.filters.map((filter) => (
+            {customFilters.map((filter) => (
               <FilterRow
                 key={filter.id}
                 filter={filter}

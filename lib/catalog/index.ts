@@ -32,7 +32,15 @@ export {
 } from "./query-builder";
 export { executeQueryPlan, executeSql } from "./engine";
 export { buildChartData } from "./chart-data";
-export { queryPropertyOptions } from "./facets";
+export {
+  queryPropertyOptions,
+  queryPropertyRange,
+  type NumericRange,
+} from "./facets";
+export {
+  COMMON_FILTER_IDS,
+  isCommonFilterId,
+} from "./common-filters";
 export {
   RESULT_FILTER_KINDS,
   applyResultFilters,
@@ -44,6 +52,7 @@ export type {
   ChartDisplayOptions,
   ChartSeries,
   ChartType,
+  FilterBound,
   FilterClause,
   FilterOperator,
   FilterScalar,

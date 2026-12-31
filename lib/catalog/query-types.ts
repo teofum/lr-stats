@@ -20,10 +20,11 @@ export type FilterOperator =
   | "isNotSet";
 
 export type FilterScalar = string | number | boolean;
+export type FilterBound = FilterScalar | null;
 export type FilterValue =
   | FilterScalar
   | FilterScalar[]
-  | [FilterScalar, FilterScalar]
+  | [FilterBound, FilterBound]
   | null;
 
 export interface FilterClause {

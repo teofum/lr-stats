@@ -46,6 +46,7 @@ interface QueryStoreState {
   queries: Record<string, StatsQuery>;
   activeQueryId: string;
   addFilter: (filterSetId: string) => void;
+  upsertFilter: (filterSetId: string, filter: FilterClause) => void;
   updateFilter: (
     filterSetId: string,
     filterId: string,
@@ -120,6 +121,27 @@ export const useQueryStore = create<QueryStoreState>()((set) => ({
             ...filterSet,
             filters: [...filterSet.filters, newFilter],
           },
+        },
+      };
+    });
+  },
+
+  upsertFilter: (filterSetId, filter) => {
+    set((state) => {
+      const filterSet = state.filterSets[filterSetId];
+      if (!filterSet) {
+        return state;
+      }
+      const exists = filterSet.filters.some((entry) => entry.id === filter.id);
+      const filters = exists
+        ? filterSet.filters.map((entry) =>
+            entry.id === filter.id ? filter : entry,
+          )
+        : [...filterSet.filters, filter];
+      return {
+        filterSets: {
+          ...state.filterSets,
+          [filterSetId]: { ...filterSet, filters },
         },
       };
     });

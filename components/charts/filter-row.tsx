@@ -14,7 +14,7 @@ import {
   type PropertyOption,
 } from "@/lib/catalog";
 import { useQueryStore } from "@/stores/query-store";
-import { Button } from "@/components/ui/button";
+import { IconButtonWithTooltip } from "@/components/ui/icon-button-with-tooltip";
 import { Input } from "@/components/ui/input";
 import { Select, SelectItem } from "@/components/ui/select";
 
@@ -250,14 +250,12 @@ export default function FilterRow({
         />
       )}
 
-      <Button
-        variant="ghost"
-        size="icon"
+      <IconButtonWithTooltip
+        label={`Remove ${property.label} filter`}
         onClick={() => removeFilter(filterSetId, filter.id)}
-        aria-label={`Remove ${property.label} filter`}
       >
         <X className="h-4 w-4" aria-hidden="true" />
-      </Button>
+      </IconButtonWithTooltip>
     </div>
   );
 }

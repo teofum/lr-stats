@@ -4,12 +4,12 @@ import { forwardRef, type ComponentProps } from "react";
 export type ButtonVariant = "primary" | "outline" | "ghost";
 export type ButtonSize = "sm" | "md" | "icon";
 
-interface ButtonStyleOptions {
+export interface ButtonStyleOptions {
   variant?: ButtonVariant;
   size?: ButtonSize;
 }
 
-function buttonClassName(
+export function buttonClassName(
   { variant = "outline", size = "md" }: ButtonStyleOptions,
   className?: string,
 ) {

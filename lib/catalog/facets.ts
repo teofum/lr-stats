@@ -11,6 +11,38 @@ import {
  * Return selectable values for a filter input. Static options come from the
  * registry; dynamic ones are fetched with a whitelisted DISTINCT query.
  */
+export interface NumericRange {
+  min: number;
+  max: number;
+}
+
+export function queryPropertyRange(
+  db: Database,
+  propertyId: string,
+): NumericRange | null {
+  const property = getProperty(propertyId);
+  if (property.type !== "number") {
+    throw new Error(`${property.label} is not a numeric property.`);
+  }
+
+  const expression = property.expression;
+  const sql = `
+SELECT MIN(${expression}) AS min_value, MAX(${expression}) AS max_value
+FROM Adobe_images AS image
+${joinKeysToSql(property.joins)}
+WHERE ${expression} IS NOT NULL
+`.trim();
+
+  const result = executeSql(db, { key: "range", sql, params: [] });
+  const row = result.rows[0];
+  const min = Number(row?.min_value);
+  const max = Number(row?.max_value);
+  if (!Number.isFinite(min) || !Number.isFinite(max)) {
+    return null;
+  }
+  return { min, max };
+}
+
 export function queryPropertyOptions(
   db: Database,
   propertyId: string,

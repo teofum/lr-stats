@@ -1,0 +1,197 @@
+import {
+  formatPropertyValue,
+  getProperty,
+  type PropertyDefinition,
+} from "./properties";
+import type {
+  ChartData,
+  ChartDatum,
+  ChartSeries,
+  QueryDimensionMeta,
+  QueryPlan,
+  RawQueryResult,
+} from "./query-types";
+
+function toNumber(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+function valueKey(value: unknown): string {
+  if (value === null || value === undefined) {
+    return "null";
+  }
+  return `${typeof value}:${String(value)}`;
+}
+
+function compareRawValues(a: unknown, b: unknown, type: string): number {
+  if (type === "number" || type === "boolean") {
+    const left = toNumber(a) ?? 0;
+    const right = toNumber(b) ?? 0;
+    return left - right;
+  }
+  return String(a ?? "").localeCompare(String(b ?? ""), undefined, {
+    numeric: true,
+    sensitivity: "base",
+  });
+}
+
+function formatValueForMeta(meta: QueryDimensionMeta, value: unknown): string {
+  const property: PropertyDefinition = getProperty(meta.property);
+  return formatPropertyValue(property, value);
+}
+
+function makeNumberFormatter(decimals: number): Intl.NumberFormat {
+  return new Intl.NumberFormat(undefined, {
+    maximumFractionDigits: decimals,
+  });
+}
+
+interface CategoryBucket {
+  key: string;
+  raw: unknown;
+  label: string;
+  total: number;
+  values: Map<string, number | null>;
+}
+
+export function buildChartData(
+  results: RawQueryResult[],
+  plan: QueryPlan,
+): ChartData {
+  const result =
+    results.find((entry) => entry.key === "stats") ?? results[0] ?? null;
+  const rawRows = result?.rows ?? [];
+  const { x, y, groupBy, chartType, stacked } = plan.meta;
+
+  const xBuckets = new Map<string, CategoryBucket>();
+  const groupMeta = new Map<
+    string,
+    { raw: unknown; label: string; total: number }
+  >();
+
+  for (const row of rawRows) {
+    const rawX = row.x_value;
+    const rawGroup = row.group_value;
+    const metricValue = toNumber(row.metric_value);
+
+    const xKey = valueKey(rawX);
+    let xBucket = xBuckets.get(xKey);
+    if (!xBucket) {
+      xBucket = {
+        key: xKey,
+        raw: rawX,
+        label: formatValueForMeta(x, rawX),
+        total: 0,
+        values: new Map(),
+      };
+      xBuckets.set(xKey, xBucket);
+    }
+    if (metricValue !== null) {
+      xBucket.total += metricValue;
+    }
+
+    if (groupBy) {
+      const groupKey = valueKey(rawGroup);
+      let groupInfo = groupMeta.get(groupKey);
+      if (!groupInfo) {
+        groupInfo = {
+          raw: rawGroup,
+          label: formatValueForMeta(groupBy, rawGroup),
+          total: 0,
+        };
+        groupMeta.set(groupKey, groupInfo);
+      }
+      if (metricValue !== null) {
+        groupInfo.total += metricValue;
+      }
+      xBucket.values.set(groupKey, metricValue);
+    } else {
+      xBucket.values.set("value", metricValue);
+    }
+  }
+
+  const xList = [...xBuckets.values()].sort((a, b) => {
+    if (x.sort === "count") {
+      return b.total - a.total || a.label.localeCompare(b.label);
+    }
+    return compareRawValues(a.raw, b.raw, x.type);
+  });
+
+  const series: ChartSeries[] = [];
+  const groupKeyToSeries = new Map<string, string>();
+
+  if (groupBy) {
+    const groups = [...groupMeta.entries()].sort(([, a], [, b]) => {
+      if (groupBy.sort === "count") {
+        return (
+          b.total - a.total ||
+          a.label.localeCompare(b.label, undefined, { numeric: true })
+        );
+      }
+      return compareRawValues(a.raw, b.raw, groupBy.type);
+    });
+    groups.forEach(([groupKey, info], index) => {
+      const seriesKey = `series_${index}`;
+      groupKeyToSeries.set(groupKey, seriesKey);
+      series.push({ key: seriesKey, label: info.label });
+    });
+  } else {
+    series.push({ key: "value", label: y.label });
+  }
+
+  const emptyValue = y.metric === "count" ? 0 : null;
+  const data: ChartDatum[] = xList.map((bucket) => {
+    const datum: ChartDatum = { x: bucket.label };
+    if (groupBy) {
+      for (const groupKey of groupMeta.keys()) {
+        const seriesKey = groupKeyToSeries.get(groupKey);
+        if (!seriesKey) {
+          continue;
+        }
+        const value = bucket.values.get(groupKey);
+        datum[seriesKey] = value ?? emptyValue;
+      }
+    } else {
+      datum.value = bucket.values.get("value") ?? emptyValue;
+    }
+    return datum;
+  });
+
+  const formatter = makeNumberFormatter(y.decimals);
+  const tableColumns = [
+    { key: "x", label: x.label, align: "left" as const },
+    ...series.map((entry) => ({
+      key: entry.key,
+      label: entry.label,
+      align: "right" as const,
+    })),
+  ];
+  const tableRows = data.map((datum) => {
+    const tableRow: Record<string, string | number | null> = {
+      x: datum.x,
+    };
+    for (const entry of series) {
+      const value = datum[entry.key];
+      tableRow[entry.key] =
+        typeof value === "number" ? formatter.format(value) : null;
+    }
+    return tableRow;
+  });
+
+  return {
+    data,
+    series,
+    table: { columns: tableColumns, rows: tableRows },
+    xLabel: x.label,
+    yLabel: y.label,
+    chartType,
+    stacked,
+  };
+}

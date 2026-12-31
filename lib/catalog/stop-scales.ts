@@ -152,9 +152,7 @@ function formatShutterApex(apex: number): string {
 }
 
 function formatFocalLengthNumber(focalLength: number): string {
-  return focalLength < 10
-    ? String(Number(focalLength.toFixed(1)))
-    : String(Math.round(focalLength));
+  return String(Math.round(focalLength));
 }
 
 export const STOP_SCALES: Record<ExifRangeKey, StopScale> = {
@@ -162,8 +160,9 @@ export const STOP_SCALES: Record<ExifRangeKey, StopScale> = {
     key: "focalLength",
     propertyId: "focalLength",
     label: "Focal length",
-    toStop: (focalLength) => 3 * Math.log2(focalLength),
-    fromStop: (stop) => 2 ** (stop / 3),
+    // Focal length is a regular linear slider in whole millimeters.
+    toStop: (focalLength) => focalLength,
+    fromStop: (stop) => stop,
     format: (focalLength) => `${formatFocalLengthNumber(focalLength)}mm`,
     formatRange: (low, high) =>
       `${formatFocalLengthNumber(low)}–${formatFocalLengthNumber(high)}mm`,

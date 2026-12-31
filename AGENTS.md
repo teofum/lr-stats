@@ -110,13 +110,16 @@ catalog schema documentation lives at `../docs/schema.md` and
     year range filter), both from whitelisted property expressions.
   - `common-filters.ts` — fixed IDs and detection for common/metadata filter
     clauses (`rating`, `date`, `export`, `camera`, `lens`, numeric EXIF).
-  - `stop-scales.ts` — third-stop conversions for numeric EXIF sliders:
-    focal length base 1mm, aperture base f/1 (truncated f/x.y display), and
-    conventional photographic value ladders for shutter speed (displayed as
-    `1/x` at 1/2s and faster, `Xs` for slower, stored/queried as APEX
-    `log2(1/seconds)`) and ISO (conventional 25–102400 values with true
-    fallback outside that range). Bounds are floored down / ceiled up to
-    third stops and converted to actual query values.
+  - `stop-scales.ts` — conversions for numeric EXIF sliders: focal length is
+    a linear integer-mm slider (bounds floored/ceiled to integer mm); aperture
+    uses the explicit conventional f/1–f/22
+    ladder (display truncated 2 decimals below f/1 and integer above f/22)
+    and converts to/from the catalog's stored EXIF APEX `ApertureValue =
+    2*log2(f-number)`; shutter speed uses the conventional photographic
+    denominator ladder (displayed as `1/x` at 1/2s and faster, `Xs` slower,
+    stored/queried as APEX `log2(1/seconds)`); ISO uses conventional
+    25–102400 values with true fallback outside that range. Bounds are
+    floored down / ceiled up to third stops and converted to query values.
   - `index.ts` — public exports for the data layer.
 - `public/sql-wasm.wasm` — copied from `sql.js`; keep in sync if upgrading
   `sql.js`.
@@ -219,12 +222,14 @@ Example (current `Select`):
   `delay`); `IconButtonWithTooltip` and `ToggleIconButtonWithTooltip` combine
   tooltip + icon button. Use tooltips on icon-only buttons to clarify icons.
 - `RangeSlider` — two-thumb Radix Slider wrapper (`value: [min, max]`,
-  `onValueChange`, `min`, `max`, `step`, `thumbLabels`).
+  `onValueChange`, `min`, `max`, `step`, `thumbLabels`); compact `h-5` track
+  container.
 - `Collapsible` — Radix Collapsible wrapper taking a `title` and children;
   default-closed unless `defaultOpen` is set.
-- `MultiSelectListbox` — compact scrollable multi-select listbox (`h-36`,
-  ~5–6 rows visible) with `role="listbox"`/`role="option"` semantics; selected
-  rows only brighten text (plus filled checkbox) with no row background.
+- `MultiSelectListbox` — compact scrollable multi-select listbox (`min-h-36`,
+  ~5–6 rows visible minimum, stretches with `flex-1` where available) with
+  `role="listbox"`/`role="option"` semantics; selected rows only brighten
+  text (plus filled checkbox) with no row background.
 - `Input` — styled `<input>` accepting all native input props/ref.
 - `Card`, `CardTitle`, `CardDescription` — card shell + heading/description
   typography.

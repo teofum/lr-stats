@@ -41,16 +41,19 @@ export default function CameraLensFilter({
   }
 
   return (
-    <div className="min-w-0">
+    <div className="flex min-w-0 flex-col">
       <h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
         {label}
       </h3>
-      <MultiSelectListbox
-        options={options}
-        selected={selected}
-        onSelectionChange={handleSelectionChange}
-        aria-label={`${label} filter`}
-      />
+      <div className="relative min-h-36 flex-1">
+        <MultiSelectListbox
+          options={options}
+          selected={selected}
+          onSelectionChange={handleSelectionChange}
+          aria-label={`${label} filter`}
+          className="absolute inset-0"
+        />
+      </div>
     </div>
   );
 }

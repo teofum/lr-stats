@@ -44,7 +44,7 @@ export const RangeSlider = forwardRef<HTMLSpanElement, RangeSliderProps>(
         max={max}
         step={step}
         className={cn(
-          "relative flex h-9 w-full touch-none select-none items-center",
+          "relative flex h-5 w-full touch-none select-none items-center",
           className,
         )}
         {...props}

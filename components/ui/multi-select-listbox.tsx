@@ -39,7 +39,7 @@ export function MultiSelectListbox({
       aria-multiselectable="true"
       aria-label={ariaLabel}
       className={cn(
-        "h-36 overflow-y-auto rounded-lg border border-zinc-300 bg-white p-1 shadow-sm dark:border-zinc-700 dark:bg-zinc-900",
+        "min-h-36 overflow-y-auto rounded-lg border border-zinc-300 bg-white p-1 shadow-sm dark:border-zinc-700 dark:bg-zinc-900",
         className,
       )}
     >

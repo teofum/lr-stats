@@ -558,6 +558,11 @@ axes, tooltips, and table cells via a custom shared tooltip. The adapter is
 produced by `lib/catalog/chart-data.ts`. Do not put SQL or query logic inside
 chart components.
 
+## Pull requests and previews
+
+- Whenever linking a PR in a response, also include its Vercel preview URL
+  (available from the PR's Vercel deployment/comment or `nemo-gh pr checks`).
+
 ## Migration notes
 
 - The UI primitives were migrated from `radix-ui` to `react-aria-components`;

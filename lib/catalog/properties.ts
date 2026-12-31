@@ -58,7 +58,7 @@ export interface PropertyDefinition {
   filterable: boolean;
   sort: "value" | "count";
   /** Fill missing timeline categories between min and max for this unit. */
-  fillGaps?: "year" | "month";
+  fillGaps?: "year" | "month" | "day";
   options?: readonly PropertyOption[];
   optionsSource?: "static" | "distinct";
 }
@@ -172,6 +172,7 @@ export const PROPERTIES = {
     groupable: false,
     filterable: true,
     sort: "value",
+    fillGaps: "day",
   },
   camera: {
     id: "camera",

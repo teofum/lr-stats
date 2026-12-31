@@ -428,8 +428,8 @@ Current properties:
   filled), `captureMonthOfYear` (month-of-year grouping only, Jan–Dec), and
   `captureDate` (not groupable), `camera`, `lens`, plus filter-only `iso`,
   `aperture`, `focalLength`, `shutterSpeed` (stored as APEX / `log2(1/seconds)`).
-  `captureYear` and `captureMonth` fill missing timeline categories with zeros
-  between min and max; `captureDate` does not.
+  `captureYear`, `captureMonth`, and `captureDate` fill missing timeline
+  categories with zeros between min and max (year/month/day steps).
 - Lightroom: `rating`, `pick`, `colorLabel`, `fileFormat`, `exported`,
   `edited`.
 - Edits/AI: `hasMasks`, `hasAIMasks`, `aiDenoise`, `retouch`, `lensBlur`,
@@ -531,6 +531,12 @@ axes, tooltips, and table cells via a custom shared tooltip. The adapter is
 `components/charts/stats-chart.tsx` (client-only) and consumes `ChartData`
 produced by `lib/catalog/chart-data.ts`. Do not put SQL or query logic inside
 chart components.
+
+## Migration notes
+
+- `docs/radix-to-react-aria-migration.md` records the inventory, React Aria
+  equivalents, styling/state-selector differences, gotchas, and suggested order
+  for a future migration off `radix-ui`.
 
 ## Future persistence ideas
 

@@ -361,31 +361,33 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           )}
         </div>
 
-        <SectionHeading className="mt-4">Filters</SectionHeading>
+        <div className="mt-4 flex items-center gap-2">
+          <SectionHeading className="min-w-0 flex-1">Filters</SectionHeading>
+          <DropdownMenu
+            align="end"
+            trigger={
+              <Button variant="ghost" size="xs">
+                <Plus className="h-3 w-3" aria-hidden="true" />
+                Add filters...
+              </Button>
+            }
+          >
+            {CUSTOM_FILTER_PROPERTIES.map((property) => (
+              <DropdownMenuItem
+                key={property.id}
+                onSelect={() => handleAddFilter(property.id)}
+              >
+                {property.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenu>
+        </div>
         <div className="mt-2">
           <div className="flex flex-wrap items-center gap-3">
             <StarRatingFilter filterSetId={filterSet.id} />
             <ExportStatusFilter filterSetId={filterSet.id} />
             <ColorLabelFilter filterSetId={filterSet.id} />
             <YearDateFilter filterSetId={filterSet.id} yearRange={yearRange} />
-            <DropdownMenu
-              align="end"
-              trigger={
-                <Button className="ml-auto">
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  Add filters...
-                </Button>
-              }
-            >
-              {CUSTOM_FILTER_PROPERTIES.map((property) => (
-                <DropdownMenuItem
-                  key={property.id}
-                  onSelect={() => handleAddFilter(property.id)}
-                >
-                  {property.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenu>
           </div>
 
           <Collapsible title="Metadata" className="mt-3">

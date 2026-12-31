@@ -86,7 +86,7 @@ export interface QueryDimensionMeta {
   label: string;
   type: PropertyValueType;
   sort: "value" | "count";
-  fillGaps?: "year" | "month";
+  fillGaps?: "year" | "month" | "day";
 }
 
 export interface QueryMetricMeta {

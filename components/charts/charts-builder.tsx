@@ -38,7 +38,9 @@ import { Select, SelectItem } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleItem } from "@/components/ui/toggle-group";
+import ColorLabelFilter from "./color-label-filter";
 import ExportStatusFilter from "./export-status-filter";
+import FileFormatFilter from "./file-format-filter";
 import FilterRow from "./filter-row";
 import MetadataFilters from "./metadata-filters";
 import StarRatingFilter from "./star-rating-filter";
@@ -70,6 +72,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
   const queries = useQueryStore((state) => state.queries);
   const activeQueryId = useQueryStore((state) => state.activeQueryId);
   const addFilter = useQueryStore((state) => state.addFilter);
+  const clearCustomFilters = useQueryStore((state) => state.clearCustomFilters);
   const updateQuery = useQueryStore((state) => state.updateQuery);
   const updateDisplay = useQueryStore((state) => state.updateDisplay);
   const setMinResultsFilter = useQueryStore(
@@ -283,46 +286,48 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
             Normalize to 100%
           </label>
 
-          <div
-            className={`ml-auto inline-flex items-center gap-2 text-sm ${
-              minResultsEnabled
-                ? "text-zinc-600 dark:text-zinc-400"
-                : "text-zinc-400 dark:text-zinc-600"
-            }`}
-          >
-            <Switch
-              checked={minResultsEnabled}
-              onCheckedChange={(checked) => {
-                setMinResultsInput(null);
-                setMinResultsFilter(query.id, checked ? minResults : null);
-              }}
-              aria-label="Show items with at least N results"
-            />
-            <label htmlFor="min-results">
-              Show items with at least
-            </label>
-            <NumberInput
-              id="min-results"
-              inputMode="numeric"
-              min={1}
-              step={1}
-              value={minResultsInput ?? String(minResults)}
-              disabled={!minResultsEnabled}
-              onValueChange={(raw) => {
-                if (!/^\d*$/.test(raw)) {
-                  return;
-                }
-                setMinResultsInput(raw);
-                const parsed = Number.parseInt(raw, 10);
-                if (Number.isInteger(parsed) && parsed >= 1) {
-                  setMinResultsFilter(query.id, parsed);
-                }
-              }}
-              onBlur={() => setMinResultsInput(null)}
-              containerClassName="w-20"
-            />
-            <label htmlFor="min-results">results</label>
-          </div>
+          {query.yAxis === "count" && (
+            <div
+              className={`ml-auto inline-flex items-center gap-2 text-sm ${
+                minResultsEnabled
+                  ? "text-zinc-600 dark:text-zinc-400"
+                  : "text-zinc-400 dark:text-zinc-600"
+              }`}
+            >
+              <Switch
+                checked={minResultsEnabled}
+                onCheckedChange={(checked) => {
+                  setMinResultsInput(null);
+                  setMinResultsFilter(query.id, checked ? minResults : null);
+                }}
+                aria-label="Show items with at least N results"
+              />
+              <label htmlFor="min-results">
+                Show items with at least
+              </label>
+              <NumberInput
+                id="min-results"
+                inputMode="numeric"
+                min={1}
+                step={1}
+                value={minResultsInput ?? String(minResults)}
+                disabled={!minResultsEnabled}
+                onValueChange={(raw) => {
+                  if (!/^\d*$/.test(raw)) {
+                    return;
+                  }
+                  setMinResultsInput(raw);
+                  const parsed = Number.parseInt(raw, 10);
+                  if (Number.isInteger(parsed) && parsed >= 1) {
+                    setMinResultsFilter(query.id, parsed);
+                  }
+                }}
+                onBlur={() => setMinResultsInput(null)}
+                containerClassName="w-20"
+              />
+              <label htmlFor="min-results">results</label>
+            </div>
+          )}
         </div>
 
         <SectionHeading className="mt-4">Filters</SectionHeading>
@@ -330,6 +335,8 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           <div className="flex flex-wrap items-center gap-3">
             <StarRatingFilter filterSetId={filterSet.id} />
             <ExportStatusFilter filterSetId={filterSet.id} />
+            <FileFormatFilter filterSetId={filterSet.id} />
+            <ColorLabelFilter filterSetId={filterSet.id} />
             <YearDateFilter filterSetId={filterSet.id} yearRange={yearRange} />
             <Button
               className="ml-auto"
@@ -350,15 +357,29 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           </Collapsible>
 
           {customFilters.length > 0 && (
-            <div className="mt-4 space-y-2">
-              {customFilters.map((filter) => (
-                <FilterRow
-                  key={filter.id}
-                  filter={filter}
-                  filterSetId={filterSet.id}
-                  dynamicOptions={dynamicOptions}
-                />
-              ))}
+            <div className="mt-4">
+              <div className="flex items-center gap-2">
+                <SectionHeading className="min-w-0 flex-1">
+                  Custom filters
+                </SectionHeading>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => clearCustomFilters(filterSet.id)}
+                >
+                  Clear
+                </Button>
+              </div>
+              <div className="mt-2 space-y-2">
+                {customFilters.map((filter) => (
+                  <FilterRow
+                    key={filter.id}
+                    filter={filter}
+                    filterSetId={filterSet.id}
+                    dynamicOptions={dynamicOptions}
+                  />
+                ))}
+              </div>
             </div>
           )}
         </div>

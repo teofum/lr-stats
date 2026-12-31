@@ -189,8 +189,14 @@ export function buildChartData(
     }
   }
 
+  // Post-query min-results filtering only applies to photo-count metrics.
+  const activeResultFilters =
+    y.metric === "count"
+      ? display.resultFilters
+      : display.resultFilters.filter((filter) => filter.kind !== "minResults");
+
   // Post-query result filters act on category totals before sorting/normalizing.
-  let xList = applyResultFilters([...xBuckets.values()], display.resultFilters);
+  let xList = applyResultFilters([...xBuckets.values()], activeResultFilters);
 
   // Recompute group/series totals from the categories that survived filtering.
   const groupMeta = new Map<
@@ -220,7 +226,7 @@ export function buildChartData(
       const values = xList.map(
         (bucket) => bucket.values.get(groupKey) ?? null,
       );
-      if (!shouldKeepSeries(display.resultFilters, values)) {
+      if (!shouldKeepSeries(activeResultFilters, values)) {
         groupMeta.delete(groupKey);
       }
     }

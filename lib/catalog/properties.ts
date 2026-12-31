@@ -108,6 +108,17 @@ const MONTH_OPTIONS: readonly PropertyOption[] = [
   { value: "12", label: "December" },
 ];
 
+export const RAW_FILE_FORMAT_VALUES = ["RAW", "DNG"] as const;
+
+export const COLOR_LABEL_VALUES = {
+  red: "Red",
+  yellow: "Yellow",
+  green: "Green",
+  blue: "Blue",
+  purple: "Purple",
+  unlabeled: "None",
+} as const;
+
 const boolExpression = (sql: string) => `CASE WHEN ${sql} THEN 1 ELSE 0 END`;
 
 export const PROPERTIES = {
@@ -445,6 +456,25 @@ export const PROPERTY_LIST: PropertyDefinition[] = Object.values(PROPERTIES);
 export const AXIS_PROPERTIES = PROPERTY_LIST.filter((property) => property.axisable);
 export const GROUP_PROPERTIES = PROPERTY_LIST.filter((property) => property.groupable);
 export const FILTER_PROPERTIES = PROPERTY_LIST.filter((property) => property.filterable);
+
+const CUSTOM_FILTER_EXCLUDED_IDS = new Set<string>([
+  "captureYear",
+  "captureMonth",
+  "captureDate",
+  "camera",
+  "lens",
+  "rating",
+  "colorLabel",
+  "exported",
+  "focalLength",
+  "aperture",
+  "shutterSpeed",
+  "iso",
+]);
+
+export const CUSTOM_FILTER_PROPERTIES = FILTER_PROPERTIES.filter(
+  (property) => !CUSTOM_FILTER_EXCLUDED_IDS.has(property.id),
+);
 
 export function findProperty(propertyId: string): PropertyDefinition | undefined {
   return (PROPERTIES as Record<string, PropertyDefinition>)[propertyId];

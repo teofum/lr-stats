@@ -2,8 +2,7 @@
 
 import { X } from "lucide-react";
 import {
-  FILTER_PROPERTIES,
-  findProperty,
+  CUSTOM_FILTER_PROPERTIES,
   getProperty,
   operatorsForProperty,
   type FilterClause,
@@ -47,7 +46,7 @@ const OPERATOR_LABELS: Record<FilterOperator, string> = {
   isNotSet: "is not set",
 };
 
-const PROPERTY_OPTIONS: PropertyOption[] = FILTER_PROPERTIES.map(
+const PROPERTY_OPTIONS: PropertyOption[] = CUSTOM_FILTER_PROPERTIES.map(
   (property) => ({ value: property.id, label: property.label }),
 );
 
@@ -112,7 +111,9 @@ export default function FilterRow({
   const updateFilter = useQueryStore((state) => state.updateFilter);
   const removeFilter = useQueryStore((state) => state.removeFilter);
 
-  const property = findProperty(filter.property) ?? FILTER_PROPERTIES[0];
+  const property =
+    CUSTOM_FILTER_PROPERTIES.find((entry) => entry.id === filter.property) ??
+    CUSTOM_FILTER_PROPERTIES[0];
   const options = optionsForProperty(property, dynamicOptions);
   const operators = allowedOperators(property);
   const isUnary = filter.operator === "isSet" || filter.operator === "isNotSet";
@@ -181,7 +182,7 @@ export default function FilterRow({
   const pairValue = Array.isArray(filter.value) ? filter.value : ["", ""];
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
       <div className="grid min-w-0 gap-2 sm:flex-1 sm:grid-cols-15">
         <div className="min-w-0 sm:col-span-5">
           <Select

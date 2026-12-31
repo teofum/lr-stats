@@ -64,25 +64,37 @@ catalog schema documentation lives at `../docs/schema.md` and
   - `ui/` — reusable generic UI components built on Tailwind + Radix:
     `Button`, `Input`, `Card`/`CardTitle`/`CardDescription`, `Alert`,
     `EmptyState`, `Select`/`SelectItem`, `Switch`, `ToggleGroup`/`ToggleItem`,
-    `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Popover`.
+    `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Popover`, `NumberInput`,
+    `SectionHeading`.
   - `charts/charts-page.tsx`, `charts-builder.tsx`, `filter-row.tsx`,
     `star-rating-filter.tsx`, `year-date-filter.tsx`,
-    `export-status-filter.tsx`, `metadata-filters.tsx`,
+    `export-status-filter.tsx`, `file-format-filter.tsx`,
+    `color-label-filter.tsx`, `metadata-filters.tsx`,
     `camera-lens-filter.tsx`, `exif-range-filter.tsx`, `stats-chart.tsx`,
     `stats-table.tsx` — common + metadata + custom query filters, chart
     display options, Recharts chart/table display. Camera/lens
     multi-select listboxes and numeric EXIF sliders sit in a default-closed
     `Metadata` `Collapsible` below the common filter row in a 3-column grid.
   - `charts/` common filter controls map to fixed filter clause IDs
-    (`common-rating`, `common-date`, `common-export` in
-    `lib/catalog/common-filters.ts`) so they live in the normal `FilterSet` but
-    are hidden from the custom filter row list. Row order is star rating,
-    export status, year/date (variable-width control last). Star rating
-    supports `>= /= / <=` and click-again-to-unrated (0); year/date toggles
-    `none | year | date` (Radix range slider bounded by data min/max year, or
-    date between inputs where empty bounds are unbounded); export status uses
-    a multi-select ToggleGroup with icon tooltips where both off or both on
-    means filter off.
+    (`common-rating`, `common-date`, `common-export`, `common-file-format`,
+    `common-color-label` in `lib/catalog/common-filters.ts`) so they live in
+    the normal `FilterSet` but are hidden from the custom filter row list. Row
+    order is star rating, export status, file format, color label, year/date
+    (variable-width control last), then the right-aligned Add filter button.
+    Star rating supports `>= /= / <=` and click-again-to-unrated (0); year/date
+    toggles `none | year | date` (Radix range slider bounded by data min/max
+    year, or date between inputs where empty bounds are unbounded); export
+    status uses a multi-select ToggleGroup with icon tooltips where both off
+    or both on means filter off. File format toggles RAW (includes DNG) vs
+    Other (non-raw) with empty/both-selected meaning off; color label toggles
+    Red/Yellow/Green/Blue/Purple/Unlabeled with colored Circle icons, where
+    empty/all-selected means off. Icon ToggleItems use the square `size="icon"`
+    variant; text ones keep default padding. Custom filter rows are only shown
+    when present, under a "Custom filters" `SectionHeading` with a small Clear
+    button that removes all custom filters; rows have no nested card. Custom
+    filter property options exclude capture year/year-month/date, camera, lens,
+    star rating, color label, exported, focal length, aperture, shutter speed,
+    and ISO (file format remains selectable).
 - `stores/` — Zustand client stores:
   - `catalog-store.ts` — immutable loaded catalog (`db`, filename, load
     status/error, `loadCatalog`/`resetCatalog`).
@@ -259,7 +271,7 @@ Example (current `Select`):
 ### Currently available `components/ui`
 
 - `Button` — `<button>` wrapper; `variant`: `primary | outline | ghost`
-  (default `outline`), `size`: `sm | md | icon` (default `md`), defaults
+  (default `outline`), `size`: `xs | sm | md | icon` (default `md`), defaults
   `type="button"`.
 - `ToggleButton` — Radix Toggle styled like `Button` with active
   `data-[state=on]` styles.
@@ -289,6 +301,8 @@ Example (current `Select`):
 - `Switch` — Radix Switch wrapper with styled thumb; use Radix props
   (`checked`, `onCheckedChange`, `disabled`, `aria-label`, etc.).
 - `ToggleGroup` / `ToggleItem` — segmented/toggle controls (Radix ToggleGroup).
+  `ToggleItem` supports `size="icon"` (square icon-only button) and color
+  `tone` (`red | yellow | green | sky | purple`) for colored icons.
 - `Tabs` / `TabsList` / `TabsTrigger` / `TabsContent` — Radix Tabs wrappers.
 - `Popover` — simplified Radix Popover wrapper taking `trigger` + children
   content props (`align`, `sideOffset`, `className`, controlled
@@ -475,7 +489,8 @@ categories/series. Compilation/execution is memoized in `ChartsBuilder` on
     grouping), and a right-aligned "Show items with at least [N] results"
     switch + positive-integer input (maps to a `minResults` result filter,
     default checked with N=1; input disabled when unchecked), all vertically
-    centered. Below a `Filters` `SectionHeading` divider is the filter
+    centered. The min-results control is only shown for the `count` metric;
+    its filter value is ignored for other metrics. Below a `Filters` `SectionHeading` divider is the filter
     section: a compact single-line row of common filter controls (star
     rating, export status, year/date) with the right-aligned "Add filter"
     button, then a default-closed `Metadata` collapsible panel in three equal

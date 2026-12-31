@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { isCommonFilterId } from "@/lib/catalog";
 import type {
   ChartDisplayOptions,
   FilterClause,
@@ -53,6 +54,7 @@ interface QueryStoreState {
     patch: Partial<Omit<FilterClause, "id">>,
   ) => void;
   removeFilter: (filterSetId: string, filterId: string) => void;
+  clearCustomFilters: (filterSetId: string) => void;
   updateQuery: (
     queryId: string,
     patch: Partial<Omit<StatsQuery, "id" | "filterSetId" | "display">>,
@@ -106,9 +108,9 @@ export const useQueryStore = create<QueryStoreState>()((set) => ({
   addFilter: (filterSetId) => {
     const newFilter: FilterClause = {
       id: nextId("filter"),
-      property: "rating",
-      operator: "gte",
-      value: "3",
+      property: "pick",
+      operator: "eq",
+      value: "1",
     };
     set((state) => {
       const filterSet = state.filterSets[filterSetId];
@@ -181,6 +183,26 @@ export const useQueryStore = create<QueryStoreState>()((set) => ({
             ...filterSet,
             filters: filterSet.filters.filter(
               (filter) => filter.id !== filterId,
+            ),
+          },
+        },
+      };
+    });
+  },
+
+  clearCustomFilters: (filterSetId) => {
+    set((state) => {
+      const filterSet = state.filterSets[filterSetId];
+      if (!filterSet) {
+        return state;
+      }
+      return {
+        filterSets: {
+          ...state.filterSets,
+          [filterSetId]: {
+            ...filterSet,
+            filters: filterSet.filters.filter((filter) =>
+              isCommonFilterId(filter.id),
             ),
           },
         },

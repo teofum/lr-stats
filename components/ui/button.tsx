@@ -2,7 +2,7 @@ import cn from "classnames";
 import { forwardRef, type ComponentProps } from "react";
 
 export type ButtonVariant = "primary" | "outline" | "ghost";
-export type ButtonSize = "sm" | "md" | "icon";
+export type ButtonSize = "xs" | "sm" | "md" | "icon";
 
 export interface ButtonStyleOptions {
   variant?: ButtonVariant;
@@ -24,6 +24,7 @@ export function buttonClassName(
         variant === "ghost",
     },
     {
+      "h-6 px-2 text-xs": size === "xs",
       "h-8 px-2.5 text-xs": size === "sm",
       "h-9 px-3 text-sm": size === "md",
       "h-9 w-9 shrink-0": size === "icon",

@@ -27,7 +27,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
       <TabsPrimitive.List
         ref={ref}
         className={cn(
-          "inline-flex rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900",
+          "inline-flex rounded-[10px] bg-zinc-100 p-1 dark:bg-zinc-900",
           className,
         )}
         {...props}

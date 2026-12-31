@@ -161,6 +161,11 @@ Rules:
     `data-[state=...]`, `data-[highlighted]`, etc. selectors.
 - Use `lucide-react` icons consistently; decorative icons get
   `aria-hidden="true"`, icon-only buttons need an `aria-label`.
+- Button-in-box/segmented controls: keep container corner radius equal to the
+  inner item radius + container padding/border so corners line up (e.g.
+  `rounded-md` items with `p-1` + border -> `rounded-[11px]` container; no
+  border with `p-1` -> `rounded-[10px]`). Inner toggle buttons should fill the
+  control height (`h-full`, watch tooltip wrappers).
 
 ### Radix wrapper pattern: composition over data props
 

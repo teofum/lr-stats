@@ -7,6 +7,11 @@ import { useQueryStore } from "@/stores/query-store";
 import { ToggleGroup, ToggleItem } from "@/components/ui/toggle-group";
 import { Tooltip } from "@/components/ui/tooltip";
 
+const EXPORT_OPTIONS = [
+  { value: "exported", label: "Exported", icon: FileCheck2 },
+  { value: "notExported", label: "Not exported", icon: FileX2 },
+] as const;
+
 interface ExportStatusFilterProps {
   filterSetId: string;
 }
@@ -62,20 +67,18 @@ export default function ExportStatusFilter({
       onValueChange={(values) => handleValueChange(values as string[])}
       aria-label="Export status filter"
     >
-      <Tooltip content="Exported">
-        <span className="inline-flex">
-          <ToggleItem value="exported" aria-label="Exported">
-            <FileCheck2 className="h-4 w-4" aria-hidden="true" />
-          </ToggleItem>
-        </span>
-      </Tooltip>
-      <Tooltip content="Not exported">
-        <span className="inline-flex">
-          <ToggleItem value="notExported" aria-label="Not exported">
-            <FileX2 className="h-4 w-4" aria-hidden="true" />
-          </ToggleItem>
-        </span>
-      </Tooltip>
+      {EXPORT_OPTIONS.map((option) => {
+        const Icon = option.icon;
+        return (
+          <Tooltip key={option.value} content={option.label}>
+            <span className="inline-flex self-stretch">
+              <ToggleItem value={option.value} aria-label={option.label}>
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </ToggleItem>
+            </span>
+          </Tooltip>
+        );
+      })}
     </ToggleGroup>
   );
 }

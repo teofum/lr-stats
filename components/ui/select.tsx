@@ -55,7 +55,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
             align="start"
             {...contentProps}
             className={cn(
-              "z-50 max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-lg border border-zinc-200 bg-white text-sm text-zinc-900 shadow-lg dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100",
+              "z-50 max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-[11px] border border-zinc-200 bg-white text-sm text-zinc-900 shadow-lg dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100",
               contentProps?.className,
             )}
           >

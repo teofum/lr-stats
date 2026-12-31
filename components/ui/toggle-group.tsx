@@ -12,7 +12,7 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
       <ToggleGroupPrimitive.Root
         ref={ref}
         className={cn(
-          "flex h-9 items-center gap-1 rounded-lg border border-zinc-300 bg-white p-1 dark:border-zinc-700 dark:bg-zinc-900",
+          "flex h-9 items-center gap-1 rounded-[11px] border border-zinc-300 bg-white p-1 dark:border-zinc-700 dark:bg-zinc-900",
           className,
         )}
         {...props}

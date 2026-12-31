@@ -1,5 +1,6 @@
 "use client";
 
+import cn from "classnames";
 import {
   Area,
   AreaChart,
@@ -59,25 +60,31 @@ function ChartTooltip({
         <p className="mb-1.5 font-semibold text-zinc-100">{label}</p>
       )}
       <ul className="space-y-1">
-        {payload.map((item, index) => (
-          <li
-            key={`${item.dataKey ?? item.name ?? index}`}
-            className="flex items-center justify-between gap-4"
-          >
-            <span className="flex items-center gap-1.5 text-zinc-300">
-              <span
-                className="h-2 w-2 shrink-0 rounded-full"
-                style={{ backgroundColor: item.color ?? "#a1a1aa" }}
-              />
-              {item.name ?? item.dataKey ?? "Value"}
-            </span>
-            <span className="font-mono tabular-nums text-zinc-100">
-              {typeof item.value === "number"
-                ? formatValue(item.value)
-                : String(item.value ?? "—")}
-            </span>
-          </li>
-        ))}
+        {payload.map((item, index) => {
+          const isZero = item.value === 0 || item.value === "0";
+          return (
+            <li
+              key={`${item.dataKey ?? item.name ?? index}`}
+              className={cn(
+                "flex items-center justify-between gap-4",
+                isZero && "opacity-40",
+              )}
+            >
+              <span className="flex items-center gap-1.5 text-zinc-300">
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: item.color ?? "#a1a1aa" }}
+                />
+                {item.name ?? item.dataKey ?? "Value"}
+              </span>
+              <span className="font-mono tabular-nums text-zinc-100">
+                {typeof item.value === "number"
+                  ? formatValue(item.value)
+                  : String(item.value ?? "—")}
+              </span>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -197,7 +204,7 @@ export default function StatsChart({ chartData }: StatsChartProps) {
                 return (
                   <Area
                     key={entry.key}
-                    type="monotone"
+                    type={stacked ? "linear" : "monotone"}
                     dataKey={entry.key}
                     name={entry.label}
                     stroke={color}

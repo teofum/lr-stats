@@ -60,6 +60,87 @@ interface CategoryBucket {
   label: string;
   total: number;
   values: Map<string, number | null>;
+  gap?: boolean;
+}
+
+function parseMonthIndex(value: unknown): number | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const match = /^(\d{4})-(\d{2})$/.exec(value);
+  if (!match) {
+    return null;
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  if (year < 1 || year > 9999 || month < 1 || month > 12) {
+    return null;
+  }
+  return year * 12 + (month - 1);
+}
+
+function fillCategoryGaps(
+  buckets: CategoryBucket[],
+  meta: QueryDimensionMeta,
+): CategoryBucket[] {
+  if (!meta.fillGaps || buckets.length === 0) {
+    return buckets;
+  }
+
+  const gapBucket = (raw: unknown): CategoryBucket => ({
+    key: valueKey(raw),
+    raw,
+    label: formatValueForMeta(meta, raw),
+    total: 0,
+    values: new Map(),
+    gap: true,
+  });
+
+  if (meta.fillGaps === "year") {
+    const years = buckets
+      .map((bucket) => toNumber(bucket.raw))
+      .filter(
+        (year): year is number =>
+          year !== null &&
+          Number.isInteger(year) &&
+          year >= 1 &&
+          year <= 9999,
+      );
+    if (years.length === 0) {
+      return buckets;
+    }
+    const existing = new Set(years);
+    const min = Math.min(...years);
+    const max = Math.max(...years);
+    const result = [...buckets];
+    for (let year = min; year <= max; year += 1) {
+      if (!existing.has(year)) {
+        result.push(gapBucket(year));
+      }
+    }
+    return result;
+  }
+
+  const indices = buckets
+    .map((bucket) => parseMonthIndex(bucket.raw))
+    .filter((index): index is number => index !== null);
+  if (indices.length === 0) {
+    return buckets;
+  }
+  const existing = new Set(indices);
+  const min = Math.min(...indices);
+  const max = Math.max(...indices);
+  const result = [...buckets];
+  for (let index = min; index <= max; index += 1) {
+    if (existing.has(index)) {
+      continue;
+    }
+    const year = Math.floor(index / 12);
+    const month = (index % 12) + 1;
+    const raw = `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}`;
+    result.push(gapBucket(raw));
+  }
+  return result;
 }
 
 export function buildChartData(
@@ -145,6 +226,8 @@ export function buildChartData(
     }
   }
 
+  xList = fillCategoryGaps(xList, x);
+
   xList = [...xList].sort((a, b) => {
     if (x.sort === "count") {
       return b.total - a.total || a.label.localeCompare(b.label);
@@ -206,10 +289,10 @@ export function buildChartData(
           continue;
         }
         const value = bucket.values.get(groupKey);
-        datum[seriesKey] = value ?? emptyValue;
+        datum[seriesKey] = value ?? (bucket.gap ? 0 : emptyValue);
       }
     } else {
-      datum.value = bucket.values.get("value") ?? emptyValue;
+      datum.value = bucket.values.get("value") ?? (bucket.gap ? 0 : emptyValue);
     }
 
     return datum;

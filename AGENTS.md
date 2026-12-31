@@ -378,8 +378,8 @@ type StatsQuery = {
 
 Supported examples include photos by year, photos by lens for a year, and
 photos per lens grouped by star rating. `MetricId` currently covers `count`,
-`avgRating`, `avgIso`, `avgAperture`, `avgFocalLength`, extensible with more
-aggregations (`min`, `max`, `sum`, `distinct`, etc.).
+`avgRating`, `exportedRatio` (exported photos / total photos), extensible with
+more aggregations (`min`, `max`, `sum`, `distinct`, etc.).
 
 Display options are intentionally separate from SQL filters:
 - **Normalize to 100%** only applies when grouped; for each X category it
@@ -403,13 +403,18 @@ whitelisted SQL expression, required join keys, axis/group/filter capability,
 sort behavior (`value | count`), filter options source, and formatter.
 
 Current properties:
-- EXIF: `captureYear`, `captureMonth` (YYYY-MM), `captureDate`, `camera`,
-  `lens`, plus filter-only `iso`, `aperture`, `focalLength`, `shutterSpeed`
-  (stored as APEX / `log2(1/seconds)`).
+- EXIF: `captureYear`, `captureMonth` ("Capture year and month", YYYY-MM, gap
+  filled), `captureMonthOfYear` (month-of-year grouping only, Jan–Dec), and
+  `captureDate` (not groupable), `camera`, `lens`, plus filter-only `iso`,
+  `aperture`, `focalLength`, `shutterSpeed` (stored as APEX / `log2(1/seconds)`).
+  `captureYear` and `captureMonth` fill missing timeline categories with zeros
+  between min and max; `captureDate` does not.
 - Lightroom: `rating`, `pick`, `colorLabel`, `fileFormat`, `exported`,
   `edited`.
 - Edits/AI: `hasMasks`, `hasAIMasks`, `aiDenoise`, `retouch`, `lensBlur`,
   `pointColor`, `hdr`, `grayscale`.
+- Binary properties (`exported`, `edited`, and all edits/AI booleans) plus
+  `pick` are not axisable.
 
 Also exports join SQL (`JOIN_CLAUSES`/`joinKeysToSql`, base alias `image`,
 joins `exif`, `camera`, `lens`, `attrs`, `develop`), operator lists per type,

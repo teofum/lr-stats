@@ -199,7 +199,11 @@ export const useQueryStore = create<QueryStoreState>()((set) => ({
         nextQuery.groupBy = null;
       }
       if (!nextQuery.groupBy) {
-        nextQuery.display = { ...nextQuery.display, normalized: false };
+        nextQuery.display = {
+          ...nextQuery.display,
+          stacked: false,
+          normalized: false,
+        };
       }
       return {
         queries: {

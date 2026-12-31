@@ -316,9 +316,9 @@ Two stores with clear separation of concerns:
      default query is used by the charts page; the map supports multiple.
    - Mutations: `addFilter`, `upsertFilter`, `updateFilter`, `removeFilter`, `updateQuery`,
      `updateDisplay`, result-filter actions, `resetQueries`. Setting an X axis
-     equal to the current group resets the group to null (and clears
-     normalization); clearing grouping clears normalization; switching to a
-     line chart clears `stacked`.
+     equal to the current group resets the group to null (and clears stacking
+     and normalization); clearing grouping clears stacking and normalization;
+     switching to a line chart clears `stacked`.
    - Query display options (`StatsQuery.display`) are grouped together:
      `chartType` (`bar | line | area`), `stacked`, `normalized`, and
      `resultFilters` (post-query category filters).

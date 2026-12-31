@@ -456,25 +456,27 @@ categories/series. Compilation/execution is memoized in `ChartsBuilder` on
   catalog is loaded it is hidden and the nav badge popover contains the
   uploader for replacing it (new file resets/replaces the catalog store).
 - `/charts`: `ChartsBuilder` (uploader handled by page/shared nav popover):
-  - Filters card: a compact single-line row of common filter controls at the
-    top (star rating, export status, year/date), then a default-closed
-    `Metadata` collapsible panel in three equal columns (camera multi-select
-    listbox, lens multi-select listbox, numeric EXIF third-stop range sliders
-    for focal length, aperture, shutter speed, ISO; each slider label sits
-    above its slider and its value text has `min-w-20` to prevent layout
-    shift), then custom filter rows
-    only when present (no empty placeholder). Custom rows support add/remove,
-    property-aware operators/inputs (select for static/distinct options,
-    number/date/text inputs, between pairs, unary is-set operators). Current
-    UI exposes all filter operators except `in`/`notIn` (supported by compiler
-    for future multi-select UI). Common `between` filters support null/empty
-    bounds as unbounded on that side.
-  - Query settings: X axis, Y axis metric, Group by (excluding same as X).
-  - Chart display card: Bar/Line/Area toggle (Radix ToggleGroup), Stack series
-    switch (bar/area with grouping; disabled for line), Normalize to 100%
-    switch (requires grouping), and a generic Result filters list (add/remove
-    rows with kind select + N input; currently At least N results or Top N
-    categories). All display/post-query transforms live together here, separate
+  - Query/filter card: query settings row at the top — Dimension, Metric,
+    Group by (excluding same as X) — followed by the chart display row:
+    Bar/Line/Area toggle (Radix ToggleGroup), Stack series switch (bar/area
+    with grouping; disabled for line), Normalize to 100% switch (requires
+    grouping), all vertically centered. Below a divider is the filter section:
+    a compact single-line row of common filter controls (star rating, export
+    status, year/date) with the right-aligned "Add filter" button, then a
+    default-closed `Metadata` collapsible panel in three equal columns (camera
+    multi-select listbox, lens multi-select listbox, numeric EXIF third-stop
+    range sliders for focal length, aperture, shutter speed, ISO; each slider
+    label sits above its slider and its value text has `min-w-20` to prevent
+    layout shift), then custom filter rows only when present (no empty
+    placeholder). Custom rows support add/remove, property-aware
+    operators/inputs (select for static/distinct options, number/date/text
+    inputs, between pairs, unary is-set operators). Current UI exposes all
+    filter operators except `in`/`notIn` (supported by compiler for future
+    multi-select UI). Common `between` filters support null/empty bounds as
+    unbounded on that side.
+  - Result filters card: generic Result filters list (add/remove rows with
+    kind select + N input; currently At least N results or Top N categories),
+    with no empty placeholder. All post-query transforms live here, separate
     from SQL filters.
   - Results: Chart/Table tabs (Radix Tabs); error/empty/loading states; chart
     component uses Recharts, table is a scrollable numeric table.

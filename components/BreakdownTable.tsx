@@ -1,4 +1,5 @@
 import type { BreakdownEntry } from "@/lib/catalog";
+import { Card, CardDescription, CardTitle } from "@/components/ui/Card";
 
 const numberFormatter = new Intl.NumberFormat();
 
@@ -14,16 +15,14 @@ export default function BreakdownTable({
   entries,
 }: BreakdownTableProps) {
   return (
-    <section className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
+    <Card>
       <header className="mb-4">
-        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">{subtitle}</p>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>{subtitle}</CardDescription>
       </header>
 
       {entries.length === 0 ? (
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          No data found in this catalog.
-        </p>
+        <CardDescription>No data found in this catalog.</CardDescription>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -66,6 +65,6 @@ export default function BreakdownTable({
           </table>
         </div>
       )}
-    </section>
+    </Card>
   );
 }

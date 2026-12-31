@@ -7,7 +7,9 @@ import {
   type ResultFilterKind,
 } from "@/lib/catalog";
 import { useQueryStore } from "@/stores/query-store";
-import Select from "@/components/ui/Select";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Select, SelectItem } from "@/components/ui/Select";
 
 const KIND_OPTIONS = RESULT_FILTER_KINDS.map((option) => ({
   value: option.value,
@@ -35,11 +37,16 @@ export default function ResultFilterRow({
             kind: value as ResultFilterKind,
           })
         }
-        options={KIND_OPTIONS}
-        aria-label="Result filter type"
-      />
+        triggerProps={{ "aria-label": "Result filter type" }}
+      >
+        {KIND_OPTIONS.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </Select>
 
-      <input
+      <Input
         type="number"
         min={0}
         step="any"
@@ -51,19 +58,20 @@ export default function ResultFilterRow({
           })
         }
         aria-label={
-          filter.kind === "topN" ? "Number of categories to keep" : "Minimum results"
+          filter.kind === "topN"
+            ? "Number of categories to keep"
+            : "Minimum results"
         }
-        className="h-9 w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
       />
 
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon"
         onClick={() => removeResultFilter(queryId, filter.id)}
         aria-label="Remove result filter"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
       >
         <X className="h-4 w-4" aria-hidden="true" />
-      </button>
+      </Button>
     </div>
   );
 }

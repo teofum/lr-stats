@@ -14,7 +14,9 @@ import {
   type PropertyOption,
 } from "@/lib/catalog";
 import { useQueryStore } from "@/stores/query-store";
-import Select from "@/components/ui/Select";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Select, SelectItem } from "@/components/ui/Select";
 
 const UI_OPERATORS: readonly FilterOperator[] = [
   "eq",
@@ -47,9 +49,6 @@ const OPERATOR_LABELS: Record<FilterOperator, string> = {
 const PROPERTY_OPTIONS: PropertyOption[] = FILTER_PROPERTIES.map(
   (property) => ({ value: property.id, label: property.label }),
 );
-
-const INPUT_CLASSES =
-  "h-9 w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 shadow-sm outline-none transition-colors placeholder:text-zinc-400 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500";
 
 interface FilterRowProps {
   filter: FilterClause;
@@ -92,7 +91,9 @@ function defaultFilterValue(
   return "";
 }
 
-function inputTypeFor(property: PropertyDefinition): "number" | "date" | "text" {
+function inputTypeFor(
+  property: PropertyDefinition,
+): "number" | "date" | "text" {
   if (property.type === "number") {
     return "number";
   }
@@ -183,21 +184,28 @@ export default function FilterRow({
       <Select
         value={property.id}
         onValueChange={handlePropertyChange}
-        options={PROPERTY_OPTIONS}
-        aria-label="Filter property"
-      />
+        triggerProps={{ "aria-label": "Filter property" }}
+      >
+        {PROPERTY_OPTIONS.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </Select>
 
       <Select
         value={filter.operator}
         onValueChange={(value) =>
           handleOperatorChange(value as FilterOperator)
         }
-        options={operators.map((operator) => ({
-          value: operator,
-          label: OPERATOR_LABELS[operator],
-        }))}
-        aria-label="Filter operator"
-      />
+        triggerProps={{ "aria-label": "Filter operator" }}
+      >
+        {operators.map((operator) => (
+          <SelectItem key={operator} value={operator}>
+            {OPERATOR_LABELS[operator]}
+          </SelectItem>
+        ))}
+      </Select>
 
       {isUnary ? (
         <div className="flex h-9 items-center text-xs text-zinc-500 dark:text-zinc-400">
@@ -205,49 +213,51 @@ export default function FilterRow({
         </div>
       ) : filter.operator === "between" ? (
         <div className="grid grid-cols-2 gap-2">
-          <input
+          <Input
             type={inputType}
             value={String(pairValue[0] ?? "")}
             onChange={(event) => handleBetweenChange(0, event.target.value)}
             aria-label={`${property.label} minimum`}
             placeholder="Min"
-            className={INPUT_CLASSES}
           />
-          <input
+          <Input
             type={inputType}
             value={String(pairValue[1] ?? "")}
             onChange={(event) => handleBetweenChange(1, event.target.value)}
             aria-label={`${property.label} maximum`}
             placeholder="Max"
-            className={INPUT_CLASSES}
           />
         </div>
       ) : options.length > 0 ? (
         <Select
           value={scalarValue}
           onValueChange={handleScalarChange}
-          options={options}
-          aria-label={`${property.label} value`}
-        />
+          triggerProps={{ "aria-label": `${property.label} value` }}
+        >
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </Select>
       ) : (
-        <input
+        <Input
           type={inputType}
           value={scalarValue}
           onChange={(event) => handleScalarChange(event.target.value)}
           aria-label={`${property.label} value`}
           placeholder="Value"
-          className={INPUT_CLASSES}
         />
       )}
 
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon"
         onClick={() => removeFilter(filterSetId, filter.id)}
         aria-label={`Remove ${property.label} filter`}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
       >
         <X className="h-4 w-4" aria-hidden="true" />
-      </button>
+      </Button>
     </div>
   );
 }

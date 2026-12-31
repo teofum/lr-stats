@@ -1,4 +1,5 @@
 import type { CatalogStats } from "@/lib/catalog";
+import { Card, CardDescription } from "@/components/ui/Card";
 import BreakdownTable from "./BreakdownTable";
 
 const numberFormatter = new Intl.NumberFormat();
@@ -29,17 +30,12 @@ export default function StatsDashboard({
 
       <div className="grid gap-4 sm:grid-cols-3">
         {summaryCards.map((card) => (
-          <div
-            key={card.label}
-            className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-950"
-          >
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              {card.label}
-            </p>
+          <Card key={card.label}>
+            <CardDescription>{card.label}</CardDescription>
             <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
               {numberFormatter.format(card.value)}
             </p>
-          </div>
+          </Card>
         ))}
       </div>
 

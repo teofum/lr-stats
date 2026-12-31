@@ -40,6 +40,8 @@ catalog schema documentation lives at `../docs/schema.md` and
 - `recharts` — charting library (3.x). Use it for all stats charts; keep
   chart rendering behind our own adapter so query/data shaping stays
   library-agnostic.
+- `classnames` (`import cn from "classnames"`) — conditional/merged class
+  names in UI components, matching the reference repos' style.
 - Keep generated `AGENTS.md` Next.js blocks above this section intact.
 
 ## Current code structure
@@ -53,7 +55,10 @@ catalog schema documentation lives at `../docs/schema.md` and
   - `CatalogUploader.tsx` — reusable file input for `.lrcat` uploads.
   - `CatalogStatsApp.tsx`, `StatsDashboard.tsx`, `BreakdownTable.tsx` —
     dashboard overview using the catalog store.
-  - `ui/Select.tsx` — Tailwind-styled Radix Select wrapper.
+  - `ui/` — reusable generic UI components built on Tailwind + Radix:
+    `Button`, `Input`, `Card`/`CardTitle`/`CardDescription`, `Alert`,
+    `EmptyState`, `Select`/`SelectItem`, `Switch`, `ToggleGroup`/`ToggleItem`,
+    `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`.
   - `charts/ChartsPage.tsx`, `ChartsBuilder.tsx`, `FilterRow.tsx`,
     `ResultFilterRow.tsx`, `StatsChart.tsx`, `StatsTable.tsx` — filter/query
     controls, chart display options/result filters, Recharts chart/table
@@ -101,7 +106,85 @@ Rules:
 - Use the existing Tailwind visual language (zinc surfaces, light/dark, clean
   cards/tables).
 - Use Radix primitives (`radix-ui`) for accessible controls and `lucide-react`
-  icons; avoid hand-rolled inaccessible widgets.
+  icons; avoid hand-rolled inaccessible widgets. Generic UI elements must use
+  `components/ui`; see the next section.
+
+## UI components and Radix conventions
+
+### General rules
+
+- Generic UI elements (buttons, inputs, cards, selects, switches, toggles,
+  tabs, alerts, empty states, etc.) always go through `components/ui`. Do not
+  re-inline their Tailwind class strings in feature components.
+- Reuse an existing `components/ui` component where it reasonably fits. Prefer
+  passing `className` or small props over duplicating markup.
+- Emphasis on **reasonable**: do not keep adding modes/booleans/data props to
+  one generic component until it becomes a god component. If a component
+  starts handling unrelated layouts/behaviors, split it into focused
+  components or extract the shared base styles/primitive into a smaller base
+  component.
+- Follow the style of the reference repos (`teofum/fumagalli.ar`
+  `src/components/ui` and `teofum/node_thing` `src/ui`):
+  - Small, focused components in `components/ui`, PascalCase filenames and
+    exported component names (`Button.tsx`, `Select.tsx`, `ToggleGroup.tsx`).
+  - Use `cn` from `classnames` to merge base + conditional + caller classes.
+  - Forward refs (`forwardRef`) and pass through/rest props where sensible;
+    accept `className` overrides and merge them last.
+  - Prefer simple variant/size style maps/helpers (e.g.
+    `buttonClassName({ variant, size }, className)`) over sprawling ad-hoc
+    class concatenation; keep variants limited to what is actually used.
+  - Wrap Radix primitives with Tailwind styling, but keep the Radix
+    structure/behavior (keyboard/focus/ARIA) intact. Style state with Radix's
+    `data-[state=...]`, `data-[highlighted]`, etc. selectors.
+- Use `lucide-react` icons consistently; decorative icons get
+  `aria-hidden="true"`, icon-only buttons need an `aria-label`.
+
+### Radix wrapper pattern: composition over data props
+
+Radix components should feel like simplified Radix, using **composition**
+rather than option arrays/data props. The wrapper hides boilerplate
+(portal/content/viewport/trigger styling) and exposes small composable parts.
+
+Example (current `Select`):
+
+```tsx
+<Select
+  value={query.groupBy ?? "__none__"}
+  onValueChange={handleChange}
+  triggerProps={{ id: "group-by" }}
+>
+  <SelectItem value="__none__">None</SelectItem>
+  <SelectItem value="camera">Camera</SelectItem>
+</Select>
+```
+
+- `Select` wraps `Root + Trigger + Value + Icon + Portal + Content + Viewport`
+  and accepts `placeholder`, `triggerProps` and `contentProps` for escape
+  hatches; it does **not** accept an `options` array.
+- `SelectItem` wraps `Item + ItemIndicator + ItemText`.
+- New Radix wrappers should follow the same shape: e.g. `Tabs` exposes
+  `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`; `ToggleGroup` exposes
+  `ToggleGroup` and `ToggleItem`; `Switch` wraps `Root + Thumb` and accepts
+  Radix `Root` props directly.
+- Do not re-export raw Radix primitives from feature components; if a new
+  primitive is needed, add a focused styled wrapper in `components/ui`.
+
+### Currently available `components/ui`
+
+- `Button` — `<button>` wrapper; `variant`: `primary | outline | ghost`
+  (default `outline`), `size`: `sm | md | icon` (default `md`), defaults
+  `type="button"`.
+- `Input` — styled `<input>` accepting all native input props/ref.
+- `Card`, `CardTitle`, `CardDescription` — card shell + heading/description
+  typography.
+- `Alert` — error alert (`role="alert"`, error styling).
+- `EmptyState` — dashed empty-state container (pass padding/margin via
+  `className`).
+- `Select` / `SelectItem` — compositional Radix Select (see example above).
+- `Switch` — Radix Switch wrapper with styled thumb; use Radix props
+  (`checked`, `onCheckedChange`, `disabled`, `aria-label`, etc.).
+- `ToggleGroup` / `ToggleItem` — segmented/toggle controls (Radix ToggleGroup).
+- `Tabs` / `TabsList` / `TabsTrigger` / `TabsContent` — Radix Tabs wrappers.
 
 ## State architecture (Zustand)
 

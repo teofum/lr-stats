@@ -2,6 +2,7 @@
 
 import { Upload } from "lucide-react";
 import type { ChangeEvent } from "react";
+import { Card } from "@/components/ui/Card";
 
 interface CatalogUploaderProps {
   onFile: (file: File) => void;
@@ -23,7 +24,7 @@ export default function CatalogUploader({
   }
 
   return (
-    <section className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
+    <Card>
       <div className="flex items-start gap-3">
         <span className="mt-0.5 rounded-lg bg-zinc-100 p-2 text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
           <Upload className="h-4 w-4" aria-hidden="true" />
@@ -63,6 +64,6 @@ export default function CatalogUploader({
         Loaded locally in your browser — the catalog is never uploaded. Large
         catalogs are read into memory and can take a moment.
       </p>
-    </section>
+    </Card>
   );
 }

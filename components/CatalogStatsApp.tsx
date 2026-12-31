@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { queryCatalogStats } from "@/lib/catalog";
 import { useCatalogStore } from "@/stores/catalog-store";
+import { Alert } from "@/components/ui/Alert";
 import CatalogUploader from "./CatalogUploader";
 import StatsDashboard from "./StatsDashboard";
 
@@ -37,14 +38,7 @@ export default function CatalogStatsApp() {
         fileName={status === "idle" ? undefined : fileName}
       />
 
-      {status === "error" && error && (
-        <div
-          role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200"
-        >
-          {error}
-        </div>
-      )}
+      {status === "error" && error && <Alert>{error}</Alert>}
 
       {status === "ready" && stats && (
         <StatsDashboard fileName={fileName} stats={stats} />

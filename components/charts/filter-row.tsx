@@ -16,6 +16,7 @@ import {
 import { useQueryStore } from "@/stores/query-store";
 import { IconButtonWithTooltip } from "@/components/ui/icon-button-with-tooltip";
 import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
 import { Select, SelectItem } from "@/components/ui/select";
 
 const UI_OPERATORS: readonly FilterOperator[] = [
@@ -219,20 +220,43 @@ export default function FilterRow({
             </div>
           ) : filter.operator === "between" ? (
             <div className="grid grid-cols-2 gap-2">
-              <Input
-                type={inputType}
-                value={String(pairValue[0] ?? "")}
-                onChange={(event) => handleBetweenChange(0, event.target.value)}
-                aria-label={`${property.label} minimum`}
-                placeholder="Min"
-              />
-              <Input
-                type={inputType}
-                value={String(pairValue[1] ?? "")}
-                onChange={(event) => handleBetweenChange(1, event.target.value)}
-                aria-label={`${property.label} maximum`}
-                placeholder="Max"
-              />
+              {inputType === "number" ? (
+                <>
+                  <NumberInput
+                    value={String(pairValue[0] ?? "")}
+                    onValueChange={(value) => handleBetweenChange(0, value)}
+                    aria-label={`${property.label} minimum`}
+                    placeholder="Min"
+                  />
+                  <NumberInput
+                    value={String(pairValue[1] ?? "")}
+                    onValueChange={(value) => handleBetweenChange(1, value)}
+                    aria-label={`${property.label} maximum`}
+                    placeholder="Max"
+                  />
+                </>
+              ) : (
+                <>
+                  <Input
+                    type={inputType}
+                    value={String(pairValue[0] ?? "")}
+                    onChange={(event) =>
+                      handleBetweenChange(0, event.target.value)
+                    }
+                    aria-label={`${property.label} minimum`}
+                    placeholder="Min"
+                  />
+                  <Input
+                    type={inputType}
+                    value={String(pairValue[1] ?? "")}
+                    onChange={(event) =>
+                      handleBetweenChange(1, event.target.value)
+                    }
+                    aria-label={`${property.label} maximum`}
+                    placeholder="Max"
+                  />
+                </>
+              )}
             </div>
           ) : options.length > 0 ? (
             <Select
@@ -246,6 +270,13 @@ export default function FilterRow({
                 </SelectItem>
               ))}
             </Select>
+          ) : inputType === "number" ? (
+            <NumberInput
+              value={scalarValue}
+              onValueChange={handleScalarChange}
+              aria-label={`${property.label} value`}
+              placeholder="Value"
+            />
           ) : (
             <Input
               type={inputType}

@@ -276,6 +276,8 @@ Example (current `Select`):
   `role="listbox"`/`role="option"` semantics; selected rows only brighten
   text (plus filled checkbox) with no row background.
 - `Input` — styled `<input>` accepting all native input props/ref.
+- `NumberInput` — numeric input wrapper with hidden native spinners, custom
+  up/down chevron buttons, and numeric `min`/`max`/`step` props.
 - `Card`, `CardTitle`, `CardDescription` — card shell + heading/description
   typography.
 - `SectionHeading` — uppercase section label with a trailing divider line

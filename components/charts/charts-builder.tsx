@@ -32,7 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Collapsible } from "@/components/ui/collapsible";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Select, SelectItem } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
@@ -301,30 +301,26 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
             <label htmlFor="min-results">
               Show items with at least
             </label>
-            <div className="w-16">
-              <Input
-                id="min-results"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                step={1}
-                value={minResultsInput ?? String(minResults)}
-                disabled={!minResultsEnabled}
-                onChange={(event) => {
-                  const raw = event.target.value;
-                  if (!/^\d*$/.test(raw)) {
-                    return;
-                  }
-                  setMinResultsInput(raw);
-                  const parsed = Number.parseInt(raw, 10);
-                  if (Number.isInteger(parsed) && parsed >= 1) {
-                    setMinResultsFilter(query.id, parsed);
-                  }
-                }}
-                onBlur={() => setMinResultsInput(null)}
-                className="text-center"
-              />
-            </div>
+            <NumberInput
+              id="min-results"
+              inputMode="numeric"
+              min={1}
+              step={1}
+              value={minResultsInput ?? String(minResults)}
+              disabled={!minResultsEnabled}
+              onValueChange={(raw) => {
+                if (!/^\d*$/.test(raw)) {
+                  return;
+                }
+                setMinResultsInput(raw);
+                const parsed = Number.parseInt(raw, 10);
+                if (Number.isInteger(parsed) && parsed >= 1) {
+                  setMinResultsFilter(query.id, parsed);
+                }
+              }}
+              onBlur={() => setMinResultsInput(null)}
+              containerClassName="w-20"
+            />
             <label htmlFor="min-results">results</label>
           </div>
         </div>

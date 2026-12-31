@@ -191,6 +191,7 @@ export function buildChartData(
     table: { columns: tableColumns, rows: tableRows },
     xLabel: x.label,
     yLabel: y.label,
+    yDecimals: y.decimals,
     chartType,
     stacked,
   };

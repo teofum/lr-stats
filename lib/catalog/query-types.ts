@@ -134,6 +134,7 @@ export interface ChartData {
   table: QueryTableData;
   xLabel: string;
   yLabel: string;
+  yDecimals: number;
   chartType: ChartType;
   stacked: boolean;
 }

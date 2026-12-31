@@ -55,8 +55,9 @@ catalog schema documentation lives at `../docs/schema.md` and
     dashboard overview using the catalog store.
   - `ui/Select.tsx` — Tailwind-styled Radix Select wrapper.
   - `charts/ChartsPage.tsx`, `ChartsBuilder.tsx`, `FilterRow.tsx`,
-    `StatsChart.tsx`, `StatsTable.tsx` — filter/query controls, Recharts
-    chart/table display.
+    `ResultFilterRow.tsx`, `StatsChart.tsx`, `StatsTable.tsx` — filter/query
+    controls, chart display options/result filters, Recharts chart/table
+    display.
 - `stores/` — Zustand client stores:
   - `catalog-store.ts` — immutable loaded catalog (`db`, filename, load
     status/error, `loadCatalog`/`resetCatalog`).
@@ -74,8 +75,11 @@ catalog schema documentation lives at `../docs/schema.md` and
   - `query-builder.ts` — pure `compileStatsQuery(query, filterSet)` entry point
     producing safe SQL plan + reshape metadata.
   - `engine.ts` — `executeSql` / `executeQueryPlan` against sql.js.
+  - `result-filters.ts` — generic post-query category filters (`minResults`,
+    `topN`); applyResultFilters pipeline for adding more transforms later.
   - `chart-data.ts` — `buildChartData(results, plan)` normalizes raw rows into
-    Recharts-ready data + pivot table data + series/axis metadata.
+    Recharts-ready data + pivot table data + series/axis metadata; applies
+    post-query result filters and optional percentage normalization.
   - `facets.ts` — `queryPropertyOptions` for static/dynamic filter dropdown
     values (distinct values from whitelisted property expressions).
   - `index.ts` — public exports for the data layer.
@@ -122,8 +126,13 @@ Two stores with clear separation of concerns:
    - `queries: Record<string, StatsQuery>` + `activeQueryId` — currently one
      default query is used by the charts page; the map supports multiple.
    - Mutations: `addFilter`, `updateFilter`, `removeFilter`, `updateQuery`,
-     `resetQueries`. Setting an X axis equal to the current group resets the
-     group to null; switching to a line chart clears `stacked`.
+     `updateDisplay`, result-filter actions, `resetQueries`. Setting an X axis
+     equal to the current group resets the group to null (and clears
+     normalization); clearing grouping clears normalization; switching to a
+     line chart clears `stacked`.
+   - Query display options (`StatsQuery.display`) are grouped together:
+     `chartType` (`bar | line | area`), `stacked`, `normalized`, and
+     `resultFilters` (post-query category filters).
    - UI-only view state (e.g. chart/table tab) stays local in React for now.
    - Can later use Zustand `persist` (localStorage) for filters/query config
      and/or URL params; catalog bytes/content must never leave the browser.
@@ -152,6 +161,19 @@ type FilterSet = {
   filters: FilterClause[];
 };
 
+type ResultFilter = {
+  id: string;
+  kind: "minResults" | "topN";    // post-query category filter
+  value: number;
+};
+
+type ChartDisplayOptions = {
+  chartType: "bar" | "line" | "area";
+  stacked: boolean;
+  normalized: boolean;           // sum grouped values per X category to 100%
+  resultFilters: ResultFilter[]; // applied in order after aggregation
+};
+
 type StatsQuery = {
   id: string;
   name: string;
@@ -159,8 +181,7 @@ type StatsQuery = {
   xAxis: string;                  // PropertyId; dimension for X axis / headings
   yAxis: MetricId;                // aggregation; default "count"
   groupBy: string | null;         // optional series/grouping dimension
-  chartType: "bar" | "line";
-  stacked: boolean;
+  display: ChartDisplayOptions;
 };
 ```
 
@@ -168,6 +189,17 @@ Supported examples include photos by year, photos by lens for a year, and
 photos per lens grouped by star rating. `MetricId` currently covers `count`,
 `avgRating`, `avgIso`, `avgAperture`, `avgFocalLength`, extensible with more
 aggregations (`min`, `max`, `sum`, `distinct`, etc.).
+
+Display options are intentionally separate from SQL filters:
+- **Normalize to 100%** only applies when grouped; for each X category it
+  divides each series value by the category total and displays percentages
+  (data values are 0–100 percentage points; tables/tooltips/axes include `%`).
+- **Post-query result filters** operate on category totals after aggregation
+  (pre-normalization) and before category sorting/display. `minResults` keeps
+  categories whose total metric across groups is ≥ N; `topN` keeps the top N
+  categories by total metric. `resultFilters` is an ordered array and
+  `lib/catalog/result-filters.ts` is the extension point for future post-query
+  transforms.
 
 ### Property registry (`lib/catalog/properties.ts`)
 
@@ -212,10 +244,13 @@ Flow is functional and staged:
    columns/rows.
 3. **`buildChartData(results, plan): ChartData`** (`chart-data.ts`) — takes raw
    results + plan metadata and produces Recharts data arrays, series metadata,
-   formatted pivot table columns/rows, labels, and chart options. Handles
-   sorting by registry sort mode (`value` vs `count`), group series keys,
-   missing combination values (0 for counts/null for averages), and value
-   formatting.
+   formatted pivot table columns/rows, labels, and chart options. Pipeline:
+   aggregate long rows into X buckets/series → apply `display.resultFilters`
+   via `applyResultFilters` on category totals → recompute series from
+   surviving categories → sort by registry sort mode (`value` vs `count`) →
+   apply optional per-category percentage normalization → build Recharts data
+   and formatted table rows (0 for missing counts/null for missing averages;
+   `%` formatting when normalized).
 
 `queryPropertyOptions(db, propertyId)` (`facets.ts`) provides static or
 distinct-value filter options from whitelisted expressions separately from
@@ -234,9 +269,13 @@ categories/series. Compilation/execution is memoized in `ChartsBuilder` on
     (select for static/distinct options, number/date/text inputs, between
     pairs, unary is-set operators). Current UI exposes all filter operators
     except `in`/`notIn` (supported by compiler for future multi-select UI).
-  - Query settings: X axis, Y axis metric, Group by (excluding same as X),
-    Bar/Line toggle (Radix ToggleGroup), Stack series switch for grouped bar
-    charts.
+  - Query settings: X axis, Y axis metric, Group by (excluding same as X).
+  - Chart display card: Bar/Line/Area toggle (Radix ToggleGroup), Stack series
+    switch (bar/area with grouping; disabled for line), Normalize to 100%
+    switch (requires grouping), and a generic Result filters list (add/remove
+    rows with kind select + N input; currently At least N results or Top N
+    categories). All display/post-query transforms live together here, separate
+    from SQL filters.
   - Results: Chart/Table tabs (Radix Tabs); error/empty/loading states; chart
     component uses Recharts, table is a scrollable numeric table.
 - Dashboard `/` remains as the simple upload + total/camera/lens overview.
@@ -247,8 +286,10 @@ categories/series. Compilation/execution is memoized in `ChartsBuilder` on
 
 We use **Recharts 3.x** for charts. Stats are pre-aggregated (tens to a few
 hundred categories/series), which fits Recharts' responsive React components:
-`ResponsiveContainer`, `BarChart`/`LineChart`, `CartesianGrid`,
-`XAxis`/`YAxis`, `Tooltip`, `Legend`, and `Bar`/`Line` series. The adapter is
+`ResponsiveContainer`, `BarChart`/`LineChart`/`AreaChart`, `CartesianGrid`,
+`XAxis`/`YAxis`, `Tooltip`, `Legend`, and `Bar`/`Line`/`Area` series (bar/area
+support stacking; area can overlap or stack). Normalized data displays `%` on
+axes, tooltips, and table cells via a custom shared tooltip. The adapter is
 `components/charts/StatsChart.tsx` (client-only) and consumes `ChartData`
 produced by `lib/catalog/chart-data.ts`. Do not put SQL or query logic inside
 chart components.
@@ -273,18 +314,21 @@ chart components.
    filter facets; verified against `../catalog/Catalog.lrcat`.
 4. **Stats builder UI (done, first version)**: query store, Radix filters and
    axis/group controls, chart/table result views, nav/page structure.
-5. **Charts (done, first version)**: Recharts bar/line charts, grouped/stacked
-   bars, tooltip/legend, responsive layout, chart-table toggle.
+5. **Charts (done)**: Recharts bar/line/area charts, grouped/stacked/overlapping
+   series, percentage normalization, post-query result filters (min results /
+   top N), custom tooltip/legend, responsive layout, chart-table toggle.
 6. **Expansion (next)**: keywords/collections (to-many), more EXIF/edit
    properties and metrics, date bucket options, multiple saved queries/filter
-   sets UI, derived/bucketed stats, persistence/export, more pages, targeted
-   query-registry/compiler tests, chart polish (density, palette, legend for
-   many series).
+   sets UI, more post-query result transforms, derived/bucketed stats,
+   persistence/export, more pages, targeted query-registry/compiler tests,
+   chart polish (density, palette, legend for many series).
 
 ## Open decisions to confirm
 
 - Default date bucketing and missing-value handling (`Unknown` vs filtered).
 - Whether query/filter settings should persist to localStorage/URL.
 - How to present many-series charts (e.g. group-by lens with 28 series).
+- Additional post-query result filter kinds (e.g. per-series filtering,
+  min/max category share, custom sort/limit combinations).
 - Next property families / whether keywords and collections should be included
   next.

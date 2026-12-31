@@ -16,7 +16,7 @@ export default function StatsTable({ chartData }: StatsTableProps) {
   }
 
   return (
-    <div className="max-h-[520px] overflow-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+    <div className="max-h-130 overflow-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
       <table className="w-full border-collapse text-sm">
         <thead className="sticky top-0 z-10 bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
           <tr>

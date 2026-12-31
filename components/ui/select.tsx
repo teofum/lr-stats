@@ -35,7 +35,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
           ref={ref}
           {...triggerProps}
           className={cn(
-            "flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-left text-sm text-zinc-900 shadow-sm outline-none transition-colors hover:border-zinc-400 focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:cursor-not-allowed disabled:opacity-60 data-[placeholder]:text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:data-[placeholder]:text-zinc-500",
+            "flex h-9 w-full items-center justify-between gap-2 rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-left text-sm text-zinc-900 shadow-sm outline-none transition-colors hover:border-zinc-400 focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:cursor-not-allowed disabled:opacity-60 data-[placeholder]:text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:data-[placeholder]:text-zinc-500",
             triggerProps?.className,
           )}
         >
@@ -55,7 +55,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
             align="start"
             {...contentProps}
             className={cn(
-              "z-50 max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-[11px] border border-zinc-200 bg-white text-sm text-zinc-900 shadow-lg dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100",
+              "z-50 max-h-72 min-w-(--radix-select-trigger-width) overflow-hidden rounded-xl border border-zinc-200 bg-white text-sm text-zinc-900 shadow-lg dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100",
               contentProps?.className,
             )}
           >
@@ -78,7 +78,7 @@ export const SelectItem = forwardRef<HTMLDivElement, SelectItemProps>(
         ref={ref}
         value={value}
         className={cn(
-          "relative flex cursor-pointer select-none items-center rounded-md py-1.5 pl-8 pr-2 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-zinc-100 dark:data-[highlighted]:bg-zinc-800",
+          "relative flex cursor-pointer select-none items-center rounded-[7px] py-1.5 pl-8 pr-2 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-zinc-100 dark:data-[highlighted]:bg-zinc-800",
           className,
         )}
         {...props}

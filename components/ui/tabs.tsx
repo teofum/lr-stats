@@ -27,7 +27,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
       <TabsPrimitive.List
         ref={ref}
         className={cn(
-          "inline-flex rounded-[10px] bg-zinc-100 p-1 dark:bg-zinc-900",
+          "inline-flex rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900",
           className,
         )}
         {...props}
@@ -44,7 +44,7 @@ export const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(
       <TabsPrimitive.Trigger
         ref={ref}
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium text-zinc-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 data-[state=active]:bg-white data-[state=active]:text-zinc-900 data-[state=active]:shadow-sm dark:text-zinc-400 dark:data-[state=active]:bg-zinc-800 dark:data-[state=active]:text-zinc-50",
+          "inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium text-zinc-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 data-[state=active]:bg-white data-[state=active]:text-zinc-900 data-[state=active]:shadow-sm dark:text-zinc-400 dark:data-[state=active]:bg-zinc-800 dark:data-[state=active]:text-zinc-50",
           className,
         )}
         {...props}

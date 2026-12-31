@@ -180,75 +180,83 @@ export default function FilterRow({
   const pairValue = Array.isArray(filter.value) ? filter.value : ["", ""];
 
   return (
-    <div className="grid gap-2 rounded-lg border border-zinc-200 p-3 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1.5fr)_auto] sm:items-center dark:border-zinc-800">
-      <Select
-        value={property.id}
-        onValueChange={handlePropertyChange}
-        triggerProps={{ "aria-label": "Filter property" }}
-      >
-        {PROPERTY_OPTIONS.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </Select>
-
-      <Select
-        value={filter.operator}
-        onValueChange={(value) =>
-          handleOperatorChange(value as FilterOperator)
-        }
-        triggerProps={{ "aria-label": "Filter operator" }}
-      >
-        {operators.map((operator) => (
-          <SelectItem key={operator} value={operator}>
-            {OPERATOR_LABELS[operator]}
-          </SelectItem>
-        ))}
-      </Select>
-
-      {isUnary ? (
-        <div className="flex h-9 items-center text-xs text-zinc-500 dark:text-zinc-400">
-          No value needed
+    <div className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800 sm:flex-row sm:items-center">
+      <div className="grid min-w-0 gap-2 sm:flex-1 sm:grid-cols-15">
+        <div className="min-w-0 sm:col-span-5">
+          <Select
+            value={property.id}
+            onValueChange={handlePropertyChange}
+            triggerProps={{ "aria-label": "Filter property" }}
+          >
+            {PROPERTY_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </Select>
         </div>
-      ) : filter.operator === "between" ? (
-        <div className="grid grid-cols-2 gap-2">
-          <Input
-            type={inputType}
-            value={String(pairValue[0] ?? "")}
-            onChange={(event) => handleBetweenChange(0, event.target.value)}
-            aria-label={`${property.label} minimum`}
-            placeholder="Min"
-          />
-          <Input
-            type={inputType}
-            value={String(pairValue[1] ?? "")}
-            onChange={(event) => handleBetweenChange(1, event.target.value)}
-            aria-label={`${property.label} maximum`}
-            placeholder="Max"
-          />
+
+        <div className="min-w-0 sm:col-span-4">
+          <Select
+            value={filter.operator}
+            onValueChange={(value) =>
+              handleOperatorChange(value as FilterOperator)
+            }
+            triggerProps={{ "aria-label": "Filter operator" }}
+          >
+            {operators.map((operator) => (
+              <SelectItem key={operator} value={operator}>
+                {OPERATOR_LABELS[operator]}
+              </SelectItem>
+            ))}
+          </Select>
         </div>
-      ) : options.length > 0 ? (
-        <Select
-          value={scalarValue}
-          onValueChange={handleScalarChange}
-          triggerProps={{ "aria-label": `${property.label} value` }}
-        >
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </Select>
-      ) : (
-        <Input
-          type={inputType}
-          value={scalarValue}
-          onChange={(event) => handleScalarChange(event.target.value)}
-          aria-label={`${property.label} value`}
-          placeholder="Value"
-        />
-      )}
+
+        <div className="min-w-0 sm:col-span-6">
+          {isUnary ? (
+            <div className="flex h-9 items-center text-xs text-zinc-500 dark:text-zinc-400">
+              No value needed
+            </div>
+          ) : filter.operator === "between" ? (
+            <div className="grid grid-cols-2 gap-2">
+              <Input
+                type={inputType}
+                value={String(pairValue[0] ?? "")}
+                onChange={(event) => handleBetweenChange(0, event.target.value)}
+                aria-label={`${property.label} minimum`}
+                placeholder="Min"
+              />
+              <Input
+                type={inputType}
+                value={String(pairValue[1] ?? "")}
+                onChange={(event) => handleBetweenChange(1, event.target.value)}
+                aria-label={`${property.label} maximum`}
+                placeholder="Max"
+              />
+            </div>
+          ) : options.length > 0 ? (
+            <Select
+              value={scalarValue}
+              onValueChange={handleScalarChange}
+              triggerProps={{ "aria-label": `${property.label} value` }}
+            >
+              {options.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </Select>
+          ) : (
+            <Input
+              type={inputType}
+              value={scalarValue}
+              onChange={(event) => handleScalarChange(event.target.value)}
+              aria-label={`${property.label} value`}
+              placeholder="Value"
+            />
+          )}
+        </div>
+      </div>
 
       <IconButtonWithTooltip
         label={`Remove ${property.label} filter`}

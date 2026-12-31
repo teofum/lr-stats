@@ -190,7 +190,7 @@ export default function YearDateFilter({
 
       {mode === "date" && (
         <div className="flex items-center gap-1.5">
-          <div className="w-[8.5rem]">
+          <div className="w-34">
             <Input
               type="date"
               value={dateFrom}
@@ -203,7 +203,7 @@ export default function YearDateFilter({
           <span className="text-xs text-zinc-400" aria-hidden="true">
             –
           </span>
-          <div className="w-[8.5rem]">
+          <div className="w-34">
             <Input
               type="date"
               value={dateTo}

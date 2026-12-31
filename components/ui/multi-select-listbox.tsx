@@ -39,7 +39,7 @@ export function MultiSelectListbox({
       aria-multiselectable="true"
       aria-label={ariaLabel}
       className={cn(
-        "min-h-36 overflow-y-auto rounded-lg border border-zinc-300 bg-white p-1 shadow-sm dark:border-zinc-700 dark:bg-zinc-900",
+        "min-h-36 overflow-y-auto rounded-xl border border-zinc-300 bg-white p-1 shadow-sm dark:border-zinc-700 dark:bg-zinc-900",
         className,
       )}
     >
@@ -59,7 +59,7 @@ export function MultiSelectListbox({
               onClick={() => toggle(option.value)}
               title={option.label}
               className={cn(
-                "flex w-full cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-left text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-zinc-400",
+                "flex w-full cursor-pointer items-center gap-2 rounded-[7px] px-1.5 py-1 text-left text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-zinc-400",
                 isSelected
                   ? "text-zinc-950 dark:text-zinc-50"
                   : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800",

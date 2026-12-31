@@ -63,14 +63,18 @@ export default function ExportStatusFilter({
       aria-label="Export status filter"
     >
       <Tooltip content="Exported">
-        <ToggleItem value="exported" aria-label="Exported">
-          <FileCheck2 className="h-4 w-4" aria-hidden="true" />
-        </ToggleItem>
+        <span className="inline-flex">
+          <ToggleItem value="exported" aria-label="Exported">
+            <FileCheck2 className="h-4 w-4" aria-hidden="true" />
+          </ToggleItem>
+        </span>
       </Tooltip>
       <Tooltip content="Not exported">
-        <ToggleItem value="notExported" aria-label="Not exported">
-          <FileX2 className="h-4 w-4" aria-hidden="true" />
-        </ToggleItem>
+        <span className="inline-flex">
+          <ToggleItem value="notExported" aria-label="Not exported">
+            <FileX2 className="h-4 w-4" aria-hidden="true" />
+          </ToggleItem>
+        </span>
       </Tooltip>
     </ToggleGroup>
   );

@@ -51,14 +51,16 @@ export function ToggleIconButtonWithTooltip({
 }: ToggleIconButtonWithTooltipProps) {
   return (
     <Tooltip content={label} side={tooltipSide}>
-      <ToggleButton
-        variant={variant}
-        size="icon"
-        aria-label={label}
-        {...props}
-      >
-        {children}
-      </ToggleButton>
+      <span className="inline-flex">
+        <ToggleButton
+          variant={variant}
+          size="icon"
+          aria-label={label}
+          {...props}
+        >
+          {children}
+        </ToggleButton>
+      </span>
     </Tooltip>
   );
 }

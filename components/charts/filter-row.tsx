@@ -2,8 +2,7 @@
 
 import { X } from "lucide-react";
 import {
-  FILTER_PROPERTIES,
-  findProperty,
+  CUSTOM_FILTER_PROPERTIES,
   getProperty,
   operatorsForProperty,
   type FilterClause,
@@ -16,6 +15,7 @@ import {
 import { useQueryStore } from "@/stores/query-store";
 import { IconButtonWithTooltip } from "@/components/ui/icon-button-with-tooltip";
 import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
 import { Select, SelectItem } from "@/components/ui/select";
 
 const UI_OPERATORS: readonly FilterOperator[] = [
@@ -46,7 +46,7 @@ const OPERATOR_LABELS: Record<FilterOperator, string> = {
   isNotSet: "is not set",
 };
 
-const PROPERTY_OPTIONS: PropertyOption[] = FILTER_PROPERTIES.map(
+const PROPERTY_OPTIONS: PropertyOption[] = CUSTOM_FILTER_PROPERTIES.map(
   (property) => ({ value: property.id, label: property.label }),
 );
 
@@ -111,7 +111,9 @@ export default function FilterRow({
   const updateFilter = useQueryStore((state) => state.updateFilter);
   const removeFilter = useQueryStore((state) => state.removeFilter);
 
-  const property = findProperty(filter.property) ?? FILTER_PROPERTIES[0];
+  const property =
+    CUSTOM_FILTER_PROPERTIES.find((entry) => entry.id === filter.property) ??
+    CUSTOM_FILTER_PROPERTIES[0];
   const options = optionsForProperty(property, dynamicOptions);
   const operators = allowedOperators(property);
   const isUnary = filter.operator === "isSet" || filter.operator === "isNotSet";
@@ -180,7 +182,7 @@ export default function FilterRow({
   const pairValue = Array.isArray(filter.value) ? filter.value : ["", ""];
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
       <div className="grid min-w-0 gap-2 sm:flex-1 sm:grid-cols-15">
         <div className="min-w-0 sm:col-span-5">
           <Select
@@ -219,20 +221,43 @@ export default function FilterRow({
             </div>
           ) : filter.operator === "between" ? (
             <div className="grid grid-cols-2 gap-2">
-              <Input
-                type={inputType}
-                value={String(pairValue[0] ?? "")}
-                onChange={(event) => handleBetweenChange(0, event.target.value)}
-                aria-label={`${property.label} minimum`}
-                placeholder="Min"
-              />
-              <Input
-                type={inputType}
-                value={String(pairValue[1] ?? "")}
-                onChange={(event) => handleBetweenChange(1, event.target.value)}
-                aria-label={`${property.label} maximum`}
-                placeholder="Max"
-              />
+              {inputType === "number" ? (
+                <>
+                  <NumberInput
+                    value={String(pairValue[0] ?? "")}
+                    onValueChange={(value) => handleBetweenChange(0, value)}
+                    aria-label={`${property.label} minimum`}
+                    placeholder="Min"
+                  />
+                  <NumberInput
+                    value={String(pairValue[1] ?? "")}
+                    onValueChange={(value) => handleBetweenChange(1, value)}
+                    aria-label={`${property.label} maximum`}
+                    placeholder="Max"
+                  />
+                </>
+              ) : (
+                <>
+                  <Input
+                    type={inputType}
+                    value={String(pairValue[0] ?? "")}
+                    onChange={(event) =>
+                      handleBetweenChange(0, event.target.value)
+                    }
+                    aria-label={`${property.label} minimum`}
+                    placeholder="Min"
+                  />
+                  <Input
+                    type={inputType}
+                    value={String(pairValue[1] ?? "")}
+                    onChange={(event) =>
+                      handleBetweenChange(1, event.target.value)
+                    }
+                    aria-label={`${property.label} maximum`}
+                    placeholder="Max"
+                  />
+                </>
+              )}
             </div>
           ) : options.length > 0 ? (
             <Select
@@ -246,6 +271,13 @@ export default function FilterRow({
                 </SelectItem>
               ))}
             </Select>
+          ) : inputType === "number" ? (
+            <NumberInput
+              value={scalarValue}
+              onValueChange={handleScalarChange}
+              aria-label={`${property.label} value`}
+              placeholder="Value"
+            />
           ) : (
             <Input
               type={inputType}

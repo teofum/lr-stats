@@ -1,6 +1,6 @@
 "use client";
 
-import { FileCheck2, FileX2 } from "lucide-react";
+import { Save, SaveOff } from "lucide-react";
 import { useState } from "react";
 import { COMMON_FILTER_IDS } from "@/lib/catalog";
 import { useQueryStore } from "@/stores/query-store";
@@ -8,8 +8,8 @@ import { ToggleGroup, ToggleItem } from "@/components/ui/toggle-group";
 import { Tooltip } from "@/components/ui/tooltip";
 
 const EXPORT_OPTIONS = [
-  { value: "exported", label: "Exported", icon: FileCheck2 },
-  { value: "notExported", label: "Not exported", icon: FileX2 },
+  { value: "exported", label: "Exported", icon: Save },
+  { value: "notExported", label: "Not exported", icon: SaveOff },
 ] as const;
 
 interface ExportStatusFilterProps {
@@ -72,7 +72,11 @@ export default function ExportStatusFilter({
         return (
           <Tooltip key={option.value} content={option.label}>
             <span className="inline-flex self-stretch">
-              <ToggleItem value={option.value} aria-label={option.label}>
+              <ToggleItem
+                value={option.value}
+                size="icon"
+                aria-label={option.label}
+              >
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </ToggleItem>
             </span>

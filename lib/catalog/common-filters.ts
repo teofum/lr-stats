@@ -2,6 +2,8 @@ export const COMMON_FILTER_IDS = {
   rating: "common-rating",
   date: "common-date",
   exportStatus: "common-export",
+  fileFormat: "common-file-format",
+  colorLabel: "common-color-label",
   camera: "common-camera",
   lens: "common-lens",
   focalLength: "common-focal-length",

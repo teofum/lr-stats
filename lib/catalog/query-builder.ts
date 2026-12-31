@@ -212,6 +212,7 @@ function dimensionMeta(property: PropertyDefinition) {
     label: property.label,
     type: property.type,
     sort: property.sort,
+    fillGaps: property.fillGaps,
   };
 }
 

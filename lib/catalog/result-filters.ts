@@ -40,3 +40,29 @@ export function applyResultFilters<T extends { total: number }>(
 
   return result;
 }
+
+/**
+ * Series are kept when they meet every `minResults` threshold in at least one
+ * category (i.e. only series below the minimum in all categories are removed).
+ * `values` are the series' per-category values across the surviving categories.
+ */
+export function shouldKeepSeries(
+  filters: readonly ResultFilter[],
+  values: Iterable<number | null>,
+): boolean {
+  const numericValues = [...values].filter(
+    (value): value is number => value !== null,
+  );
+
+  for (const filter of filters) {
+    if (!Number.isFinite(filter.value) || filter.kind !== "minResults") {
+      continue;
+    }
+    const minimum = Math.max(0, filter.value);
+    if (!numericValues.some((value) => value >= minimum)) {
+      return false;
+    }
+  }
+
+  return true;
+}

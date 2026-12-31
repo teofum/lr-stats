@@ -57,6 +57,8 @@ export interface PropertyDefinition {
   groupable: boolean;
   filterable: boolean;
   sort: "value" | "count";
+  /** Fill missing timeline categories between min and max for this unit. */
+  fillGaps?: "year" | "month";
   options?: readonly PropertyOption[];
   optionsSource?: "static" | "distinct";
 }
@@ -91,6 +93,32 @@ const EDITED_OPTIONS: readonly PropertyOption[] = [
   { value: "false", label: "Not edited" },
 ];
 
+const MONTH_OPTIONS: readonly PropertyOption[] = [
+  { value: "1", label: "January" },
+  { value: "2", label: "February" },
+  { value: "3", label: "March" },
+  { value: "4", label: "April" },
+  { value: "5", label: "May" },
+  { value: "6", label: "June" },
+  { value: "7", label: "July" },
+  { value: "8", label: "August" },
+  { value: "9", label: "September" },
+  { value: "10", label: "October" },
+  { value: "11", label: "November" },
+  { value: "12", label: "December" },
+];
+
+export const RAW_FILE_FORMAT_VALUES = ["RAW", "DNG"] as const;
+
+export const COLOR_LABEL_VALUES = {
+  red: "Red",
+  yellow: "Yellow",
+  green: "Green",
+  blue: "Blue",
+  purple: "Purple",
+  unlabeled: "None",
+} as const;
+
 const boolExpression = (sql: string) => `CASE WHEN ${sql} THEN 1 ELSE 0 END`;
 
 export const PROPERTIES = {
@@ -105,10 +133,11 @@ export const PROPERTIES = {
     groupable: true,
     filterable: true,
     sort: "value",
+    fillGaps: "year",
   },
   captureMonth: {
     id: "captureMonth",
-    label: "Capture month",
+    label: "Capture year and month",
     description: "YYYY-MM",
     category: "exif",
     type: "string",
@@ -118,6 +147,21 @@ export const PROPERTIES = {
     groupable: true,
     filterable: true,
     sort: "value",
+    fillGaps: "month",
+  },
+  captureMonthOfYear: {
+    id: "captureMonthOfYear",
+    label: "Capture month",
+    category: "exif",
+    type: "number",
+    expression: "exif.dateMonth",
+    joins: ["exif"],
+    axisable: false,
+    groupable: true,
+    filterable: false,
+    sort: "value",
+    options: MONTH_OPTIONS,
+    optionsSource: "static",
   },
   captureDate: {
     id: "captureDate",
@@ -127,7 +171,7 @@ export const PROPERTIES = {
     expression: "substr(image.captureTime, 1, 10)",
     joins: [],
     axisable: true,
-    groupable: true,
+    groupable: false,
     filterable: true,
     sort: "value",
   },
@@ -178,7 +222,7 @@ export const PROPERTIES = {
     type: "number",
     expression: "image.pick",
     joins: [],
-    axisable: true,
+    axisable: false,
     groupable: true,
     filterable: true,
     sort: "value",
@@ -218,7 +262,7 @@ export const PROPERTIES = {
     type: "boolean",
     expression: boolExpression("attrs.lastExportTimestamp > 0"),
     joins: ["attrs"],
-    axisable: true,
+    axisable: false,
     groupable: true,
     filterable: true,
     sort: "value",
@@ -232,7 +276,7 @@ export const PROPERTIES = {
     type: "boolean",
     expression: boolExpression("develop.hasDevelopAdjustmentsEx = 1"),
     joins: ["develop"],
-    axisable: true,
+    axisable: false,
     groupable: true,
     filterable: true,
     sort: "value",
@@ -296,7 +340,7 @@ export const PROPERTIES = {
     type: "boolean",
     expression: boolExpression("develop.hasMasks = 1"),
     joins: ["develop"],
-    axisable: true,
+    axisable: false,
     groupable: true,
     filterable: true,
     sort: "value",
@@ -310,7 +354,7 @@ export const PROPERTIES = {
     type: "boolean",
     expression: boolExpression("develop.hasAIMasks = 1"),
     joins: ["develop"],
-    axisable: true,
+    axisable: false,
     groupable: true,
     filterable: true,
     sort: "value",
@@ -326,7 +370,7 @@ export const PROPERTIES = {
       "develop.text LIKE '%Denoise=Denoise%'",
     ),
     joins: ["develop"],
-    axisable: true,
+    axisable: false,
     groupable: true,
     filterable: true,
     sort: "value",
@@ -340,7 +384,7 @@ export const PROPERTIES = {
     type: "boolean",
     expression: boolExpression("develop.hasRetouch IS NOT NULL"),
     joins: ["develop"],
-    axisable: true,
+    axisable: false,
     groupable: true,
     filterable: true,
     sort: "value",
@@ -354,7 +398,7 @@ export const PROPERTIES = {
     type: "boolean",
     expression: boolExpression("develop.hasLensBlur = 1"),
     joins: ["develop"],
-    axisable: true,
+    axisable: false,
     groupable: true,
     filterable: true,
     sort: "value",
@@ -368,7 +412,7 @@ export const PROPERTIES = {
     type: "boolean",
     expression: boolExpression("develop.hasPointColor = 1"),
     joins: ["develop"],
-    axisable: true,
+    axisable: false,
     groupable: true,
     filterable: true,
     sort: "value",
@@ -382,7 +426,7 @@ export const PROPERTIES = {
     type: "boolean",
     expression: boolExpression("develop.isHdrEditMode = 1"),
     joins: ["develop"],
-    axisable: true,
+    axisable: false,
     groupable: true,
     filterable: true,
     sort: "value",
@@ -396,7 +440,7 @@ export const PROPERTIES = {
     type: "boolean",
     expression: boolExpression("develop.grayscale = 1"),
     joins: ["develop"],
-    axisable: true,
+    axisable: false,
     groupable: true,
     filterable: true,
     sort: "value",
@@ -412,6 +456,25 @@ export const PROPERTY_LIST: PropertyDefinition[] = Object.values(PROPERTIES);
 export const AXIS_PROPERTIES = PROPERTY_LIST.filter((property) => property.axisable);
 export const GROUP_PROPERTIES = PROPERTY_LIST.filter((property) => property.groupable);
 export const FILTER_PROPERTIES = PROPERTY_LIST.filter((property) => property.filterable);
+
+const CUSTOM_FILTER_EXCLUDED_IDS = new Set<string>([
+  "captureYear",
+  "captureMonth",
+  "captureDate",
+  "camera",
+  "lens",
+  "rating",
+  "colorLabel",
+  "exported",
+  "focalLength",
+  "aperture",
+  "shutterSpeed",
+  "iso",
+]);
+
+export const CUSTOM_FILTER_PROPERTIES = FILTER_PROPERTIES.filter(
+  (property) => !CUSTOM_FILTER_EXCLUDED_IDS.has(property.id),
+);
 
 export function findProperty(propertyId: string): PropertyDefinition | undefined {
   return (PROPERTIES as Record<string, PropertyDefinition>)[propertyId];
@@ -495,26 +558,13 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     joins: [],
     decimals: 2,
   },
-  avgIso: {
-    id: "avgIso",
-    label: "Average ISO",
-    expression: "AVG(exif.isoSpeedRating)",
-    joins: ["exif"],
+  exportedRatio: {
+    id: "exportedRatio",
+    label: "Exported ratio",
+    expression:
+      "AVG(CASE WHEN attrs.lastExportTimestamp > 0 THEN 1.0 ELSE 0.0 END)",
+    joins: ["attrs"],
     decimals: 3,
-  },
-  avgAperture: {
-    id: "avgAperture",
-    label: "Average aperture",
-    expression: "AVG(exif.aperture)",
-    joins: ["exif"],
-    decimals: 2,
-  },
-  avgFocalLength: {
-    id: "avgFocalLength",
-    label: "Average focal length (mm)",
-    expression: "AVG(exif.focalLength)",
-    joins: ["exif"],
-    decimals: 1,
   },
 };
 

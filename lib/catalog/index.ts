@@ -9,12 +9,15 @@ export type {
 } from "./types";
 export {
   AXIS_PROPERTIES,
+  COLOR_LABEL_VALUES,
+  CUSTOM_FILTER_PROPERTIES,
   FILTER_PROPERTIES,
   GROUP_PROPERTIES,
   METRICS,
   METRIC_LIST,
   PROPERTIES,
   PROPERTY_LIST,
+  RAW_FILE_FORMAT_VALUES,
   findProperty,
   formatPropertyValue,
   getMetric,
@@ -50,6 +53,7 @@ export {
 export {
   RESULT_FILTER_KINDS,
   applyResultFilters,
+  shouldKeepSeries,
   type ResultFilterKindOption,
 } from "./result-filters";
 export type {

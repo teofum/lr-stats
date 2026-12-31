@@ -64,25 +64,37 @@ catalog schema documentation lives at `../docs/schema.md` and
   - `ui/` — reusable generic UI components built on Tailwind + Radix:
     `Button`, `Input`, `Card`/`CardTitle`/`CardDescription`, `Alert`,
     `EmptyState`, `Select`/`SelectItem`, `Switch`, `ToggleGroup`/`ToggleItem`,
-    `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Popover`.
+    `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Popover`, `NumberInput`,
+    `SectionHeading`.
   - `charts/charts-page.tsx`, `charts-builder.tsx`, `filter-row.tsx`,
-    `result-filter-row.tsx`, `star-rating-filter.tsx`, `year-date-filter.tsx`,
-    `export-status-filter.tsx`, `metadata-filters.tsx`,
+    `star-rating-filter.tsx`, `year-date-filter.tsx`,
+    `export-status-filter.tsx`, `file-format-filter.tsx`,
+    `color-label-filter.tsx`, `metadata-filters.tsx`,
     `camera-lens-filter.tsx`, `exif-range-filter.tsx`, `stats-chart.tsx`,
     `stats-table.tsx` — common + metadata + custom query filters, chart
-    display options/result filters, Recharts chart/table display. Camera/lens
+    display options, Recharts chart/table display. Camera/lens
     multi-select listboxes and numeric EXIF sliders sit in a default-closed
     `Metadata` `Collapsible` below the common filter row in a 3-column grid.
   - `charts/` common filter controls map to fixed filter clause IDs
-    (`common-rating`, `common-date`, `common-export` in
-    `lib/catalog/common-filters.ts`) so they live in the normal `FilterSet` but
-    are hidden from the custom filter row list. Row order is star rating,
-    export status, year/date (variable-width control last). Star rating
-    supports `>= /= / <=` and click-again-to-unrated (0); year/date toggles
-    `none | year | date` (Radix range slider bounded by data min/max year, or
-    date between inputs where empty bounds are unbounded); export status uses
-    a multi-select ToggleGroup with icon tooltips where both off or both on
-    means filter off.
+    (`common-rating`, `common-date`, `common-export`, `common-file-format`,
+    `common-color-label` in `lib/catalog/common-filters.ts`) so they live in
+    the normal `FilterSet` but are hidden from the custom filter row list. Row
+    order is star rating, export status, file format, color label, year/date
+    (variable-width control last), then the right-aligned Add filter button.
+    Star rating supports `>= /= / <=` and click-again-to-unrated (0); year/date
+    toggles `none | year | date` (Radix range slider bounded by data min/max
+    year, or date between inputs where empty bounds are unbounded); export
+    status uses a multi-select ToggleGroup with icon tooltips where both off
+    or both on means filter off. File format toggles RAW (includes DNG) vs
+    Other (non-raw) with empty/both-selected meaning off; color label toggles
+    Red/Yellow/Green/Blue/Purple/Unlabeled with colored Circle icons, where
+    empty/all-selected means off. Icon ToggleItems use the square `size="icon"`
+    variant; text ones keep default padding. Custom filter rows are only shown
+    when present, under a "Custom filters" `SectionHeading` with a small Clear
+    button that removes all custom filters; rows have no nested card. Custom
+    filter property options exclude capture year/year-month/date, camera, lens,
+    star rating, color label, exported, focal length, aperture, shutter speed,
+    and ISO (file format remains selectable).
 - `stores/` — Zustand client stores:
   - `catalog-store.ts` — immutable loaded catalog (`db`, filename, load
     status/error, `loadCatalog`/`resetCatalog`).
@@ -259,7 +271,7 @@ Example (current `Select`):
 ### Currently available `components/ui`
 
 - `Button` — `<button>` wrapper; `variant`: `primary | outline | ghost`
-  (default `outline`), `size`: `sm | md | icon` (default `md`), defaults
+  (default `outline`), `size`: `xs | sm | md | icon` (default `md`), defaults
   `type="button"`.
 - `ToggleButton` — Radix Toggle styled like `Button` with active
   `data-[state=on]` styles.
@@ -276,8 +288,12 @@ Example (current `Select`):
   `role="listbox"`/`role="option"` semantics; selected rows only brighten
   text (plus filled checkbox) with no row background.
 - `Input` — styled `<input>` accepting all native input props/ref.
+- `NumberInput` — numeric input wrapper with hidden native spinners, custom
+  up/down chevron buttons, and numeric `min`/`max`/`step` props.
 - `Card`, `CardTitle`, `CardDescription` — card shell + heading/description
   typography.
+- `SectionHeading` — uppercase section label with a trailing divider line
+  (same style as the `Collapsible` trigger, without the chevron).
 - `Alert` — error alert (`role="alert"`, error styling).
 - `EmptyState` — dashed empty-state container (pass padding/margin via
   `className`).
@@ -285,6 +301,8 @@ Example (current `Select`):
 - `Switch` — Radix Switch wrapper with styled thumb; use Radix props
   (`checked`, `onCheckedChange`, `disabled`, `aria-label`, etc.).
 - `ToggleGroup` / `ToggleItem` — segmented/toggle controls (Radix ToggleGroup).
+  `ToggleItem` supports `size="icon"` (square icon-only button) and color
+  `tone` (`red | yellow | green | sky | purple`) for colored icons.
 - `Tabs` / `TabsList` / `TabsTrigger` / `TabsContent` — Radix Tabs wrappers.
 - `Popover` — simplified Radix Popover wrapper taking `trigger` + children
   content props (`align`, `sideOffset`, `className`, controlled
@@ -314,9 +332,9 @@ Two stores with clear separation of concerns:
      default query is used by the charts page; the map supports multiple.
    - Mutations: `addFilter`, `upsertFilter`, `updateFilter`, `removeFilter`, `updateQuery`,
      `updateDisplay`, result-filter actions, `resetQueries`. Setting an X axis
-     equal to the current group resets the group to null (and clears
-     normalization); clearing grouping clears normalization; switching to a
-     line chart clears `stacked`.
+     equal to the current group resets the group to null (and clears stacking
+     and normalization); clearing grouping clears stacking and normalization;
+     switching to a line chart clears `stacked`.
    - Query display options (`StatsQuery.display`) are grouped together:
      `chartType` (`bar | line | area`), `stacked`, `normalized`, and
      `resultFilters` (post-query category filters).
@@ -374,8 +392,8 @@ type StatsQuery = {
 
 Supported examples include photos by year, photos by lens for a year, and
 photos per lens grouped by star rating. `MetricId` currently covers `count`,
-`avgRating`, `avgIso`, `avgAperture`, `avgFocalLength`, extensible with more
-aggregations (`min`, `max`, `sum`, `distinct`, etc.).
+`avgRating`, `exportedRatio` (exported photos / total photos), extensible with
+more aggregations (`min`, `max`, `sum`, `distinct`, etc.).
 
 Display options are intentionally separate from SQL filters:
 - **Normalize to 100%** only applies when grouped; for each X category it
@@ -383,8 +401,11 @@ Display options are intentionally separate from SQL filters:
   (data values are 0–100 percentage points; tables/tooltips/axes include `%`).
 - **Post-query result filters** operate on category totals after aggregation
   (pre-normalization) and before category sorting/display. `minResults` keeps
-  categories whose total metric across groups is ≥ N; `topN` keeps the top N
-  categories by total metric. `resultFilters` is an ordered array and
+  categories whose total metric across groups is ≥ N and drops series/groups
+  that are below N in every surviving category (so a series with ≥ N in one
+  category is kept for all categories); `topN` keeps the top N categories by
+  total metric. Filtered-out series are removed from chart series, legend, and
+  table columns. `resultFilters` is an ordered array and
   `lib/catalog/result-filters.ts` is the extension point for future post-query
   transforms.
 
@@ -396,13 +417,18 @@ whitelisted SQL expression, required join keys, axis/group/filter capability,
 sort behavior (`value | count`), filter options source, and formatter.
 
 Current properties:
-- EXIF: `captureYear`, `captureMonth` (YYYY-MM), `captureDate`, `camera`,
-  `lens`, plus filter-only `iso`, `aperture`, `focalLength`, `shutterSpeed`
-  (stored as APEX / `log2(1/seconds)`).
+- EXIF: `captureYear`, `captureMonth` ("Capture year and month", YYYY-MM, gap
+  filled), `captureMonthOfYear` (month-of-year grouping only, Jan–Dec), and
+  `captureDate` (not groupable), `camera`, `lens`, plus filter-only `iso`,
+  `aperture`, `focalLength`, `shutterSpeed` (stored as APEX / `log2(1/seconds)`).
+  `captureYear` and `captureMonth` fill missing timeline categories with zeros
+  between min and max; `captureDate` does not.
 - Lightroom: `rating`, `pick`, `colorLabel`, `fileFormat`, `exported`,
   `edited`.
 - Edits/AI: `hasMasks`, `hasAIMasks`, `aiDenoise`, `retouch`, `lensBlur`,
   `pointColor`, `hdr`, `grayscale`.
+- Binary properties (`exported`, `edited`, and all edits/AI booleans) plus
+  `pick` are not axisable.
 
 Also exports join SQL (`JOIN_CLAUSES`/`joinKeysToSql`, base alias `image`,
 joins `exif`, `camera`, `lens`, `attrs`, `develop`), operator lists per type,
@@ -456,26 +482,29 @@ categories/series. Compilation/execution is memoized in `ChartsBuilder` on
   catalog is loaded it is hidden and the nav badge popover contains the
   uploader for replacing it (new file resets/replaces the catalog store).
 - `/charts`: `ChartsBuilder` (uploader handled by page/shared nav popover):
-  - Filters card: a compact single-line row of common filter controls at the
-    top (star rating, export status, year/date), then a default-closed
-    `Metadata` collapsible panel in three equal columns (camera multi-select
-    listbox, lens multi-select listbox, numeric EXIF third-stop range sliders
-    for focal length, aperture, shutter speed, ISO; each slider label sits
-    above its slider and its value text has `min-w-20` to prevent layout
-    shift), then custom filter rows
-    only when present (no empty placeholder). Custom rows support add/remove,
+  - Query/filter card: query settings row at the top — Dimension, Metric,
+    Group by (excluding same as X) — followed by the chart display row:
+    Bar/Line/Area toggle (Radix ToggleGroup), Stack series switch (bar/area
+    with grouping; disabled for line), Normalize to 100% switch (requires
+    grouping), and a right-aligned "Show items with at least [N] results"
+    switch + positive-integer input (maps to a `minResults` result filter,
+    default checked with N=1; input disabled when unchecked), all vertically
+    centered. The min-results control is only shown for the `count` metric;
+    its filter value is ignored for other metrics. Below a `Filters` `SectionHeading` divider is the filter
+    section: a compact single-line row of common filter controls (star
+    rating, export status, year/date) with the right-aligned "Add filter"
+    button, then a default-closed `Metadata` collapsible panel in three equal
+    columns (camera multi-select listbox, lens multi-select listbox, numeric
+    EXIF third-stop range sliders for focal length, aperture, shutter speed,
+    ISO; each slider label sits above its slider and its value text has
+    `min-w-20` to prevent layout shift), then custom filter rows only when
+    present (no empty placeholder). Custom rows support add/remove,
     property-aware operators/inputs (select for static/distinct options,
     number/date/text inputs, between pairs, unary is-set operators). Current
     UI exposes all filter operators except `in`/`notIn` (supported by compiler
     for future multi-select UI). Common `between` filters support null/empty
-    bounds as unbounded on that side.
-  - Query settings: X axis, Y axis metric, Group by (excluding same as X).
-  - Chart display card: Bar/Line/Area toggle (Radix ToggleGroup), Stack series
-    switch (bar/area with grouping; disabled for line), Normalize to 100%
-    switch (requires grouping), and a generic Result filters list (add/remove
-    rows with kind select + N input; currently At least N results or Top N
-    categories). All display/post-query transforms live together here, separate
-    from SQL filters.
+    bounds as unbounded on that side. The underlying generic `resultFilters`
+    store/engine pipeline (including `topN`) remains in place for future UI.
   - Results: Chart/Table tabs (Radix Tabs); error/empty/loading states; chart
     component uses Recharts, table is a scrollable numeric table.
 - Dashboard `/` remains as the simple upload + total/camera/lens overview.

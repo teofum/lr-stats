@@ -44,12 +44,7 @@ export interface FilterSet {
   filters: FilterClause[];
 }
 
-export type MetricId =
-  | "count"
-  | "avgRating"
-  | "avgIso"
-  | "avgAperture"
-  | "avgFocalLength";
+export type MetricId = "count" | "avgRating" | "exportedRatio";
 
 export type ChartType = "bar" | "line" | "area";
 
@@ -91,6 +86,7 @@ export interface QueryDimensionMeta {
   label: string;
   type: PropertyValueType;
   sort: "value" | "count";
+  fillGaps?: "year" | "month";
 }
 
 export interface QueryMetricMeta {

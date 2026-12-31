@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { isCommonFilterId } from "@/lib/catalog";
 import type {
   ChartDisplayOptions,
   FilterClause,
@@ -27,7 +28,7 @@ const initialQuery: StatsQuery = {
     chartType: "bar",
     stacked: false,
     normalized: false,
-    resultFilters: [],
+    resultFilters: [{ id: "min-results", kind: "minResults", value: 1 }],
   },
 };
 
@@ -53,6 +54,7 @@ interface QueryStoreState {
     patch: Partial<Omit<FilterClause, "id">>,
   ) => void;
   removeFilter: (filterSetId: string, filterId: string) => void;
+  clearCustomFilters: (filterSetId: string) => void;
   updateQuery: (
     queryId: string,
     patch: Partial<Omit<StatsQuery, "id" | "filterSetId" | "display">>,
@@ -68,6 +70,7 @@ interface QueryStoreState {
     patch: Partial<Omit<ResultFilter, "id">>,
   ) => void;
   removeResultFilter: (queryId: string, filterId: string) => void;
+  setMinResultsFilter: (queryId: string, value: number | null) => void;
   resetQueries: () => void;
 }
 
@@ -105,9 +108,9 @@ export const useQueryStore = create<QueryStoreState>()((set) => ({
   addFilter: (filterSetId) => {
     const newFilter: FilterClause = {
       id: nextId("filter"),
-      property: "rating",
-      operator: "gte",
-      value: "3",
+      property: "pick",
+      operator: "eq",
+      value: "1",
     };
     set((state) => {
       const filterSet = state.filterSets[filterSetId];
@@ -187,6 +190,26 @@ export const useQueryStore = create<QueryStoreState>()((set) => ({
     });
   },
 
+  clearCustomFilters: (filterSetId) => {
+    set((state) => {
+      const filterSet = state.filterSets[filterSetId];
+      if (!filterSet) {
+        return state;
+      }
+      return {
+        filterSets: {
+          ...state.filterSets,
+          [filterSetId]: {
+            ...filterSet,
+            filters: filterSet.filters.filter((filter) =>
+              isCommonFilterId(filter.id),
+            ),
+          },
+        },
+      };
+    });
+  },
+
   updateQuery: (queryId, patch) => {
     set((state) => {
       const query = state.queries[queryId];
@@ -198,7 +221,11 @@ export const useQueryStore = create<QueryStoreState>()((set) => ({
         nextQuery.groupBy = null;
       }
       if (!nextQuery.groupBy) {
-        nextQuery.display = { ...nextQuery.display, normalized: false };
+        nextQuery.display = {
+          ...nextQuery.display,
+          stacked: false,
+          normalized: false,
+        };
       }
       return {
         queries: {
@@ -263,6 +290,46 @@ export const useQueryStore = create<QueryStoreState>()((set) => ({
           (filter) => filter.id !== filterId,
         ),
       })),
+    );
+  },
+
+  setMinResultsFilter: (queryId, value) => {
+    set((state) =>
+      updateDisplayForQuery(state, queryId, (display) => {
+        const existing = display.resultFilters.find(
+          (filter) => filter.kind === "minResults",
+        );
+        if (value === null) {
+          return {
+            ...display,
+            resultFilters: display.resultFilters.filter(
+              (filter) => filter.kind !== "minResults",
+            ),
+          };
+        }
+        const nextValue = Math.max(1, Math.floor(value));
+        if (existing) {
+          return {
+            ...display,
+            resultFilters: display.resultFilters.map((filter) =>
+              filter.kind === "minResults"
+                ? { ...filter, value: nextValue }
+                : filter,
+            ),
+          };
+        }
+        return {
+          ...display,
+          resultFilters: [
+            ...display.resultFilters,
+            {
+              id: nextId("result-filter"),
+              kind: "minResults",
+              value: nextValue,
+            },
+          ],
+        };
+      }),
     );
   },
 

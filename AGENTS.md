@@ -81,6 +81,11 @@ catalog schema documentation lives at `../docs/schema.md` and
   - `index.ts` — public exports for the data layer.
 - `public/sql-wasm.wasm` — copied from `sql.js`; keep in sync if upgrading
   `sql.js`.
+- `next.config.ts` — enables Tailwind/Turbopack config and sets
+  `allowedDevOrigins` from this host's non-internal IPv4 addresses (plus any
+  comma-separated `ALLOWED_DEV_ORIGINS` env var). Required so LAN clients can
+  load Next.js dev assets/HMR; without it Next dev blocks `/_next/hmr` for LAN
+  origins and the app does not hydrate.
 
 Rules:
 - Never put raw SQL in components or stores. All SQL is generated in

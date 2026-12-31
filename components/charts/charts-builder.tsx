@@ -142,8 +142,8 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <StarRatingFilter filterSetId={filterSet.id} />
-          <YearDateFilter filterSetId={filterSet.id} yearRange={yearRange} />
           <ExportStatusFilter filterSetId={filterSet.id} />
+          <YearDateFilter filterSetId={filterSet.id} yearRange={yearRange} />
         </div>
 
         {customFilters.length === 0 ? (

@@ -4,7 +4,8 @@ import { FileCheck2, FileX2 } from "lucide-react";
 import { useState } from "react";
 import { COMMON_FILTER_IDS } from "@/lib/catalog";
 import { useQueryStore } from "@/stores/query-store";
-import { ToggleIconButtonWithTooltip } from "@/components/ui/icon-button-with-tooltip";
+import { ToggleGroup, ToggleItem } from "@/components/ui/toggle-group";
+import { Tooltip } from "@/components/ui/tooltip";
 
 interface ExportStatusFilterProps {
   filterSetId: string;
@@ -42,30 +43,35 @@ export default function ExportStatusFilter({
     });
   }
 
+  const selectedValues = [
+    ...(exported ? ["exported"] : []),
+    ...(notExported ? ["notExported"] : []),
+  ];
+
+  function handleValueChange(values: string[]) {
+    applySelection(
+      values.includes("exported"),
+      values.includes("notExported"),
+    );
+  }
+
   return (
-    <div
-      className="inline-flex h-9 items-center gap-1.5"
-      role="group"
+    <ToggleGroup
+      type="multiple"
+      value={selectedValues}
+      onValueChange={(values) => handleValueChange(values as string[])}
       aria-label="Export status filter"
     >
-      <ToggleIconButtonWithTooltip
-        label="Exported"
-        pressed={exported}
-        onPressedChange={(pressed) =>
-          applySelection(pressed, notExported)
-        }
-      >
-        <FileCheck2 className="h-4 w-4" aria-hidden="true" />
-      </ToggleIconButtonWithTooltip>
-      <ToggleIconButtonWithTooltip
-        label="Not exported"
-        pressed={notExported}
-        onPressedChange={(pressed) =>
-          applySelection(exported, pressed)
-        }
-      >
-        <FileX2 className="h-4 w-4" aria-hidden="true" />
-      </ToggleIconButtonWithTooltip>
-    </div>
+      <Tooltip content="Exported">
+        <ToggleItem value="exported" aria-label="Exported">
+          <FileCheck2 className="h-4 w-4" aria-hidden="true" />
+        </ToggleItem>
+      </Tooltip>
+      <Tooltip content="Not exported">
+        <ToggleItem value="notExported" aria-label="Not exported">
+          <FileX2 className="h-4 w-4" aria-hidden="true" />
+        </ToggleItem>
+      </Tooltip>
+    </ToggleGroup>
   );
 }

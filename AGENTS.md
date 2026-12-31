@@ -73,11 +73,13 @@ catalog schema documentation lives at `../docs/schema.md` and
   - `charts/` common filter controls map to fixed filter clause IDs
     (`common-rating`, `common-date`, `common-export` in
     `lib/catalog/common-filters.ts`) so they live in the normal `FilterSet` but
-    are hidden from the custom filter row list. Star rating supports `>= /= / <=`
-    and click-again-to-unrated (0); year/date toggles `none | year | date`
-    (Radix range slider bounded by data min/max year, or date between inputs
-    where empty bounds are unbounded); export status uses two independent
-    toggles where both off or both on means filter off.
+    are hidden from the custom filter row list. Row order is star rating,
+    export status, year/date (variable-width control last). Star rating
+    supports `>= /= / <=` and click-again-to-unrated (0); year/date toggles
+    `none | year | date` (Radix range slider bounded by data min/max year, or
+    date between inputs where empty bounds are unbounded); export status uses
+    a multi-select ToggleGroup with icon tooltips where both off or both on
+    means filter off.
 - `stores/` — Zustand client stores:
   - `catalog-store.ts` — immutable loaded catalog (`db`, filename, load
     status/error, `loadCatalog`/`resetCatalog`).
@@ -383,7 +385,7 @@ categories/series. Compilation/execution is memoized in `ChartsBuilder` on
   uploader for replacing it (new file resets/replaces the catalog store).
 - `/charts`: `ChartsBuilder` (uploader handled by page/shared nav popover):
   - Filters card: a compact single-line row of common filter controls at the
-    top (star rating, year/date, export status) followed by custom filter rows.
+    top (star rating, export status, year/date) followed by custom filter rows.
     Custom rows support add/remove, property-aware operators/inputs (select for
     static/distinct options, number/date/text inputs, between pairs, unary
     is-set operators). Current UI exposes all filter operators except

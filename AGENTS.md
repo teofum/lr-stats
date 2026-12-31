@@ -108,7 +108,15 @@ catalog schema documentation lives at `../docs/schema.md` and
   - `facets.ts` — `queryPropertyOptions` for static/dynamic filter dropdown
     values and `queryPropertyRange` for numeric min/max bounds (used by the
     year range filter), both from whitelisted property expressions.
-  - `common-filters.ts` — fixed IDs and detection for common filter clauses.
+  - `common-filters.ts` — fixed IDs and detection for common/metadata filter
+    clauses (`rating`, `date`, `export`, `camera`, `lens`, numeric EXIF).
+  - `stop-scales.ts` — third-stop conversions for numeric EXIF sliders:
+    focal length base 1mm, aperture base f/1 (truncated f/x.y display), and
+    conventional photographic value ladders for shutter speed (displayed as
+    `1/x` at 1/2s and faster, `Xs` for slower, stored/queried as APEX
+    `log2(1/seconds)`) and ISO (conventional 25–102400 values with true
+    fallback outside that range). Bounds are floored down / ceiled up to
+    third stops and converted to actual query values.
   - `index.ts` — public exports for the data layer.
 - `public/sql-wasm.wasm` — copied from `sql.js`; keep in sync if upgrading
   `sql.js`.
@@ -212,6 +220,10 @@ Example (current `Select`):
   tooltip + icon button. Use tooltips on icon-only buttons to clarify icons.
 - `RangeSlider` — two-thumb Radix Slider wrapper (`value: [min, max]`,
   `onValueChange`, `min`, `max`, `step`, `thumbLabels`).
+- `Collapsible` — Radix Collapsible wrapper taking a `title` and children;
+  default-closed unless `defaultOpen` is set.
+- `MultiSelectListbox` — compact scrollable multi-select listbox (`h-36`,
+  ~5–6 rows visible) with `role="listbox"`/`role="option"` semantics.
 - `Input` — styled `<input>` accepting all native input props/ref.
 - `Card`, `CardTitle`, `CardDescription` — card shell + heading/description
   typography.
@@ -334,7 +346,8 @@ sort behavior (`value | count`), filter options source, and formatter.
 
 Current properties:
 - EXIF: `captureYear`, `captureMonth` (YYYY-MM), `captureDate`, `camera`,
-  `lens`, plus filter-only `iso`, `aperture`, `focalLength`.
+  `lens`, plus filter-only `iso`, `aperture`, `focalLength`, `shutterSpeed`
+  (stored as APEX / `log2(1/seconds)`).
 - Lightroom: `rating`, `pick`, `colorLabel`, `fileFormat`, `exported`,
   `edited`.
 - Edits/AI: `hasMasks`, `hasAIMasks`, `aiDenoise`, `retouch`, `lensBlur`,
@@ -393,12 +406,16 @@ categories/series. Compilation/execution is memoized in `ChartsBuilder` on
   uploader for replacing it (new file resets/replaces the catalog store).
 - `/charts`: `ChartsBuilder` (uploader handled by page/shared nav popover):
   - Filters card: a compact single-line row of common filter controls at the
-    top (star rating, export status, year/date) followed by custom filter rows.
-    Custom rows support add/remove, property-aware operators/inputs (select for
-    static/distinct options, number/date/text inputs, between pairs, unary
-    is-set operators). Current UI exposes all filter operators except
-    `in`/`notIn` (supported by compiler for future multi-select UI). Common
-    `between` filters support null/empty bounds as unbounded on that side.
+    top (star rating, export status, year/date), then a default-closed
+    `Metadata` collapsible panel in three equal columns (camera multi-select
+    listbox, lens multi-select listbox, numeric EXIF third-stop range sliders
+    for focal length, aperture, shutter speed, ISO), then custom filter rows
+    only when present (no empty placeholder). Custom rows support add/remove,
+    property-aware operators/inputs (select for static/distinct options,
+    number/date/text inputs, between pairs, unary is-set operators). Current
+    UI exposes all filter operators except `in`/`notIn` (supported by compiler
+    for future multi-select UI). Common `between` filters support null/empty
+    bounds as unbounded on that side.
   - Query settings: X axis, Y axis metric, Group by (excluding same as X).
   - Chart display card: Bar/Line/Area toggle (Radix ToggleGroup), Stack series
     switch (bar/area with grouping; disabled for line), Normalize to 100%

@@ -61,15 +61,15 @@ export function MultiSelectListbox({
               className={cn(
                 "flex w-full cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-left text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-zinc-400",
                 isSelected
-                  ? "bg-zinc-900 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900"
-                  : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800",
+                  ? "text-zinc-950 dark:text-zinc-50"
+                  : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800",
               )}
             >
               <span
                 className={cn(
                   "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border",
                   isSelected
-                    ? "border-zinc-50 bg-zinc-50 text-zinc-900 dark:border-zinc-900 dark:bg-zinc-900 dark:text-zinc-100"
+                    ? "border-zinc-900 bg-zinc-900 text-zinc-50 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
                     : "border-zinc-300 dark:border-zinc-600",
                 )}
               >

@@ -92,24 +92,31 @@ export default function ExifRangeFilter({
     });
   }
 
+  const lowValue = scale.fromStop(values[0]);
+  const highValue = scale.fromStop(values[1]);
+  const valueLabel = scale.formatRange
+    ? scale.formatRange(lowValue, highValue)
+    : `${scale.format(lowValue)}–${scale.format(highValue)}`;
+
   return (
-    <div className="grid h-9 grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-2">
-      <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
+    <div className="min-w-0">
+      <h3 className="mb-1.5 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
         {scale.label}
-      </span>
-      <RangeSlider
-        min={bounds[0]}
-        max={bounds[1]}
-        step={1}
-        value={values}
-        onValueChange={handleValueChange}
-        thumbLabels={[`Minimum ${scale.label}`, `Maximum ${scale.label}`]}
-        aria-label={`${scale.label} range`}
-      />
-      <span className="whitespace-nowrap text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
-        {scale.format(scale.fromStop(values[0]))}–
-        {scale.format(scale.fromStop(values[1]))}
-      </span>
+      </h3>
+      <div className="flex h-9 items-center gap-2">
+        <RangeSlider
+          min={bounds[0]}
+          max={bounds[1]}
+          step={1}
+          value={values}
+          onValueChange={handleValueChange}
+          thumbLabels={[`Minimum ${scale.label}`, `Maximum ${scale.label}`]}
+          aria-label={`${scale.label} range`}
+        />
+        <span className="min-w-20 shrink-0 whitespace-nowrap text-right text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
+          {valueLabel}
+        </span>
+      </div>
     </div>
   );
 }

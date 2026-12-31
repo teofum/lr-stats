@@ -30,10 +30,16 @@ export default function CameraLensFilter({
       : [];
 
   const displayOptions = counts
-    ? options.map((option) => ({
-        ...option,
-        count: counts[option.value] ?? 0,
-      }))
+    ? options
+        .map((option) => ({
+          ...option,
+          count: counts[option.value] ?? 0,
+        }))
+        .sort(
+          (a, b) =>
+            b.count - a.count ||
+            a.label.localeCompare(b.label, undefined, { numeric: true }),
+        )
     : options;
 
   function handleSelectionChange(nextSelected: string[]) {

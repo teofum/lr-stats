@@ -51,6 +51,7 @@ export function MultiSelectListbox({
       ) : (
         options.map((option) => {
           const isSelected = selectedSet.has(option.value);
+          const isZeroUnselected = !isSelected && option.count === 0;
           return (
             <button
               key={option.value}
@@ -82,9 +83,21 @@ export function MultiSelectListbox({
                   />
                 )}
               </span>
-              <span className="min-w-0 truncate">{option.label}</span>
+              <span
+                className={cn(
+                  "min-w-0 truncate",
+                  isZeroUnselected && "opacity-50",
+                )}
+              >
+                {option.label}
+              </span>
               {typeof option.count === "number" && (
-                <span className="ml-auto shrink-0 text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                <span
+                  className={cn(
+                    "ml-auto shrink-0 text-xs tabular-nums text-zinc-500 dark:text-zinc-400",
+                    isZeroUnselected && "opacity-50",
+                  )}
+                >
                   {option.count.toLocaleString()}
                 </span>
               )}

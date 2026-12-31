@@ -78,9 +78,10 @@ catalog schema documentation lives at `../docs/schema.md` and
     multi-select listboxes and numeric EXIF sliders sit in a default-closed
     `Metadata` `Collapsible` below the common filter row in a 3-column grid.
     Camera/lens listbox options show counts recomputed with all other active
-    filters applied; counts are debounced 250ms on filter changes, computed
-    only while Metadata is open, and flushed immediately when a range slider
-    is released (`onValueCommit`).
+    filters applied and sorted descending by count (name tie-break); zero-count
+    unselected rows are dimmed. Counts are debounced 250ms on filter changes,
+    computed only while Metadata is open, and flushed immediately when a range
+    slider is released (`onValueCommit`).
   - `charts/` common filter controls map to fixed filter clause IDs
     (`common-rating`, `common-date`, `common-export`, `common-color-label` in
     `lib/catalog/common-filters.ts`) so they live in the normal `FilterSet` but

@@ -108,8 +108,6 @@ const MONTH_OPTIONS: readonly PropertyOption[] = [
   { value: "12", label: "December" },
 ];
 
-export const RAW_FILE_FORMAT_VALUES = ["RAW", "DNG"] as const;
-
 export const COLOR_LABEL_VALUES = {
   red: "Red",
   yellow: "Yellow",

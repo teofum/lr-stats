@@ -17,7 +17,6 @@ export {
   METRIC_LIST,
   PROPERTIES,
   PROPERTY_LIST,
-  RAW_FILE_FORMAT_VALUES,
   findProperty,
   formatPropertyValue,
   getMetric,

@@ -46,7 +46,7 @@ interface QueryStoreState {
   filterSets: Record<string, FilterSet>;
   queries: Record<string, StatsQuery>;
   activeQueryId: string;
-  addFilter: (filterSetId: string) => void;
+  addFilter: (filterSetId: string, propertyId: string, value: string) => void;
   upsertFilter: (filterSetId: string, filter: FilterClause) => void;
   updateFilter: (
     filterSetId: string,
@@ -105,12 +105,12 @@ function updateDisplayForQuery(
 export const useQueryStore = create<QueryStoreState>()((set) => ({
   ...createInitialState(),
 
-  addFilter: (filterSetId) => {
+  addFilter: (filterSetId, propertyId, value) => {
     const newFilter: FilterClause = {
       id: nextId("filter"),
-      property: "pick",
+      property: propertyId,
       operator: "eq",
-      value: "1",
+      value,
     };
     set((state) => {
       const filterSet = state.filterSets[filterSetId];

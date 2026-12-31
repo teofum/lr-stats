@@ -223,6 +223,45 @@ function dimensionMeta(property: PropertyDefinition) {
  * (in a plan that supports additional queries later) plus metadata describing
  * how to reshape the rows into chart/table data.
  */
+/**
+ * Compile a grouped photo-count query for a property (e.g. camera/lens).
+ * Filters on the measured property itself are excluded, so each option's
+ * count reflects all other active filters as if that option were selected.
+ */
+export function compilePropertyCounts(
+  propertyId: string,
+  filterSet: FilterSet,
+): SqlQuery {
+  const property = getProperty(propertyId);
+  const joinKeys = new Set<JoinKey>(property.joins);
+  const filterParts = filterSet.filters
+    .filter((filter) => filter.property !== propertyId)
+    .map((filter) => {
+      const filterProperty = getProperty(filter.property);
+      filterProperty.joins.forEach((key) => joinKeys.add(key));
+      return buildFilterSql(filter);
+    });
+
+  const params = filterParts.flatMap((part) => part.params);
+  const joinsSql = joinKeysToSql(joinKeys);
+  const whereSql =
+    filterParts.length > 0
+      ? `WHERE ${filterParts.map((part) => part.sql).join("\n  AND ")}`
+      : "";
+
+  const sql = `
+SELECT
+  ${property.expression} AS option_value,
+  COUNT(*) AS photo_count
+FROM Adobe_images AS image
+${joinsSql}
+${whereSql}
+GROUP BY ${property.expression}
+`.trim();
+
+  return { key: "property-counts", sql, params };
+}
+
 export function compileStatsQuery(
   query: StatsQuery,
   filterSet: FilterSet,

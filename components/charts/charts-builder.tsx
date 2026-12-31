@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Database } from "sql.js";
 import {
   ChartArea,
@@ -22,10 +22,12 @@ import {
   getMetric,
   getProperty,
   isCommonFilterId,
+  queryPropertyCounts,
   queryPropertyOptions,
   queryPropertyRange,
   type ChartType,
   type ExifRangeKey,
+  type FilterSet,
   type NumericRange,
   type PropertyOption,
 } from "@/lib/catalog";
@@ -102,6 +104,73 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
 
   const query = queries[activeQueryId];
   const filterSet = query ? filterSets[query.filterSetId] : undefined;
+  const activeFilterSetId = query?.filterSetId;
+  const [metadataOpen, setMetadataOpen] = useState(false);
+  const [propertyCounts, setPropertyCounts] = useState<{
+    camera: Record<string, number>;
+    lens: Record<string, number>;
+  } | null>(null);
+  const countTimerRef = useRef<number | null>(null);
+  const countedFilterSetRef = useRef<FilterSet | null>(null);
+
+  const computePropertyCounts = useCallback(
+    (targetFilterSet: FilterSet) => {
+      countedFilterSetRef.current = targetFilterSet;
+      setPropertyCounts({
+        camera: queryPropertyCounts(db, "camera", targetFilterSet),
+        lens: queryPropertyCounts(db, "lens", targetFilterSet),
+      });
+    },
+    [db],
+  );
+
+  const flushPropertyCounts = useCallback(() => {
+    if (countTimerRef.current !== null) {
+      window.clearTimeout(countTimerRef.current);
+      countTimerRef.current = null;
+    }
+    if (!activeFilterSetId) {
+      return;
+    }
+    const latest = useQueryStore.getState().filterSets[activeFilterSetId];
+    if (latest) {
+      computePropertyCounts(latest);
+    }
+  }, [activeFilterSetId, computePropertyCounts]);
+
+  useEffect(() => {
+    if (!metadataOpen || !filterSet) {
+      return;
+    }
+    if (countedFilterSetRef.current === filterSet) {
+      return;
+    }
+    const timeoutId = window.setTimeout(() => {
+      countTimerRef.current = null;
+      computePropertyCounts(filterSet);
+    }, 250);
+    countTimerRef.current = timeoutId;
+    return () => {
+      window.clearTimeout(timeoutId);
+      if (countTimerRef.current === timeoutId) {
+        countTimerRef.current = null;
+      }
+    };
+  }, [metadataOpen, filterSet, computePropertyCounts]);
+
+  function handleMetadataOpenChange(open: boolean) {
+    setMetadataOpen(open);
+    if (open) {
+      flushPropertyCounts();
+      return;
+    }
+    if (countTimerRef.current !== null) {
+      window.clearTimeout(countTimerRef.current);
+      countTimerRef.current = null;
+    }
+    countedFilterSetRef.current = null;
+    setPropertyCounts(null);
+  }
 
   const dynamicOptions = useMemo(() => {
     const entries = PROPERTY_LIST.filter(
@@ -387,15 +456,27 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
             <StarRatingFilter filterSetId={filterSet.id} />
             <ExportStatusFilter filterSetId={filterSet.id} />
             <ColorLabelFilter filterSetId={filterSet.id} />
-            <YearDateFilter filterSetId={filterSet.id} yearRange={yearRange} />
+            <YearDateFilter
+              filterSetId={filterSet.id}
+              yearRange={yearRange}
+              onFilterCommit={metadataOpen ? flushPropertyCounts : undefined}
+            />
           </div>
 
-          <Collapsible title="Metadata" className="mt-3">
+          <Collapsible
+            title="Metadata"
+            className="mt-3"
+            open={metadataOpen}
+            onOpenChange={handleMetadataOpenChange}
+          >
             <MetadataFilters
               filterSetId={filterSet.id}
               cameraOptions={dynamicOptions.camera ?? []}
               lensOptions={dynamicOptions.lens ?? []}
+              cameraCounts={propertyCounts?.camera ?? null}
+              lensCounts={propertyCounts?.lens ?? null}
               ranges={metadataRanges}
+              onFilterCommit={metadataOpen ? flushPropertyCounts : undefined}
             />
           </Collapsible>
 

@@ -86,11 +86,13 @@ function getInitialDateRange(
 interface YearDateFilterProps {
   filterSetId: string;
   yearRange: NumericRange | null;
+  onFilterCommit?: () => void;
 }
 
 export default function YearDateFilter({
   filterSetId,
   yearRange,
+  onFilterCommit,
 }: YearDateFilterProps) {
   const filterSet = useQueryStore((state) => state.filterSets[filterSetId]);
   const upsertFilter = useQueryStore((state) => state.upsertFilter);
@@ -184,6 +186,7 @@ export default function YearDateFilter({
               step={1}
               value={yearValues}
               onValueChange={setYearFilter}
+              onValueCommit={() => onFilterCommit?.()}
               thumbLabels={["Start year", "End year"]}
               aria-label="Year range"
             />

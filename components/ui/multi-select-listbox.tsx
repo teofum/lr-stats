@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 export interface ListboxOption {
   value: string;
   label: string;
+  count?: number;
 }
 
 interface MultiSelectListboxProps {
@@ -81,7 +82,12 @@ export function MultiSelectListbox({
                   />
                 )}
               </span>
-              <span className="truncate">{option.label}</span>
+              <span className="min-w-0 truncate">{option.label}</span>
+              {typeof option.count === "number" && (
+                <span className="ml-auto shrink-0 text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                  {option.count.toLocaleString()}
+                </span>
+              )}
             </button>
           );
         })

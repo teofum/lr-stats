@@ -77,6 +77,10 @@ catalog schema documentation lives at `../docs/schema.md` and
     display options, Recharts chart/table display. Camera/lens
     multi-select listboxes and numeric EXIF sliders sit in a default-closed
     `Metadata` `Collapsible` below the common filter row in a 3-column grid.
+    Camera/lens listbox options show counts recomputed with all other active
+    filters applied; counts are debounced 250ms on filter changes, computed
+    only while Metadata is open, and flushed immediately when a range slider
+    is released (`onValueCommit`).
   - `charts/` common filter controls map to fixed filter clause IDs
     (`common-rating`, `common-date`, `common-export`, `common-color-label` in
     `lib/catalog/common-filters.ts`) so they live in the normal `FilterSet` but
@@ -112,7 +116,9 @@ catalog schema documentation lives at `../docs/schema.md` and
   - `properties.ts` — central property/metric/join registry + formatting,
     operators, safe join SQL helper.
   - `query-builder.ts` — pure `compileStatsQuery(query, filterSet)` entry point
-    producing safe SQL plan + reshape metadata.
+    producing safe SQL plan + reshape metadata; also
+    `compilePropertyCounts(propertyId, filterSet)` for per-option counts with
+    filters on that property excluded (camera/lens counts).
   - `engine.ts` — `executeSql` / `executeQueryPlan` against sql.js.
   - `result-filters.ts` — generic post-query category filters (`minResults`,
     `topN`); applyResultFilters pipeline for adding more transforms later.
@@ -120,8 +126,10 @@ catalog schema documentation lives at `../docs/schema.md` and
     Recharts-ready data + pivot table data + series/axis metadata; applies
     post-query result filters and optional percentage normalization.
   - `facets.ts` — `queryPropertyOptions` for static/dynamic filter dropdown
-    values and `queryPropertyRange` for numeric min/max bounds (used by the
-    year range filter), both from whitelisted property expressions.
+    values, `queryPropertyRange` for numeric min/max bounds (used by the year
+    range filter), and `queryPropertyCounts` for grouped photo counts per
+    property option with all other active filters applied, all from
+    whitelisted property expressions.
   - `common-filters.ts` — fixed IDs and detection for common/metadata filter
     clauses (`rating`, `date`, `export`, `camera`, `lens`, numeric EXIF).
   - `stop-scales.ts` — conversions for numeric EXIF sliders: focal length is
@@ -288,7 +296,8 @@ Example (current `Select`):
 - `MultiSelectListbox` — compact scrollable multi-select listbox (`min-h-36`,
   ~5–6 rows visible minimum, stretches with `flex-1` where available) with
   `role="listbox"`/`role="option"` semantics; selected rows only brighten
-  text (plus filled checkbox) with no row background.
+  text (plus filled checkbox) with no row background. Options can carry an
+  optional `count` shown muted right-aligned (used for camera/lens counts).
 - `Input` — styled `<input>` accepting all native input props/ref.
 - `NumberInput` — numeric input wrapper with hidden native spinners, custom
   up/down chevron buttons, and numeric `min`/`max`/`step` props.

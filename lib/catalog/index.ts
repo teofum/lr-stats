@@ -30,11 +30,13 @@ export {
 } from "./properties";
 export {
   QueryBuildError,
+  compilePropertyCounts,
   compileStatsQuery,
 } from "./query-builder";
 export { executeQueryPlan, executeSql } from "./engine";
 export { buildChartData } from "./chart-data";
 export {
+  queryPropertyCounts,
   queryPropertyOptions,
   queryPropertyRange,
   type NumericRange,

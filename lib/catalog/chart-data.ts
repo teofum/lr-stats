@@ -3,7 +3,7 @@ import {
   getProperty,
   type PropertyDefinition,
 } from "./properties";
-import { applyResultFilters } from "./result-filters";
+import { applyResultFilters, shouldKeepSeries } from "./result-filters";
 import type {
   ChartData,
   ChartDatum,
@@ -131,6 +131,16 @@ export function buildChartData(
         if (value !== null) {
           info.total += value;
         }
+      }
+    }
+
+    // Drop series that fall below the minimum in every surviving category.
+    for (const groupKey of [...groupMeta.keys()]) {
+      const values = xList.map(
+        (bucket) => bucket.values.get(groupKey) ?? null,
+      );
+      if (!shouldKeepSeries(display.resultFilters, values)) {
+        groupMeta.delete(groupKey);
       }
     }
   }

@@ -385,8 +385,11 @@ Display options are intentionally separate from SQL filters:
   (data values are 0–100 percentage points; tables/tooltips/axes include `%`).
 - **Post-query result filters** operate on category totals after aggregation
   (pre-normalization) and before category sorting/display. `minResults` keeps
-  categories whose total metric across groups is ≥ N; `topN` keeps the top N
-  categories by total metric. `resultFilters` is an ordered array and
+  categories whose total metric across groups is ≥ N and drops series/groups
+  that are below N in every surviving category (so a series with ≥ N in one
+  category is kept for all categories); `topN` keeps the top N categories by
+  total metric. Filtered-out series are removed from chart series, legend, and
+  table columns. `resultFilters` is an ordered array and
   `lib/catalog/result-filters.ts` is the extension point for future post-query
   transforms.
 

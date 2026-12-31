@@ -50,6 +50,7 @@ export {
 export {
   RESULT_FILTER_KINDS,
   applyResultFilters,
+  shouldKeepSeries,
   type ResultFilterKindOption,
 } from "./result-filters";
 export type {

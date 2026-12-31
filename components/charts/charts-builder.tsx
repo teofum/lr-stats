@@ -192,7 +192,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           <div className="space-y-1.5">
             <label
               htmlFor="x-axis"
-              className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+              className="cursor-pointer text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
             >
               Dimension
             </label>
@@ -214,7 +214,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           <div className="space-y-1.5">
             <label
               htmlFor="y-axis"
-              className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+              className="cursor-pointer text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
             >
               Metric
             </label>
@@ -238,7 +238,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           <div className="space-y-1.5">
             <label
               htmlFor="group-by"
-              className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+              className="cursor-pointer text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
             >
               Group by
             </label>

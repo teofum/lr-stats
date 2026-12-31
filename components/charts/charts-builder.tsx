@@ -94,6 +94,9 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
   const activeQueryId = useQueryStore((state) => state.activeQueryId);
   const addFilter = useQueryStore((state) => state.addFilter);
   const clearCustomFilters = useQueryStore((state) => state.clearCustomFilters);
+  const clearMetadataFilters = useQueryStore(
+    (state) => state.clearMetadataFilters,
+  );
   const updateQuery = useQueryStore((state) => state.updateQuery);
   const updateDisplay = useQueryStore((state) => state.updateDisplay);
   const setMinResultsFilter = useQueryStore(
@@ -101,6 +104,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
   );
   const [view, setView] = useState<"chart" | "table">("chart");
   const [minResultsInput, setMinResultsInput] = useState<string | null>(null);
+  const [metadataResetKey, setMetadataResetKey] = useState(0);
 
   const query = queries[activeQueryId];
   const filterSet = query ? filterSets[query.filterSetId] : undefined;
@@ -252,6 +256,14 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
     const value =
       firstOption?.value ?? (property.type === "boolean" ? "true" : "");
     addFilter(filterSetId, propertyId, value);
+  }
+
+  function handleClearMetadataFilters() {
+    clearMetadataFilters(filterSetId);
+    setMetadataResetKey((key) => key + 1);
+    if (metadataOpen) {
+      flushPropertyCounts();
+    }
   }
 
   return (
@@ -468,8 +480,18 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
             className="mt-3"
             open={metadataOpen}
             onOpenChange={handleMetadataOpenChange}
+            action={
+              <Button
+                variant="ghost"
+                size="xs"
+                onClick={handleClearMetadataFilters}
+              >
+                Clear
+              </Button>
+            }
           >
             <MetadataFilters
+              key={metadataResetKey}
               filterSetId={filterSet.id}
               cameraOptions={dynamicOptions.camera ?? []}
               lensOptions={dynamicOptions.lens ?? []}

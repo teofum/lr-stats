@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { isCommonFilterId } from "@/lib/catalog";
+import { COMMON_FILTER_IDS, isCommonFilterId } from "@/lib/catalog";
 import type {
   ChartDisplayOptions,
   FilterClause,
@@ -55,6 +55,7 @@ interface QueryStoreState {
   ) => void;
   removeFilter: (filterSetId: string, filterId: string) => void;
   clearCustomFilters: (filterSetId: string) => void;
+  clearMetadataFilters: (filterSetId: string) => void;
   updateQuery: (
     queryId: string,
     patch: Partial<Omit<StatsQuery, "id" | "filterSetId" | "display">>,
@@ -203,6 +204,34 @@ export const useQueryStore = create<QueryStoreState>()((set) => ({
             ...filterSet,
             filters: filterSet.filters.filter((filter) =>
               isCommonFilterId(filter.id),
+            ),
+          },
+        },
+      };
+    });
+  },
+
+  clearMetadataFilters: (filterSetId) => {
+    const metadataFilterIds = new Set<string>([
+      COMMON_FILTER_IDS.camera,
+      COMMON_FILTER_IDS.lens,
+      COMMON_FILTER_IDS.focalLength,
+      COMMON_FILTER_IDS.aperture,
+      COMMON_FILTER_IDS.shutterSpeed,
+      COMMON_FILTER_IDS.iso,
+    ]);
+    set((state) => {
+      const filterSet = state.filterSets[filterSetId];
+      if (!filterSet) {
+        return state;
+      }
+      return {
+        filterSets: {
+          ...state.filterSets,
+          [filterSetId]: {
+            ...filterSet,
+            filters: filterSet.filters.filter(
+              (filter) => !metadataFilterIds.has(filter.id),
             ),
           },
         },

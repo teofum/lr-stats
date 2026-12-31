@@ -3,6 +3,7 @@ import type {
   MetricId,
   PropertyValueType,
 } from "./query-types";
+import { STOP_SCALES } from "./stop-scales";
 
 export type JoinKey = "exif" | "camera" | "lens" | "attrs" | "develop";
 
@@ -59,6 +60,8 @@ export interface PropertyDefinition {
   sort: "value" | "count";
   /** Fill missing timeline categories between min and max for this unit. */
   fillGaps?: "year" | "month" | "day";
+  /** Optional display formatter for numeric category values. */
+  formatValue?: (value: number) => string;
   options?: readonly PropertyOption[];
   optionsSource?: "static" | "distinct";
 }
@@ -289,10 +292,11 @@ export const PROPERTIES = {
     type: "number",
     expression: "exif.isoSpeedRating",
     joins: ["exif"],
-    axisable: false,
+    axisable: true,
     groupable: false,
     filterable: true,
     sort: "value",
+    formatValue: STOP_SCALES.iso.format,
   },
   shutterSpeed: {
     id: "shutterSpeed",
@@ -302,10 +306,11 @@ export const PROPERTIES = {
     type: "number",
     expression: "exif.shutterSpeed",
     joins: ["exif"],
-    axisable: false,
+    axisable: true,
     groupable: false,
     filterable: true,
     sort: "value",
+    formatValue: STOP_SCALES.shutterSpeed.format,
   },
   aperture: {
     id: "aperture",
@@ -315,10 +320,11 @@ export const PROPERTIES = {
     type: "number",
     expression: "exif.aperture",
     joins: ["exif"],
-    axisable: false,
+    axisable: true,
     groupable: false,
     filterable: true,
     sort: "value",
+    formatValue: STOP_SCALES.aperture.format,
   },
   focalLength: {
     id: "focalLength",
@@ -327,10 +333,11 @@ export const PROPERTIES = {
     type: "number",
     expression: "exif.focalLength",
     joins: ["exif"],
-    axisable: false,
+    axisable: true,
     groupable: false,
     filterable: true,
     sort: "value",
+    formatValue: STOP_SCALES.focalLength.format,
   },
   hasMasks: {
     id: "hasMasks",
@@ -529,6 +536,12 @@ export function formatPropertyValue(
     const option = property.options.find((entry) => entry.value === lookup);
     if (option) {
       return option.label;
+    }
+  }
+  if (property.formatValue) {
+    const numeric = typeof value === "number" ? value : Number(value);
+    if (Number.isFinite(numeric)) {
+      return property.formatValue(numeric);
     }
   }
   return String(value);

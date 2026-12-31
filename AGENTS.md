@@ -81,7 +81,9 @@ catalog schema documentation lives at `../docs/schema.md` and
     filters applied and sorted descending by count (name tie-break); zero-count
     unselected rows are dimmed. Counts are debounced 250ms on filter changes,
     computed only while Metadata is open, and flushed immediately when a range
-    slider is released (`onValueCommit`).
+    slider is released (`onValueCommit`). The Metadata heading has a small Clear
+    button that removes camera/lens + numeric EXIF filters and remounts the
+    metadata controls so sliders return to full range.
   - `charts/` common filter controls map to fixed filter clause IDs
     (`common-rating`, `common-date`, `common-export`, `common-color-label` in
     `lib/catalog/common-filters.ts`) so they live in the normal `FilterSet` but
@@ -292,8 +294,9 @@ Example (current `Select`):
 - `RangeSlider` — two-thumb Radix Slider wrapper (`value: [min, max]`,
   `onValueChange`, `min`, `max`, `step`, `thumbLabels`); compact `h-5` track
   container.
-- `Collapsible` — Radix Collapsible wrapper taking a `title` and children;
-  default-closed unless `defaultOpen` is set.
+- `Collapsible` — Radix Collapsible wrapper taking a `title` and children,
+  with an optional right-aligned `action` slot on the heading; default-closed
+  unless `defaultOpen` is set.
 - `MultiSelectListbox` — compact scrollable multi-select listbox (`min-h-36`,
   ~5–6 rows visible minimum, stretches with `flex-1` where available) with
   `role="listbox"`/`role="option"` semantics; selected rows only brighten
@@ -348,7 +351,8 @@ Two stores with clear separation of concerns:
    - `queries: Record<string, StatsQuery>` + `activeQueryId` — currently one
      default query is used by the charts page; the map supports multiple.
    - Mutations: `addFilter`, `upsertFilter`, `updateFilter`, `removeFilter`, `updateQuery`,
-     `updateDisplay`, result-filter actions, `resetQueries`. Setting an X axis
+     `updateDisplay`, result-filter actions, `clearCustomFilters`,
+     `clearMetadataFilters`, `resetQueries`. Setting an X axis
      equal to the current group resets the group to null (and clears stacking
      and normalization); clearing grouping clears stacking and normalization;
      switching to a line chart clears `stacked`.
@@ -436,8 +440,10 @@ sort behavior (`value | count`), filter options source, and formatter.
 Current properties:
 - EXIF: `captureYear`, `captureMonth` ("Capture year and month", YYYY-MM, gap
   filled), `captureMonthOfYear` (month-of-year grouping only, Jan–Dec), and
-  `captureDate` (not groupable), `camera`, `lens`, plus filter-only `iso`,
-  `aperture`, `focalLength`, `shutterSpeed` (stored as APEX / `log2(1/seconds)`).
+  `captureDate` (not groupable), `camera`, `lens`, plus `iso`, `aperture`,
+  `focalLength`, `shutterSpeed` (stored as APEX / `log2(1/seconds)`). The
+  numeric EXIF properties are axisable but not groupable and format axis
+  categories using the same `STOP_SCALES` formatters as the filter sliders.
   `captureYear`, `captureMonth`, and `captureDate` fill missing timeline
   categories with zeros between min and max (year/month/day steps).
 - Lightroom: `rating`, `pick`, `colorLabel`, `fileFormat`, `exported`,

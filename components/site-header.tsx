@@ -14,7 +14,11 @@ import {
   hydrateCatalogStore,
   useCatalogStore,
 } from "@/stores/catalog-store";
-import { Button } from "@/components/ui/button";
+import {
+  Button,
+  buttonClassName,
+  buttonDataVariant,
+} from "@/components/ui/button";
 import { Popover } from "@/components/ui/popover";
 import CatalogUploader from "./catalog-uploader";
 
@@ -36,7 +40,7 @@ export default function SiteHeader() {
   }, []);
 
   return (
-    <header className="border-b border-neutral-200/70 bg-background/85 backdrop-blur dark:border-neutral-800">
+    <header className="sticky top-0 z-40 border-b border-neutral-200/70 bg-background/85 backdrop-blur dark:border-neutral-800">
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3 sm:px-10">
         <div className="flex items-center gap-6">
           <Link
@@ -58,7 +62,12 @@ export default function SiteHeader() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={cnNav(active)}
+                  data-variant={buttonDataVariant("outline")}
+                  data-selected={active || undefined}
+                  className={buttonClassName(
+                    { variant: "outline", size: "md" },
+                    "focus-ring rounded-lg",
+                  )}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                   {item.label}
@@ -121,12 +130,4 @@ export default function SiteHeader() {
       </div>
     </header>
   );
-}
-
-function cnNav(active: boolean): string {
-  return `flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-    active
-      ? "bg-accent-50 text-accent-900 dark:bg-accent-950/70 dark:text-accent-200"
-      : "text-neutral-600 hover:bg-neutral-200/60 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
-  }`;
 }

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Database } from "sql.js";
 import {
   ChartArea,
-  ChartBar,
   ChartColumn,
   ChartLine,
   Plus,
@@ -66,7 +65,7 @@ const Y_AXIS_OPTIONS = METRIC_LIST.map((metric) => ({
 }));
 
 const CHART_TYPE_OPTIONS = [
-  { value: "bar", label: "Bar", icon: ChartBar },
+  { value: "bar", label: "Bar", icon: ChartColumn },
   { value: "line", label: "Line", icon: ChartLine },
   { value: "area", label: "Area", icon: ChartArea },
 ] as const;

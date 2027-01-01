@@ -181,7 +181,7 @@ Rules:
   - **Colors are strict:** only theme colors (`neutral-*`, `accent-*`,
     `red-*`, `amber-*`, etc.) — never put hex codes or `rgb()` values in a
     bracket utility. `accent-*` is the theme accent ramp alias defined in
-    `app/globals.css` (currently aliased to Tailwind `indigo-*`); use it for
+    `app/globals.css` (currently aliased to Tailwind `slate-*`); use it for
     primary actions, selected states, focus rings, charts, and highlights so
     the whole UI can be re-themed by changing one mapping. Use `neutral-*` for
     surfaces, borders, and text.
@@ -251,7 +251,7 @@ The visual language is adapted from the React Aria vanilla CSS demo components
 into Tailwind. Keep the core of that theme in `app/globals.css`:
 
 - **Accent alias:** `@theme inline` maps `--color-accent-50..950` to a Tailwind
-  color ramp (currently `indigo`). Change that mapping to re-theme the app; use
+  color ramp (currently `slate`). Change that mapping to re-theme the app; use
   `accent-*` classes for theme accents and `neutral-*` for neutral surfaces.
 - **Shared custom utilities:** prefer these over repeating long class strings:
   - `button-base` — raised/glossy button surface with `data-variant`

@@ -21,6 +21,7 @@ import {
   getMetric,
   getProperty,
   isCommonFilterId,
+  summarizeFilters,
   queryPropertyCounts,
   queryPropertyOptions,
   queryPropertyRange,
@@ -246,12 +247,13 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
   const resultsTitle = `${getMetric(query.yAxis).label} by ${getProperty(query.xAxis).label}${
     query.groupBy ? ` and ${getProperty(query.groupBy).label}` : ""
   }`;
+  const filterSummary = summarizeFilters(filterSet, {
+    cameraOptions: dynamicOptions.camera,
+    lensOptions: dynamicOptions.lens,
+    ranges: metadataRanges,
+  });
   const resultsSubtitle = chartData
-    ? `${chartData.data.length} ${
-        chartData.data.length === 1 ? "category" : "categories"
-      }${query.groupBy ? ` · ${chartData.series.length} series` : ""}${
-        chartData.normalized ? " · normalized" : ""
-      }`
+    ? filterSummary.join(" · ")
     : "Adjust the query above to see results.";
 
   const filterSetId = filterSet.id;

@@ -10,6 +10,8 @@ const MAX_BREAKDOWN_ENTRIES = 5;
 const SUMMARY_STAGGER_MS = 100;
 const BREAKDOWN_START_MS = 500;
 const BREAKDOWN_STAGGER_MS = 200;
+const SECTIONS_START_MS = 1000;
+const SECTIONS_STAGGER_MS = 200;
 
 function limitBreakdown(entries: BreakdownEntry[]): BreakdownEntry[] {
   if (entries.length <= MAX_BREAKDOWN_ENTRIES) {
@@ -96,9 +98,15 @@ export default function StatsDashboard({
         />
       </div>
 
-      <ActivitySummary activity={stats.activity} />
+      <ActivitySummary
+        activity={stats.activity}
+        entryDelay={SECTIONS_START_MS}
+      />
 
-      <PresetCharts db={db} />
+      <PresetCharts
+        db={db}
+        entryDelay={SECTIONS_START_MS + SECTIONS_STAGGER_MS}
+      />
     </div>
   );
 }

@@ -89,9 +89,13 @@ function buildActivityCells(
 
 interface ActivitySummaryProps {
   activity: DailyPhotoCount[];
+  entryDelay?: number;
 }
 
-export default function ActivitySummary({ activity }: ActivitySummaryProps) {
+export default function ActivitySummary({
+  activity,
+  entryDelay = 0,
+}: ActivitySummaryProps) {
   const maxCount = useMemo(
     () => activity.reduce((max, entry) => Math.max(max, entry.count), 0),
     [activity],
@@ -102,7 +106,10 @@ export default function ActivitySummary({ activity }: ActivitySummaryProps) {
   );
 
   return (
-    <section className="space-y-4 pt-4">
+    <section
+      className="slide-in-right-entry space-y-4 pt-4"
+      style={{ animationDelay: `${entryDelay}ms` }}
+    >
       <h2 className="text-xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
         Activity summary
       </h2>

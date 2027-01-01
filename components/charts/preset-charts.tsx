@@ -181,13 +181,20 @@ function PresetChartCard({ db, preset }: PresetChartCardProps) {
 
 interface PresetChartsProps {
   db: Database;
+  entryDelay?: number;
 }
 
-export default function PresetCharts({ db }: PresetChartsProps) {
+export default function PresetCharts({
+  db,
+  entryDelay = 0,
+}: PresetChartsProps) {
   const presets = useMemo(() => buildPresetCharts(db), [db]);
 
   return (
-    <section className="space-y-4 pt-4">
+    <section
+      className="slide-in-right-entry space-y-4 pt-4"
+      style={{ animationDelay: `${entryDelay}ms` }}
+    >
       <h2 className="text-xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
         Your stats
       </h2>

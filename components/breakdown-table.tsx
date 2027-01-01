@@ -1,15 +1,15 @@
-import type { ComponentProps } from "react";
 import type { BreakdownEntry } from "@/lib/catalog";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 
 const numberFormatter = new Intl.NumberFormat();
+const ROW_STAGGER_MS = 100;
 
 interface BreakdownTableProps {
   title: string;
   subtitle: string;
   entries: BreakdownEntry[];
-  className?: ComponentProps<typeof Card>["className"];
-  style?: ComponentProps<typeof Card>["style"];
+  className?: string;
+  entryDelay?: number;
 }
 
 export default function BreakdownTable({
@@ -17,10 +17,10 @@ export default function BreakdownTable({
   subtitle,
   entries,
   className,
-  style,
+  entryDelay = 0,
 }: BreakdownTableProps) {
   return (
-    <Card className={className} style={style}>
+    <Card className={className} style={{ animationDelay: `${entryDelay}ms` }}>
       <header className="mb-4">
         <CardTitle>{title}</CardTitle>
         <CardDescription>{subtitle}</CardDescription>
@@ -39,12 +39,14 @@ export default function BreakdownTable({
               </tr>
             </thead>
             <tbody>
-              {entries.map((entry) => {
+              {entries.map((entry, index) => {
                 const percent = entry.share * 100;
+                const rowDelay = entryDelay + index * ROW_STAGGER_MS;
                 return (
                   <tr
                     key={entry.name}
-                    className="border-b border-neutral-200/70 last:border-0 dark:border-neutral-700/70"
+                    className="slide-in-right-entry border-b border-neutral-200/70 last:border-0 dark:border-neutral-700/70"
+                    style={{ animationDelay: `${rowDelay}ms` }}
                   >
                     <td className="py-2.5 pr-4 font-medium">{entry.name}</td>
                     <td className="py-2.5 pr-4 text-right tabular-nums">
@@ -54,8 +56,11 @@ export default function BreakdownTable({
                       <div className="flex items-center gap-3">
                         <div className="track-inset h-2 flex-1 overflow-hidden rounded-full">
                           <div
-                            className="slider-fill h-full rounded-full"
-                            style={{ width: `${Math.max(percent, 0.5)}%` }}
+                            className="slider-fill share-bar-grow h-full rounded-full"
+                            style={{
+                              width: `${Math.max(percent, 0.5)}%`,
+                              animationDelay: `${rowDelay}ms`,
+                            }}
                           />
                         </div>
                         <span className="w-12 text-right text-xs tabular-nums text-neutral-500 dark:text-neutral-400">

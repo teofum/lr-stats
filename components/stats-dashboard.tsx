@@ -80,16 +80,14 @@ export default function StatsDashboard({
           subtitle="Images grouped by camera model from EXIF metadata"
           entries={limitBreakdown(stats.cameras)}
           className="slide-up-entry"
-          style={{ animationDelay: `${BREAKDOWN_START_MS}ms` }}
+          entryDelay={BREAKDOWN_START_MS}
         />
         <BreakdownTable
           title="Top lenses"
           subtitle="Images grouped by lens from EXIF metadata"
           entries={limitBreakdown(stats.lenses)}
           className="slide-up-entry"
-          style={{
-            animationDelay: `${BREAKDOWN_START_MS + BREAKDOWN_STAGGER_MS}ms`,
-          }}
+          entryDelay={BREAKDOWN_START_MS + BREAKDOWN_STAGGER_MS}
         />
       </div>
     </div>

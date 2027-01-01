@@ -33,13 +33,9 @@ catalog schema documentation lives at `../docs/schema.md` and
   `lib/catalog/loader.ts` points `locateFile` at `/sql-wasm.wasm`.
 - `zustand` 5 — centralized client state.
 - `lucide-react` — icon set (`import { IconName } from "lucide-react"`).
-- `radix-ui` (unified primitives package, e.g.
-  `import { Dialog, Select, Popover, Tabs, Tooltip } from "radix-ui"`) —
-  accessible UI primitives. Style them with Tailwind; do not introduce another
-  component library unless we decide to replace this.
-- `react-aria-components` + `@internationalized/date` — styled React Aria
-  date-range picker components, currently used for the capture-date range
-  filter.
+- `react-aria-components` + `@internationalized/date` — accessible UI
+  primitives (including the date-range picker). Style them with Tailwind; do
+  not introduce another component library unless we decide to replace this.
 - `recharts` — charting library (3.x). Use it for all stats charts; keep
   chart rendering behind our own adapter so query/data shaping stays
   library-agnostic.
@@ -58,17 +54,19 @@ catalog schema documentation lives at `../docs/schema.md` and
     (matching the header's `max-w-6xl` + `px-6 sm:px-10`).
 - `components/` — React UI:
   - `site-header.tsx` — nav between Dashboard/Charts + loaded catalog badge
-    (opens a Radix Popover containing `CatalogUploader` to replace the catalog).
+    (opens a React Aria Popover containing `CatalogUploader` to replace the catalog).
   - `catalog-uploader.tsx` — reusable catalog upload dropzone/button (hidden
     file input, click or drag-and-drop) used on empty pages and in the nav
     catalog-badge popover for replacing the current catalog.
   - `catalog-stats-app.tsx`, `stats-dashboard.tsx`, `breakdown-table.tsx` —
     dashboard overview using the catalog store.
-  - `ui/` — reusable generic UI components built on Tailwind + Radix:
+  - `ui/` — reusable generic UI components built on Tailwind + React Aria:
     `Button`, `Input`, `Card`/`CardTitle`/`CardDescription`, `Alert`,
-    `EmptyState`, `Select`/`SelectItem`, `Switch`, `ToggleGroup`/`ToggleItem`,
-    `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Popover`, `DropdownMenu`/
-    `DropdownMenuItem`, `DateRangePicker`, `NumberInput`, `SectionHeading`.
+    `EmptyState`, `Select`/`SelectItem`, `Switch`, `ToggleButton`,
+    `ToggleGroup`/`ToggleItem`, `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`,
+    `Popover`, `DropdownMenu`/`DropdownMenuItem`, `Tooltip`,
+    `IconButtonWithTooltip`, `RangeSlider`, `Collapsible`, `DateRangePicker`,
+    `NumberInput`, `SectionHeading`.
   - `charts/charts-page.tsx`, `charts-builder.tsx`, `filter-row.tsx`,
     `star-rating-filter.tsx`, `year-date-filter.tsx`,
     `export-status-filter.tsx`, `color-label-filter.tsx`, `metadata-filters.tsx`,
@@ -92,8 +90,8 @@ catalog schema documentation lives at `../docs/schema.md` and
     the right-aligned "Add filters..." `DropdownMenu` button. The dropdown
     lists the custom filter properties and creates the new filter with the
     selected property. Star rating supports `>= /= / <=` and
-    click-again-to-unrated (0); year/date toggles `none | year | date` (Radix
-    range slider bounded by data min/max year, or React Aria date-range picker
+    click-again-to-unrated (0); year/date toggles `none | year | date` (React Aria
+    range slider bounded by data min/max year, or date-range picker
     storing `captureDate between [start, end]`); export status uses a multi-select ToggleGroup
     with icon tooltips where both off or both on means filter off; color label
     toggles Red/Yellow/Green/Blue/Purple/Unlabeled with colored Circle icons,
@@ -163,11 +161,11 @@ Rules:
   `lib/catalog/schema.ts` and the property registry, not in JSX.
 - Use the existing Tailwind visual language (zinc surfaces, light/dark, clean
   cards/tables).
-- Use Radix primitives (`radix-ui`) for accessible controls and `lucide-react`
-  icons; avoid hand-rolled inaccessible widgets. Generic UI elements must use
-  `components/ui`; see the next section.
+- Use React Aria Components (`react-aria-components`) for accessible controls
+  and `lucide-react` icons; avoid hand-rolled inaccessible widgets. Generic UI
+  elements must use `components/ui`; see the next section.
 
-## UI components and Radix conventions
+## UI components and React Aria conventions
 
 ### General rules
 
@@ -175,12 +173,11 @@ Rules:
   arbitrary value classes (Tailwind utilities with square brackets around raw
   CSS values) for colors, sizes, spacing, or typography. Bracket utilities are
   only acceptable for `data-` state/attribute selectors (the existing
-  `data-[state=...]` / `data-[highlighted]` style variants), cases where
-  Tailwind has no standard utility for the property/expression, and the
-  **nested-radius exception** described below. For CSS variables, prefer
-  Tailwind v4's shorthand (`min-w-(--radix-select-trigger-width)`,
-  `max-w-(--radix-popover-content-available-width)`) over the old bracketed
-  `var()` syntax.
+  `data-[selected]` / `data-[focused]` / `data-[disabled]` style variants),
+  cases where Tailwind has no standard utility for the property/expression,
+  and the **nested-radius exception** described below. For CSS variables,
+  prefer Tailwind v4's shorthand (e.g. `min-w-(--trigger-width)`) over the old
+  bracketed `var()` syntax.
   - **Colors are strict:** only theme colors (`zinc-*`, `red-*`, `amber-*`, etc.)
     — never put hex codes or `rgb()` values in a bracket utility.
   - **Sizes are strict:** use the Tailwind v4 spacing scale in `0.25` increments
@@ -239,9 +236,11 @@ Rules:
   - Prefer simple variant/size style maps/helpers (e.g.
     `buttonClassName({ variant, size }, className)`) over sprawling ad-hoc
     class concatenation; keep variants limited to what is actually used.
-  - Wrap Radix primitives with Tailwind styling, but keep the Radix
-    structure/behavior (keyboard/focus/ARIA) intact. Style state with Radix's
-    `data-[state=...]`, `data-[highlighted]`, etc. selectors.
+  - Wrap React Aria primitives with Tailwind styling, but keep the React Aria
+    structure/behavior (keyboard/focus/ARIA) intact. Style state with React
+    Aria's `data-[selected]`, `data-[focused]`, `data-[expanded]`,
+    `data-[open]`, `data-[disabled]`, etc. selectors (or render-prop
+    `className`/children when composed state is needed).
 - Use `lucide-react` icons consistently; decorative icons get
   `aria-hidden="true"`, icon-only buttons need an `aria-label`.
 - Button-in-box/segmented controls: outer containers are `rounded-xl` (12px),
@@ -251,11 +250,12 @@ Rules:
   `rounded-[7px]` for `p-1` + border). Inner toggle buttons should fill the
   control height (`h-full`, watch tooltip wrappers).
 
-### Radix wrapper pattern: composition over data props
+### React Aria wrapper pattern: composition over data props
 
-Radix components should feel like simplified Radix, using **composition**
-rather than option arrays/data props. The wrapper hides boilerplate
-(portal/content/viewport/trigger styling) and exposes small composable parts.
+React Aria components should feel like simplified React Aria, using
+**composition** rather than option arrays/data props. The wrapper hides
+boilerplate (portal/listbox/popover/trigger styling) and exposes small
+composable parts while keeping the existing public APIs where practical.
 
 Example (current `Select`):
 
@@ -270,33 +270,35 @@ Example (current `Select`):
 </Select>
 ```
 
-- `Select` wraps `Root + Trigger + Value + Icon + Portal + Content + Viewport`
-  and accepts `placeholder`, `triggerProps` and `contentProps` for escape
-  hatches; it does **not** accept an `options` array.
-- `SelectItem` wraps `Item + ItemIndicator + ItemText`.
-- New Radix wrappers should follow the same shape: e.g. `Tabs` exposes
+- `Select` wraps `Select + Button + SelectValue + Popover + ListBox` and
+  accepts `placeholder`, `triggerProps` and `contentProps` for escape hatches;
+  it does **not** accept an `options` array. The public `value`/
+  `onValueChange` props map to React Aria `selectedKey`/`onSelectionChange`.
+- `SelectItem` wraps `ListBoxItem` + check indicator + text.
+- New React Aria wrappers should follow the same shape: e.g. `Tabs` exposes
   `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`; `ToggleGroup` exposes
-  `ToggleGroup` and `ToggleItem`; `Switch` wraps `Root + Thumb` and accepts
-  Radix `Root` props directly.
-- Do not re-export raw Radix primitives from feature components; if a new
+  `ToggleGroup` and `ToggleItem`; `Switch` wraps `SwitchField + SwitchButton`.
+- Do not re-export raw React Aria primitives from feature components; if a new
   primitive is needed, add a focused styled wrapper in `components/ui`.
 
 ### Currently available `components/ui`
 
-- `Button` — `<button>` wrapper; `variant`: `primary | outline | ghost`
-  (default `outline`), `size`: `xs | sm | md | icon` (default `md`), defaults
-  `type="button"`.
-- `ToggleButton` — Radix Toggle styled like `Button` with active
-  `data-[state=on]` styles.
-- `Tooltip` — Radix Tooltip wrapper (`content`, `children`, `side`,
-  `delay`); `IconButtonWithTooltip` and `ToggleIconButtonWithTooltip` combine
-  tooltip + icon button. Use tooltips on icon-only buttons to clarify icons.
-- `RangeSlider` — two-thumb Radix Slider wrapper (`value: [min, max]`,
-  `onValueChange`, `min`, `max`, `step`, `thumbLabels`); compact `h-5` track
-  container.
-- `Collapsible` — Radix Collapsible wrapper taking a `title` and children,
-  with an optional right-aligned `action` slot on the heading; default-closed
-  unless `defaultOpen` is set.
+- `Button` — React Aria `Button` wrapper with the styled `<button>` look;
+  `variant`: `primary | outline | ghost` (default `outline`), `size`:
+  `xs | sm | md | icon` (default `md`), defaults `type="button"`.
+- `ToggleButton` — React Aria `ToggleButton` styled like `Button` with
+  `data-[selected]` active styles; preserves `pressed`/`defaultPressed`/
+  `onPressedChange`/`disabled` props.
+- `Tooltip` — React Aria `TooltipTrigger + Tooltip + OverlayArrow` wrapper
+  (`content`, `children`, `side`, `delay`); `IconButtonWithTooltip` and
+  `ToggleIconButtonWithTooltip` combine tooltip + icon button. Use tooltips on
+  icon-only buttons to clarify icons.
+- `RangeSlider` — two-thumb React Aria `Slider` wrapper (`value: [min, max]`,
+  `onValueChange`, `onValueCommit`, `min`, `max`, `step`, `thumbLabels`);
+  compact `h-5` track container.
+- `Collapsible` — React Aria `Disclosure + DisclosurePanel` wrapper taking a
+  `title` and children, with an optional right-aligned `action` slot on the
+  heading; default-closed unless `defaultOpen` is set.
 - `MultiSelectListbox` — compact scrollable multi-select listbox (`min-h-36`,
   ~5–6 rows visible minimum, stretches with `flex-1` where available) with
   `role="listbox"`/`role="option"` semantics; selected rows only brighten
@@ -312,18 +314,26 @@ Example (current `Select`):
 - `Alert` — error alert (`role="alert"`, error styling).
 - `EmptyState` — dashed empty-state container (pass padding/margin via
   `className`).
-- `Select` / `SelectItem` — compositional Radix Select (see example above).
-- `Switch` — Radix Switch wrapper with styled thumb; use Radix props
-  (`checked`, `onCheckedChange`, `disabled`, `aria-label`, etc.).
-- `ToggleGroup` / `ToggleItem` — segmented/toggle controls (Radix ToggleGroup).
+- `Select` / `SelectItem` — compositional React Aria `Select + Popover +
+  ListBox` (see example above).
+- `Switch` — React Aria `SwitchField + SwitchButton` wrapper with styled
+  thumb; supports `checked`, `onCheckedChange`, `disabled`, `aria-label`, and
+  optional children label with `labelClassName`. Selected styling uses
+  `data-[selected]`.
+- `ToggleGroup` / `ToggleItem` — segmented/toggle controls (React Aria
+  `ToggleButtonGroup + ToggleButton`). `type="single" | "multiple"` maps to
+  selection mode; `value`/`onValueChange` keep the string/string[] API.
   `ToggleItem` supports `size="icon"` (square icon-only button) and color
   `tone` (`red | yellow | green | sky | purple`) for colored icons.
-- `Tabs` / `TabsList` / `TabsTrigger` / `TabsContent` — Radix Tabs wrappers.
-- `Popover` — simplified Radix Popover wrapper taking `trigger` + children
-  content props (`align`, `sideOffset`, `className`, controlled
-  `open`/`onOpenChange`); used for the nav catalog badge uploader popover.
-- `DropdownMenu` / `DropdownMenuItem` — simplified Radix DropdownMenu wrapper
-  taking `trigger` + items (`align`, `sideOffset`, `className`).
+- `Tabs` / `TabsList` / `TabsTrigger` / `TabsContent` — React Aria
+  `Tabs / TabList / Tab / TabPanel` wrappers.
+- `Popover` — simplified React Aria `DialogTrigger + Pressable + Popover`
+  wrapper taking `trigger` + children content props (`align`, `sideOffset`,
+  `collisionPadding`, `className`, controlled `open`/`onOpenChange`); used for
+  the nav catalog badge uploader popover.
+- `DropdownMenu` / `DropdownMenuItem` — simplified React Aria `MenuTrigger +
+  Popover + Menu` wrapper taking `trigger` + items (`align`, `sideOffset`,
+  `className`); menu items accept `onSelect` mapped to `onAction`.
 - `DateRangePicker` — styled React Aria date-range field + popover range
   calendar, with clear button; takes `value`/`onChange` using
   `CalendarDate` endpoints and `aria-label`.
@@ -507,7 +517,7 @@ categories/series. Compilation/execution is memoized in `ChartsBuilder` on
 - `/charts`: `ChartsBuilder` (uploader handled by page/shared nav popover):
   - Query/filter card: query settings row at the top — Dimension, Metric,
     Group by (excluding same as X) — followed by the chart display row:
-    Bar/Line/Area toggle (Radix ToggleGroup), Stack series switch (bar/area
+    Bar/Line/Area toggle (ToggleGroup), Stack series switch (bar/area
     with grouping; disabled for line), Normalize to 100% switch (requires
     grouping), and a right-aligned "Show items with at least [N] results"
     switch + positive-integer input (maps to a `minResults` result filter,
@@ -530,10 +540,10 @@ categories/series. Compilation/execution is memoized in `ChartsBuilder` on
     bounds as unbounded on that side. The underlying generic `resultFilters`
     store/engine pipeline (including `topN`) remains in place for future UI.
   - Results: title reads "<metric> by <dimension>[ and <group by>]";
-    Chart/Table tabs (Radix Tabs); error/empty/loading states; chart component
+    Chart/Table tabs (Tabs); error/empty/loading states; chart component
     uses Recharts, table is a scrollable numeric table.
 - Dashboard `/` remains as the simple upload + total/camera/lens overview.
-- Use Radix primitives for accessible controls; lucide icons with `aria-hidden`
+- Use React Aria primitives for accessible controls; lucide icons with `aria-hidden`
   when decorative; keep labels/tables/legends accessible.
 
 ## Charting: Recharts
@@ -548,11 +558,16 @@ axes, tooltips, and table cells via a custom shared tooltip. The adapter is
 produced by `lib/catalog/chart-data.ts`. Do not put SQL or query logic inside
 chart components.
 
+## Pull requests and previews
+
+- Whenever linking a PR in a response, also include its Vercel preview URL
+  (available from the PR's Vercel deployment/comment or `nemo-gh pr checks`).
+
 ## Migration notes
 
-- `docs/radix-to-react-aria-migration.md` records the inventory, React Aria
-  equivalents, styling/state-selector differences, gotchas, and suggested order
-  for a future migration off `radix-ui`.
+- The UI primitives were migrated from `radix-ui` to `react-aria-components`;
+  `docs/radix-to-react-aria-migration.md` records the completed wrapper
+  inventory, state-selector mapping, and gotchas.
 
 ## Future persistence ideas
 
@@ -566,13 +581,13 @@ chart components.
 ## Implementation status / phases
 
 1. **Foundations (done)**: Next app, `sql.js` loader, basic stats, deps
-   (`zustand`, `lucide-react`, `radix-ui`, `recharts`), architecture docs.
+   (`zustand`, `lucide-react`, `react-aria-components`, `recharts`), architecture docs.
 2. **Catalog store (done)**: `catalogStore` owns load/status/error/database
    lifecycle; dashboard and charts share it.
 3. **Query core (done)**: property/metric registry, `FilterSet`/`StatsQuery`
    types, pure `compileStatsQuery`, executor, chart-data builder, dynamic
    filter facets; verified against `../catalog/Catalog.lrcat`.
-4. **Stats builder UI (done, first version)**: query store, Radix filters and
+4. **Stats builder UI (done, first version)**: query store, React Aria filters and
    axis/group controls, chart/table result views, nav/page structure.
 5. **Charts (done)**: Recharts bar/line/area charts, grouped/stacked/overlapping
    series, percentage normalization, post-query result filters (min results /

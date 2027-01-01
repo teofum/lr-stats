@@ -1,7 +1,7 @@
 "use client";
 
 import cn from "classnames";
-import { Toggle as TogglePrimitive } from "radix-ui";
+import { ToggleButton as AriaToggleButton } from "react-aria-components";
 import { forwardRef, type ComponentProps } from "react";
 import {
   buttonClassName,
@@ -9,22 +9,46 @@ import {
   type ButtonVariant,
 } from "./button";
 
-interface ToggleButtonProps extends ComponentProps<typeof TogglePrimitive.Root> {
+interface ToggleButtonProps
+  extends Omit<
+    ComponentProps<typeof AriaToggleButton>,
+    "isSelected" | "defaultSelected" | "onChange" | "isDisabled" | "id"
+  > {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  pressed?: boolean;
+  defaultPressed?: boolean;
+  onPressedChange?: (pressed: boolean) => void;
+  disabled?: boolean;
+  id?: string;
 }
 
 export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
   function ToggleButton(
-    { className, variant = "outline", size = "icon", ...props },
+    {
+      className,
+      variant = "outline",
+      size = "icon",
+      pressed,
+      defaultPressed,
+      onPressedChange,
+      disabled,
+      id,
+      ...props
+    },
     ref,
   ) {
     return (
-      <TogglePrimitive.Root
+      <AriaToggleButton
         ref={ref}
+        id={id}
+        isSelected={pressed}
+        defaultSelected={defaultPressed}
+        onChange={onPressedChange}
+        isDisabled={disabled}
         className={cn(
           buttonClassName({ variant, size }),
-          "data-[state=on]:border-zinc-900 data-[state=on]:bg-zinc-900 data-[state=on]:text-zinc-50 data-[state=on]:hover:bg-zinc-800 dark:data-[state=on]:border-zinc-100 dark:data-[state=on]:bg-zinc-100 dark:data-[state=on]:text-zinc-900 dark:data-[state=on]:hover:bg-zinc-200",
+          "data-[selected]:border-zinc-900 data-[selected]:bg-zinc-900 data-[selected]:text-zinc-50 data-[selected]:hover:bg-zinc-800 dark:data-[selected]:border-zinc-100 dark:data-[selected]:bg-zinc-100 dark:data-[selected]:text-zinc-900 dark:data-[selected]:hover:bg-zinc-200",
           className,
         )}
         {...props}

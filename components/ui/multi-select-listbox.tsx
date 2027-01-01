@@ -1,7 +1,6 @@
 "use client";
 
 import cn from "classnames";
-import { Check } from "lucide-react";
 
 export interface ListboxOption {
   value: string;
@@ -40,12 +39,12 @@ export function MultiSelectListbox({
       aria-multiselectable="true"
       aria-label={ariaLabel}
       className={cn(
-        "min-h-36 overflow-y-auto rounded-xl border border-zinc-300 bg-white p-1 shadow-sm dark:border-zinc-700 dark:bg-zinc-900",
+        "listbox-surface min-h-36 overflow-y-auto rounded-xl p-1",
         className,
       )}
     >
       {options.length === 0 ? (
-        <p className="px-2 py-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="px-2 py-1.5 text-xs text-neutral-500 dark:text-neutral-400">
           No values
         </p>
       ) : (
@@ -61,27 +60,19 @@ export function MultiSelectListbox({
               onClick={() => toggle(option.value)}
               title={option.label}
               className={cn(
-                "flex w-full cursor-pointer items-center gap-2 rounded-[7px] px-1.5 py-1 text-left text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-zinc-400",
+                "group flex w-full cursor-pointer items-center gap-2 rounded-[7px] px-1.5 py-1 text-left text-xs outline-none transition-colors hover:bg-neutral-200/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-500 dark:hover:bg-neutral-700/60",
                 isSelected
-                  ? "text-zinc-950 dark:text-zinc-50"
-                  : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800",
+                  ? "text-neutral-950 dark:text-neutral-50"
+                  : "text-neutral-600 dark:text-neutral-400",
               )}
             >
               <span
-                className={cn(
-                  "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border",
-                  isSelected
-                    ? "border-zinc-900 bg-zinc-900 text-zinc-50 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
-                    : "border-zinc-300 dark:border-zinc-600",
-                )}
+                data-selected={isSelected || undefined}
+                className="indicator flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-md transition-all duration-200 group-active:scale-90"
               >
-                {isSelected && (
-                  <Check
-                    className="h-2.5 w-2.5"
-                    strokeWidth={3}
-                    aria-hidden="true"
-                  />
-                )}
+                <svg viewBox="0 0 18 18" aria-hidden="true" className="checkbox-check">
+                  <polyline points="2 9 7 14 16 4" />
+                </svg>
               </span>
               <span
                 className={cn(
@@ -94,7 +85,7 @@ export function MultiSelectListbox({
               {typeof option.count === "number" && (
                 <span
                   className={cn(
-                    "ml-auto shrink-0 text-xs tabular-nums text-zinc-500 dark:text-zinc-400",
+                    "ml-auto shrink-0 text-xs tabular-nums text-neutral-500 dark:text-neutral-400",
                     isZeroUnselected && "opacity-50",
                   )}
                 >

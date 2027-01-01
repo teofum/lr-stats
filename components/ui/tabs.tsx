@@ -2,6 +2,7 @@
 
 import cn from "classnames";
 import {
+  SelectionIndicator,
   Tab as AriaTab,
   TabList as AriaTabList,
   TabPanel as AriaTabPanel,
@@ -32,7 +33,10 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
           onValueChange?.(String(key));
         }
       }}
-      className={cn(className)}
+      className={cn(
+        "flex max-w-full flex-col gap-2 text-neutral-700 data-[orientation=vertical]:flex-row dark:text-neutral-300",
+        className,
+      )}
       {...props}
     />
   );
@@ -46,7 +50,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
       <AriaTabList
         ref={ref}
         className={cn(
-          "inline-flex rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900",
+          "flex max-w-full overflow-x-auto border-b border-neutral-300 dark:border-neutral-700",
           className,
         )}
         {...props}
@@ -64,7 +68,7 @@ interface TabsTriggerProps
 
 export const TabsTrigger = forwardRef<HTMLDivElement, TabsTriggerProps>(
   function TabsTrigger(
-    { className, value, disabled, ...props },
+    { className, value, disabled, children, ...props },
     ref,
   ) {
     return (
@@ -73,11 +77,14 @@ export const TabsTrigger = forwardRef<HTMLDivElement, TabsTriggerProps>(
         id={value}
         isDisabled={disabled}
         className={cn(
-          "inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium text-zinc-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 data-[selected]:bg-white data-[selected]:text-zinc-900 data-[selected]:shadow-sm dark:text-zinc-400 dark:data-[selected]:bg-zinc-800 dark:data-[selected]:text-zinc-50",
+          "relative inline-flex cursor-default items-center gap-1.5 px-2.5 py-2.5 text-sm font-medium text-neutral-600 outline-none transition-colors hover:text-neutral-900 data-[selected]:text-neutral-900 data-[disabled]:text-neutral-400 data-[focus-visible]:rounded-lg data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-4 data-[focus-visible]:outline-accent-500 dark:text-neutral-400 dark:hover:text-neutral-100 dark:data-[selected]:text-neutral-100 dark:data-[disabled]:text-neutral-600",
           className,
         )}
         {...props}
-      />
+      >
+        {children}
+        <SelectionIndicator className="absolute bottom-0 left-0 h-0.75 w-full rounded bg-accent-500 transition-all duration-200" />
+      </AriaTab>
     );
   },
 );
@@ -93,7 +100,10 @@ export const TabsContent = forwardRef<HTMLDivElement, TabsContentProps>(
       <AriaTabPanel
         ref={ref}
         id={value}
-        className={cn("focus-visible:outline-none", className)}
+        className={cn(
+          "rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-accent-500",
+          className,
+        )}
         {...props}
       />
     );

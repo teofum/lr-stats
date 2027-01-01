@@ -14,9 +14,9 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert(
       ref={ref}
       role="alert"
       className={cn(
-        "rounded-xl border p-4 text-sm",
+        "rounded-lg border-2 p-3 text-sm",
         {
-          "border-red-200 bg-red-50 text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200":
+          "border-red-500 bg-neutral-50 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200":
             variant === "error",
         },
         className,

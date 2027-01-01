@@ -1,10 +1,7 @@
 "use client";
 
 import cn from "classnames";
-import {
-  SwitchButton,
-  SwitchField,
-} from "react-aria-components";
+import { SwitchButton, SwitchField } from "react-aria-components";
 import { forwardRef, type ReactNode } from "react";
 
 interface SwitchProps {
@@ -23,12 +20,6 @@ interface SwitchProps {
   "aria-labelledby"?: string;
   "aria-describedby"?: string;
 }
-
-const TRACK_CLASSES =
-  "relative flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-300";
-
-const THUMB_CLASSES =
-  "block h-4 w-4 translate-x-0.5 rounded-full shadow-sm transition-transform duration-300";
 
 export const Switch = forwardRef<HTMLDivElement, SwitchProps>(
   function Switch(
@@ -67,65 +58,30 @@ export const Switch = forwardRef<HTMLDivElement, SwitchProps>(
         className="inline-flex"
       >
         <SwitchButton
-          className={({ isSelected, isHovered, isDisabled }) =>
+          className={({ isDisabled }) =>
             cn(
-              "group inline-flex items-center",
-              children ? cn("gap-2", labelClassName) : cn(TRACK_CLASSES, className),
+              "group relative inline-flex items-center gap-2 text-sm",
               isDisabled ? "cursor-not-allowed" : "cursor-pointer",
-              !children &&
-                cn(
-                  isSelected
-                    ? "bg-zinc-900 dark:bg-zinc-100"
-                    : cn(
-                        "bg-zinc-300 dark:bg-zinc-700",
-                        isHovered &&
-                          !isDisabled &&
-                          "bg-zinc-400 dark:bg-zinc-600",
-                      ),
-                  isDisabled && "opacity-50",
-                ),
+              children ? labelClassName : className,
             )
           }
         >
-          {({ isSelected, isHovered, isDisabled }) =>
-            children ? (
-              <>
+          {({ isSelected, isDisabled, isPressed }) => (
+            <>
+              <span className="track indicator relative h-5.5 w-9.5 shrink-0 rounded-full transition-all duration-200">
                 <span
                   className={cn(
-                    TRACK_CLASSES,
-                    isDisabled ? "cursor-not-allowed" : "cursor-pointer",
-                    isSelected
-                      ? "bg-zinc-900 dark:bg-zinc-100"
-                      : cn(
-                          "bg-zinc-300 dark:bg-zinc-700",
-                          isHovered &&
-                            !isDisabled &&
-                            "bg-zinc-400 dark:bg-zinc-600",
-                        ),
-                    isDisabled && "opacity-50",
-                    className,
+                    "switch-handle",
+                    isSelected ? "switch-handle-on" : "switch-handle-off",
+                    isPressed && "switch-handle-pressed",
+                    isPressed && !isSelected && "switch-handle-pressed-off",
+                    isSelected && isDisabled && "switch-handle-disabled",
                   )}
-                >
-                  <span
-                    className={cn(
-                      THUMB_CLASSES,
-                      "bg-white dark:bg-zinc-950",
-                      isSelected && "translate-x-4.5 dark:bg-zinc-900",
-                    )}
-                  />
-                </span>
-                <span>{children}</span>
-              </>
-            ) : (
-              <span
-                className={cn(
-                  THUMB_CLASSES,
-                  "bg-white dark:bg-zinc-950",
-                  isSelected && "translate-x-4.5 dark:bg-zinc-900",
-                )}
-              />
-            )
-          }
+                />
+              </span>
+              {children && <span>{children}</span>}
+            </>
+          )}
         </SwitchButton>
       </SwitchField>
     );

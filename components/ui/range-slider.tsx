@@ -72,15 +72,16 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
         )}
       >
         <SliderTrack className="relative flex h-5 w-full grow items-center">
-          <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
-            <SliderFill className="absolute h-full bg-zinc-900 dark:bg-zinc-100" />
+          <div className="track-inset relative h-2 w-full overflow-hidden rounded-full">
+            <SliderFill className="slider-fill absolute h-full" />
           </div>
           {value.map((_, index) => (
             <SliderThumb
               key={index}
               index={index}
+              data-indicator="accent"
               aria-label={thumbLabels[index]}
-              className="absolute top-1/2 block h-4 w-4 cursor-pointer rounded-full border border-zinc-400 bg-white shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-zinc-400 dark:border-zinc-500 dark:bg-zinc-100"
+              className="indicator absolute top-1/2 block h-5 w-5 cursor-pointer rounded-full"
             />
           ))}
         </SliderTrack>

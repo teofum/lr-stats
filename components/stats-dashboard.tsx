@@ -22,17 +22,22 @@ export default function StatsDashboard({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-xl font-semibold tracking-tight">Catalog overview</h2>
-        <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+        <h2 className="text-xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+          Catalog overview
+        </h2>
+        <p className="font-mono text-xs text-neutral-500 dark:text-neutral-400">
           {fileName}
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         {summaryCards.map((card) => (
-          <Card key={card.label}>
+          <Card
+            key={card.label}
+            className="border-t-2 border-accent-500/70 dark:border-accent-400/70"
+          >
             <CardDescription>{card.label}</CardDescription>
-            <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
+            <p className="mt-2 text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-100">
               {numberFormatter.format(card.value)}
             </p>
           </Card>

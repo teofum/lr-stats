@@ -11,7 +11,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     <div
       ref={ref}
       className={cn(
-        "rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-950",
+        "panel-surface rounded-xl p-6",
         className,
       )}
       {...props}
@@ -25,7 +25,10 @@ export function CardTitle({
 }: ComponentProps<"h2">) {
   return (
     <h2
-      className={cn("text-lg font-semibold tracking-tight", className)}
+      className={cn(
+        "text-lg font-semibold tracking-tight text-neutral-900 dark:text-neutral-100",
+        className,
+      )}
       {...props}
     />
   );
@@ -37,7 +40,10 @@ export function CardDescription({
 }: ComponentProps<"p">) {
   return (
     <p
-      className={cn("text-sm text-zinc-500 dark:text-zinc-400", className)}
+      className={cn(
+        "text-sm text-neutral-500 dark:text-neutral-400",
+        className,
+      )}
       {...props}
     />
   );

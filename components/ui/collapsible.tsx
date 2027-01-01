@@ -48,25 +48,23 @@ export function Collapsible({
               slot="trigger"
               className={cn(
                 sectionHeadingClassName,
-                "min-w-0 flex-1 cursor-pointer rounded-xl outline-none transition-colors hover:text-zinc-800 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:hover:text-zinc-200",
+                "focus-ring min-w-0 flex-1 cursor-pointer rounded-lg outline-none transition-colors hover:text-neutral-900 disabled:cursor-not-allowed disabled:text-neutral-400 dark:hover:text-neutral-100 dark:disabled:text-neutral-500",
               )}
             >
               <ChevronDown
-                className="h-3.5 w-3.5 shrink-0 transition-transform group-data-[expanded]/collapsible:rotate-180"
+                className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-data-[expanded]/collapsible:rotate-180"
                 aria-hidden="true"
               />
               <span>{title}</span>
               <span
-                className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800"
+                className="h-px flex-1 bg-neutral-200 dark:bg-neutral-700"
                 aria-hidden="true"
               />
             </AriaButton>
             {action}
           </div>
           {isExpanded && (
-            <DisclosurePanel
-              className={cn("overflow-hidden", contentClassName)}
-            >
+            <DisclosurePanel className={contentClassName}>
               <div className="pt-3">{children}</div>
             </DisclosurePanel>
           )}

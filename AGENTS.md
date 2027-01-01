@@ -159,8 +159,9 @@ Rules:
   use typed functions/types exported by `lib/catalog` (or the stores).
 - Catalog schema assumptions (table/column names, enum values, joins) belong in
   `lib/catalog/schema.ts` and the property registry, not in JSX.
-- Use the existing Tailwind visual language (zinc surfaces, light/dark, clean
-  cards/tables).
+- Use the existing Tailwind visual language (neutral surfaces, accent
+  highlights, light/dark, clean cards/tables) adapted from the React Aria demo
+  components.
 - Use React Aria Components (`react-aria-components`) for accessible controls
   and `lucide-react` icons; avoid hand-rolled inaccessible widgets. Generic UI
   elements must use `components/ui`; see the next section.
@@ -169,17 +170,21 @@ Rules:
 
 ### General rules
 
-- **Tailwind CSS: no arbitrary values (except concentric radii).** Never use
-  arbitrary value classes (Tailwind utilities with square brackets around raw
-  CSS values) for colors, sizes, spacing, or typography. Bracket utilities are
-  only acceptable for `data-` state/attribute selectors (the existing
-  `data-[selected]` / `data-[focused]` / `data-[disabled]` style variants),
-  cases where Tailwind has no standard utility for the property/expression,
-  and the **nested-radius exception** described below. For CSS variables,
-  prefer Tailwind v4's shorthand (e.g. `min-w-(--trigger-width)`) over the old
-  bracketed `var()` syntax.
-  - **Colors are strict:** only theme colors (`zinc-*`, `red-*`, `amber-*`, etc.)
-    — never put hex codes or `rgb()` values in a bracket utility.
+- **Tailwind CSS: no arbitrary values.** Never use arbitrary value classes
+  (Tailwind utilities with square brackets around raw CSS values) for colors,
+  sizes, spacing, or typography. Bracket utilities are only acceptable for
+  `data-` state/attribute selectors (the existing `data-[selected]` /
+  `data-[focused]` / `data-[disabled]` style variants) and cases where Tailwind
+  has no standard utility for the property/expression (e.g.
+  `max-w-[calc(100vw-3rem)]`). For CSS variables, prefer Tailwind v4's
+  shorthand (e.g. `w-(--trigger-width)`) over old bracketed `var()` syntax.
+  - **Colors are strict:** only theme colors (`neutral-*`, `accent-*`,
+    `red-*`, `amber-*`, etc.) — never put hex codes or `rgb()` values in a
+    bracket utility. `accent-*` is the theme accent ramp alias defined in
+    `app/globals.css` (currently aliased to Tailwind `slate-*`); use it for
+    primary actions, selected states, focus rings, charts, and highlights so
+    the whole UI can be re-themed by changing one mapping. Use `neutral-*` for
+    surfaces, borders, and text.
   - **Sizes are strict:** use the Tailwind v4 spacing scale in `0.25` increments
     (`h-4`, `w-34` = `8.5rem`, `h-105` = `420px`, `max-h-130` = `520px`,
     `translate-x-4.5` = `18px`). Prefer `0.5` increments above `1.5`; smaller
@@ -188,22 +193,12 @@ Rules:
     or width — use the spacing scale. Use standard `grid-cols-<n>` +
     `col-span-<n>` or flex utilities (`flex-1`, `w-32`, etc.) instead of
     arbitrary bracket `grid-cols` templates.
-  - **Radii nesting rule (nested-radius exception):** outer radii for all
-    controls (buttons, inputs, selects, toggle groups, tabs, listboxes, etc.)
-    are `rounded-xl` (12px). Inner elements that sit inside a control (toggle
-    buttons, tab triggers, listbox options, select items, star-rating buttons)
-    must use `inner radius = outer radius - container padding - container
-    border` so the corners stay concentric. Arbitrary rounding values are
-    allowed **only** to satisfy this math when no standard token matches:
-    - `p-1` (4px) + border (1px) inside `rounded-xl` (12px) -> inner
-      `rounded-[7px]` (toggle group items, select items, listbox options).
-    - `p-1` (4px) with no border inside `rounded-xl` -> inner `rounded-lg`
-      (8px) (tab triggers).
-    - `p-0.75` (3px) + border (1px) inside `rounded-xl` -> inner `rounded-lg`
-      (8px) (star-rating buttons).
-    Containers must use equal horizontal and vertical padding when their inner
-    controls are meant to align with the rounded corners (do not mix `px-*`
-    with a different effective vertical inset).
+  - **Radii:** the React Aria demo-inspired style uses `rounded-lg` for
+    buttons, inputs, selects, and trigger panels; `rounded-xl` for cards,
+    popovers, and listbox containers; `rounded-full` for circular icon
+    buttons, switches, avatars, and calendar cells. Keep nested corners
+    concentric: a `p-1` (4px) + 1px inset-border listbox (`rounded-xl`, 12px)
+    uses `rounded-[7px]` for its inner items (12 - 4 - 1 = 7).
   - **Typography is doubly strict:** text sizes must only use the standard scale
     (`text-xs`, `text-sm`, `text-base`, `text-lg`, ...). Never put a raw font
     size in a bracket text utility; if existing text is off-scale, snap it to
@@ -243,12 +238,53 @@ Rules:
     `className`/children when composed state is needed).
 - Use `lucide-react` icons consistently; decorative icons get
   `aria-hidden="true"`, icon-only buttons need an `aria-label`.
-- Button-in-box/segmented controls: outer containers are `rounded-xl` (12px),
-  and inner items follow the nesting rule (`outer = inner + padding + border`;
-  see the Radii nesting rule above, using the arbitrary rounding exception only
-  when the exact inner value is off the standard scale, e.g.
-  `rounded-[7px]` for `p-1` + border). Inner toggle buttons should fill the
-  control height (`h-full`, watch tooltip wrappers).
+- Segmented/toggle groups use `ToggleGroup`/`ToggleItem` backed by
+  `button-base` (connected buttons with shared borders and rounded outer ends);
+  keep new toggle buttons on that component rather than recreating the group
+  chrome. Toggle-group items scale only their inner content on press (the
+  button itself stays put), matching the React Aria demo. Icon-only `Button`
+  controls are circular (`size="icon"`).
+
+### Styling, theme, and custom utilities
+
+The visual language is adapted from the React Aria vanilla CSS demo components
+into Tailwind. Keep the core of that theme in `app/globals.css`:
+
+- **Accent alias:** `@theme inline` maps `--color-accent-50..950` to a Tailwind
+  color ramp (currently `slate`). Change that mapping to re-theme the app; use
+  `accent-*` classes for theme accents and `neutral-*` for neutral surfaces.
+- **Shared custom utilities:** prefer these over repeating long class strings:
+  - `button-base` — raised/glossy button surface with `data-variant`
+    (`primary`/`secondary`/`quiet`), `data-selected`, `data-disabled`,
+    `data-pressed`, and `data-focus-visible` states. Controls wrap it with
+    `Button`/`ToggleButton`/`ToggleItem` and set `data-variant`.
+  - `indicator` — raised indicator surface used by switch tracks and slider
+    thumbs (`data-indicator="accent"` for tinted slider thumbs; parent
+    `data-selected` styles selected tracks).
+  - `switch-handle` / `switch-handle-off` / `switch-handle-on` /
+    `switch-handle-pressed` / `switch-handle-pressed-off` /
+    `switch-handle-disabled` — React Aria demo switch handle colors, selected
+    inset shadows, and pressed horizontal stretch (the track itself does not
+    scale on press).
+  - `checkbox-check` — React Aria demo checkbox checkmark stroke/dash
+    animation (the surrounding checkbox uses `indicator` for its glossy
+    off/on shading).
+  - `range-calendar-cell` — React Aria demo range-calendar cell background,
+    borders, and rounded range endpoints (the inner span uses `button-base`
+    quiet/selected for the glossy start/end days).
+  - `field-inset` — inset input/field surface with focus-within and disabled
+    states (inputs, date-range field group, select-like fields).
+  - `track-inset` / `slider-fill` — inset slider/progress track and accent
+    fill.
+  - `popover-surface` / `popover-arrow` — overlay panel and arrow surface used
+    by popovers/select/menu/tooltip/date-picker overlays.
+  - `panel-surface` / `listbox-surface` — card and listbox surfaces.
+  - `field-button` — small tinted square icon button inside field groups
+    (date-range calendar button).
+  - `focus-ring` / `focus-ring-inset` — shared accent focus outlines.
+- Prefer simple Tailwind classes when a pattern is one-off; add or extend a
+  custom utility when the same multi-part shadow/state pattern repeats. Keep
+  components readable and avoid contradictory utility classes.
 
 ### React Aria wrapper pattern: composition over data props
 
@@ -326,11 +362,12 @@ Example (current `Select`):
   `ToggleItem` supports `size="icon"` (square icon-only button) and color
   `tone` (`red | yellow | green | sky | purple`) for colored icons.
 - `Tabs` / `TabsList` / `TabsTrigger` / `TabsContent` — React Aria
-  `Tabs / TabList / Tab / TabPanel` wrappers.
+  `Tabs / TabList / Tab / TabPanel` wrappers with the demo underline
+  `SelectionIndicator`.
 - `Popover` — simplified React Aria `DialogTrigger + Pressable + Popover`
   wrapper taking `trigger` + children content props (`align`, `sideOffset`,
-  `collisionPadding`, `className`, controlled `open`/`onOpenChange`); used for
-  the nav catalog badge uploader popover.
+  `collisionPadding`, `showArrow`, `className`, controlled
+  `open`/`onOpenChange`); used for the nav catalog badge uploader popover.
 - `DropdownMenu` / `DropdownMenuItem` — simplified React Aria `MenuTrigger +
   Popover + Menu` wrapper taking `trigger` + items (`align`, `sideOffset`,
   `className`); menu items accept `onSelect` mapped to `onAction`.

@@ -89,23 +89,23 @@ export default function CatalogUploader({
         onDrop={handleDrop}
         aria-busy={loading || undefined}
         className={cn(
-          "group flex w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-white px-6 py-10 text-center shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-950",
+          "group flex w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-neutral-50 px-6 py-10 text-center text-neutral-700 outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-neutral-800/50 dark:text-neutral-300",
           isDragging
-            ? "border-zinc-900 bg-zinc-50 ring-2 ring-zinc-900/10 dark:border-zinc-100 dark:bg-zinc-900"
-            : "border-zinc-300 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:border-zinc-600 dark:hover:bg-zinc-900/60",
+            ? "border-accent-500 bg-accent-50 ring-2 ring-accent-500/20 dark:border-accent-400 dark:bg-accent-950/40"
+            : "border-neutral-300 hover:border-accent-400 hover:bg-accent-50/40 dark:border-neutral-700 dark:hover:border-accent-500 dark:hover:bg-accent-950/30",
         )}
       >
         <span
           className={cn(
             "rounded-xl p-3 transition-colors",
             isDragging
-              ? "bg-zinc-900 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900"
-              : "bg-zinc-100 text-zinc-700 group-hover:bg-zinc-200/70 dark:bg-zinc-900 dark:text-zinc-300 dark:group-hover:bg-zinc-800",
+              ? "bg-accent-600 text-white"
+              : "bg-accent-100 text-accent-700 group-hover:bg-accent-200/70 dark:bg-accent-950 dark:text-accent-300 dark:group-hover:bg-accent-900/70",
           )}
         >
           {loading ? (
             <span
-              className="block h-5 w-5 animate-spin rounded-full border-2 border-zinc-400 border-t-zinc-900 dark:border-zinc-600 dark:border-t-zinc-100"
+              className="block h-5 w-5 animate-spin rounded-full border-2 border-neutral-300 border-t-accent-600 dark:border-neutral-600 dark:border-t-accent-400"
               aria-hidden="true"
             />
           ) : (
@@ -113,14 +113,14 @@ export default function CatalogUploader({
           )}
         </span>
         <span className="space-y-1">
-          <span className="block text-sm font-medium text-zinc-900 dark:text-zinc-100">
+          <span className="block text-sm font-semibold text-neutral-900 dark:text-neutral-100">
             {loading
               ? "Reading catalog…"
               : isDragging
                 ? "Drop to load catalog"
                 : title}
           </span>
-          <span className="block max-w-md text-xs text-zinc-500 dark:text-zinc-400">
+          <span className="block max-w-md text-xs text-neutral-500 dark:text-neutral-400">
             {loading
               ? "Large catalogs are read into memory and can take a moment."
               : "Drop a .lrcat file from Finder, or click to browse. Loaded locally in your browser — never uploaded."}

@@ -12,25 +12,43 @@ export interface ButtonStyleOptions {
   size?: ButtonSize;
 }
 
+export function buttonDataVariant(
+  variant: ButtonVariant = "outline",
+): "primary" | "secondary" | "quiet" {
+  if (variant === "primary") {
+    return "primary";
+  }
+  if (variant === "ghost") {
+    return "quiet";
+  }
+  return "secondary";
+}
+
 export function buttonClassName(
   { variant = "outline", size = "md" }: ButtonStyleOptions,
   className?: string,
 ) {
+  if (size === "xs" || size === "sm") {
+    return cn(
+      "focus-ring inline-flex cursor-pointer select-none items-center justify-center gap-1.5 rounded-full font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+      size === "xs" ? "h-6 px-2.5 text-xs" : "h-7 px-3 text-xs",
+      {
+        primary:
+          "border border-transparent bg-neutral-900 text-neutral-50 hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200",
+        outline:
+          "border border-neutral-300 bg-neutral-50 text-neutral-800 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700",
+        ghost:
+          "text-neutral-500 hover:bg-neutral-200/60 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-700/60 dark:hover:text-neutral-100",
+      }[variant],
+      className,
+    );
+  }
+
   return cn(
-    "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:cursor-not-allowed disabled:opacity-60",
+    "button-base inline-flex cursor-pointer select-none items-center justify-center gap-1.5 font-medium data-[pressed]:scale-95",
     {
-      "bg-zinc-900 text-zinc-50 shadow-sm hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200":
-        variant === "primary",
-      "border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-800 shadow-sm hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800":
-        variant === "outline",
-      "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100":
-        variant === "ghost",
-    },
-    {
-      "h-6 px-2 text-xs": size === "xs",
-      "h-8 px-2.5 text-xs": size === "sm",
-      "h-9 px-3 text-sm": size === "md",
-      "h-9 w-9 shrink-0": size === "icon",
+      "h-8 px-3 text-sm": size === "md",
+      "h-8 w-8 shrink-0 rounded-full p-0": size === "icon",
     },
     className,
   );
@@ -52,6 +70,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         type={type}
         isDisabled={disabled}
+        data-variant={buttonDataVariant(variant)}
         className={buttonClassName({ variant, size }, className)}
         {...(props as ComponentProps<typeof AriaButton>)}
       />

@@ -5,7 +5,7 @@ import {
   ToggleButton as AriaToggleButton,
   ToggleButtonGroup,
 } from "react-aria-components";
-import { forwardRef, type ComponentProps } from "react";
+import { forwardRef, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 
 type ToggleGroupBaseProps = Omit<
   ComponentProps<typeof ToggleButtonGroup>,
@@ -79,10 +79,7 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
           }
         }}
         isDisabled={disabled}
-        className={cn(
-          "flex h-9 items-center gap-1 rounded-xl border border-zinc-300 bg-white p-1 dark:border-zinc-700 dark:bg-zinc-900",
-          className,
-        )}
+        className={cn("flex items-stretch", className)}
         {...props}
       />
     );
@@ -90,24 +87,32 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
 );
 
 type ToggleItemSize = "md" | "icon";
-type ToggleItemTone = "default" | "red" | "yellow" | "green" | "sky" | "purple";
+type ToggleItemTone = "default" | "red" | "yellow" | "green" | "blue" | "sky" | "purple";
 
-const TONE_CLASSES: Record<ToggleItemTone, string> = {
-  default:
-    "text-zinc-600 data-[selected]:text-zinc-900 dark:text-zinc-400 dark:data-[selected]:text-zinc-50",
-  red: "text-red-500 data-[selected]:text-red-400 dark:text-red-400 dark:data-[selected]:text-red-300",
-  yellow:
-    "text-yellow-500 data-[selected]:text-yellow-400 dark:text-yellow-400 dark:data-[selected]:text-yellow-300",
-  green:
-    "text-green-500 data-[selected]:text-green-400 dark:text-green-400 dark:data-[selected]:text-green-300",
-  sky: "text-sky-500 data-[selected]:text-sky-400 dark:text-sky-400 dark:data-[selected]:text-sky-300",
-  purple:
-    "text-purple-500 data-[selected]:text-purple-400 dark:text-purple-400 dark:data-[selected]:text-purple-300",
+const TONE_CLASSES: Record<ToggleItemTone, string | undefined> = {
+  default: undefined,
+  red: "text-red-600 dark:text-red-400",
+  yellow: "text-yellow-600 dark:text-yellow-400",
+  green: "text-green-600 dark:text-green-400",
+  blue: "text-blue-600 dark:text-blue-400",
+  sky: "text-sky-600 dark:text-sky-400",
+  purple: "text-purple-600 dark:text-purple-400",
+};
+
+const TONE_COLORS: Record<ToggleItemTone, string | undefined> = {
+  default: undefined,
+  red: "var(--color-red-500)",
+  yellow: "var(--color-yellow-500)",
+  green: "var(--color-green-500)",
+  blue: "var(--color-blue-500)",
+  sky: "var(--color-sky-500)",
+  purple: "var(--color-purple-500)",
 };
 
 interface ToggleItemProps
-  extends Omit<ComponentProps<typeof AriaToggleButton>, "id" | "isDisabled"> {
+  extends Omit<ComponentProps<typeof AriaToggleButton>, "id" | "isDisabled" | "children"> {
   value: string;
+  children?: ReactNode;
   disabled?: boolean;
   size?: ToggleItemSize;
   tone?: ToggleItemTone;
@@ -121,23 +126,41 @@ export const ToggleItem = forwardRef<HTMLButtonElement, ToggleItemProps>(
       disabled,
       size = "md",
       tone = "default",
+      children,
+      style,
       ...props
     },
     ref,
   ) {
+    const toneColor = TONE_COLORS[tone];
+    const buttonStyle = toneColor
+      ? ({
+          ...style,
+          "--button-color": toneColor,
+        } as CSSProperties)
+      : style;
+
     return (
       <AriaToggleButton
         ref={ref}
         id={value}
         isDisabled={disabled}
-        className={cn(
-          "flex h-full cursor-pointer items-center justify-center gap-1.5 rounded-[7px] text-xs font-medium transition-colors hover:bg-zinc-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[disabled]:hover:bg-transparent data-[selected]:bg-zinc-100 data-[selected]:hover:bg-zinc-200/70 dark:hover:bg-zinc-800/60 dark:data-[selected]:bg-zinc-800 dark:data-[selected]:hover:bg-zinc-700",
-          size === "icon" ? "w-6.5 px-0" : "px-3",
-          TONE_CLASSES[tone],
-          className,
-        )}
+        style={buttonStyle}
+        className={({ isSelected }) =>
+          cn(
+            "button-base group relative -ml-px inline-flex cursor-pointer select-none items-center justify-center font-medium first:ml-0 first:rounded-l-lg last:rounded-r-lg",
+            "data-[selected]:z-10 data-[focus-visible]:z-10",
+            size === "icon" ? "h-8 w-8 px-0 text-sm" : "h-8 px-3 text-sm",
+            isSelected ? "text-white" : TONE_CLASSES[tone],
+            className,
+          )
+        }
         {...props}
-      />
+      >
+        <span className="inline-flex items-center justify-center gap-1.5 transition-transform duration-200 group-data-[pressed]:scale-90">
+          {children}
+        </span>
+      </AriaToggleButton>
     );
   },
 );

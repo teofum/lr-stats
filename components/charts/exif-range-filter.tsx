@@ -102,10 +102,10 @@ export default function ExifRangeFilter({
 
   return (
     <div className="min-w-0">
-      <h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
         {scale.label}
       </h3>
-      <div className="flex h-5 items-center gap-2">
+      <div className="flex h-5 items-center gap-3">
         <RangeSlider
           min={bounds[0]}
           max={bounds[1]}
@@ -116,7 +116,7 @@ export default function ExifRangeFilter({
           thumbLabels={[`Minimum ${scale.label}`, `Maximum ${scale.label}`]}
           aria-label={`${scale.label} range`}
         />
-        <span className="min-w-20 shrink-0 whitespace-nowrap text-right text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+        <span className="min-w-20 shrink-0 whitespace-nowrap text-right text-xs tabular-nums text-neutral-500 dark:text-neutral-400">
           {valueLabel}
         </span>
       </div>

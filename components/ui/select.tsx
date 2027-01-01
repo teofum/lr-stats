@@ -98,15 +98,16 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
         <AriaButton
           ref={ref}
           {...triggerRest}
+          data-variant="secondary"
           isDisabled={triggerDisabled}
           className={cn(
-            "flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-left text-sm text-zinc-900 shadow-sm outline-none transition-colors hover:border-zinc-400 focus-visible:ring-2 focus-visible:ring-zinc-400 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600",
+            "button-base flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 pl-3 text-left text-sm font-medium",
             triggerClassName,
           )}
         >
-          <SelectValue className="min-w-0 truncate data-[placeholder]:text-zinc-500 dark:data-[placeholder]:text-zinc-500" />
+          <SelectValue className="min-w-0 flex-1 truncate text-left data-[placeholder]:font-normal data-[placeholder]:text-neutral-500" />
           <ChevronDown
-            className="h-4 w-4 shrink-0 text-zinc-500"
+            className="ms-2 h-4 w-4 shrink-0 text-neutral-500"
             aria-hidden="true"
           />
         </AriaButton>
@@ -116,13 +117,13 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
           offset={contentRest.sideOffset ?? 4}
           containerPadding={contentRest.collisionPadding}
           className={cn(
-            "z-50 max-h-72 min-w-(--trigger-width) overflow-hidden rounded-xl border border-zinc-200 bg-white text-sm text-zinc-900 shadow-lg dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100",
+            "popover-surface z-50 max-h-72 w-(--trigger-width) overflow-hidden rounded-xl p-0",
             contentClassName,
           )}
         >
           <ListBox
             className={cn(
-              "max-h-72 overflow-y-auto p-1 outline-none",
+              "max-h-72 overflow-auto p-1 outline-none",
               viewportClassName,
             )}
           >
@@ -159,7 +160,7 @@ export const SelectItem = forwardRef<HTMLDivElement, SelectItemProps>(
         textValue={textValue}
         isDisabled={disabled}
         className={cn(
-          "relative flex cursor-pointer select-none items-center rounded-[7px] py-1.5 pl-8 pr-2 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[focused]:bg-zinc-100 dark:data-[focused]:bg-zinc-800",
+          "group/item relative flex min-h-7.5 cursor-default select-none items-center rounded-lg py-1 pl-6 pr-2.5 text-sm font-medium text-neutral-700 outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[focused]:bg-accent-600 data-[focused]:text-white dark:text-neutral-300 dark:data-[focused]:text-white",
           className,
         )}
         {...props}
@@ -167,8 +168,12 @@ export const SelectItem = forwardRef<HTMLDivElement, SelectItemProps>(
         {({ isSelected }) => (
           <>
             {isSelected && (
-              <span className="absolute left-2 inline-flex items-center">
-                <Check className="h-4 w-4" aria-hidden="true" />
+              <span className="absolute left-1.5 inline-flex items-center">
+                <Check
+                  className="h-3.5 w-3.5"
+                  strokeWidth={3}
+                  aria-hidden="true"
+                />
               </span>
             )}
             <span>{children}</span>

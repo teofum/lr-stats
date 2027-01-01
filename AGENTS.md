@@ -255,9 +255,14 @@ into Tailwind. Keep the core of that theme in `app/globals.css`:
     (`primary`/`secondary`/`quiet`), `data-selected`, `data-disabled`,
     `data-pressed`, and `data-focus-visible` states. Controls wrap it with
     `Button`/`ToggleButton`/`ToggleItem` and set `data-variant`.
-  - `indicator` — raised indicator surface used by switch tracks/handles and
-    slider thumbs (`data-indicator="accent"` for tinted thumbs; parent
+  - `indicator` — raised indicator surface used by switch tracks and slider
+    thumbs (`data-indicator="accent"` for tinted slider thumbs; parent
     `data-selected` styles selected tracks).
+  - `switch-handle` / `switch-handle-off` / `switch-handle-on` /
+    `switch-handle-pressed` / `switch-handle-pressed-off` /
+    `switch-handle-disabled` — React Aria demo switch handle colors, selected
+    inset shadows, and pressed horizontal stretch (the track itself does not
+    scale on press).
   - `field-inset` — inset input/field surface with focus-within and disabled
     states (inputs, date-range field group, select-like fields).
   - `track-inset` / `slider-fill` — inset slider/progress track and accent

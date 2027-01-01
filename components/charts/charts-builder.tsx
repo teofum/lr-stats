@@ -72,10 +72,10 @@ const CHART_TYPE_OPTIONS = [
 ] as const;
 
 function switchLabelClass(enabled: boolean): string {
-  return `inline-flex items-center gap-2 text-sm transition-colors ${
+  return `inline-flex items-center gap-2 text-sm ${
     enabled
-      ? "cursor-pointer text-neutral-700 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-neutral-100"
-      : "cursor-not-allowed text-neutral-400 dark:text-neutral-600"
+      ? "cursor-pointer text-neutral-700 dark:text-neutral-300"
+      : "cursor-not-allowed text-neutral-400 dark:text-neutral-500"
   }`;
 }
 

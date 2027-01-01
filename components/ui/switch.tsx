@@ -66,23 +66,16 @@ export const Switch = forwardRef<HTMLDivElement, SwitchProps>(
             )
           }
         >
-          {({ isSelected, isDisabled }) => (
+          {({ isSelected, isDisabled, isPressed }) => (
             <>
-              <span
-                className={cn(
-                  "track indicator relative h-5.5 w-9.5 shrink-0 rounded-full transition-all duration-200",
-                  isDisabled && "opacity-60",
-                )}
-              >
+              <span className="track indicator relative h-5.5 w-9.5 shrink-0 rounded-full transition-all duration-200">
                 <span
                   className={cn(
-                    "handle block h-full aspect-square rounded-full transition-all duration-200",
-                    isSelected
-                      ? "translate-x-4 bg-white shadow-sm ring-1 ring-accent-700 dark:bg-neutral-100"
-                      : "indicator translate-x-0",
-                    isSelected &&
-                      isDisabled &&
-                      "bg-neutral-200 shadow-none ring-0 dark:bg-neutral-700",
+                    "switch-handle",
+                    isSelected ? "switch-handle-on" : "switch-handle-off",
+                    isPressed && "switch-handle-pressed",
+                    isPressed && !isSelected && "switch-handle-pressed-off",
+                    isSelected && isDisabled && "switch-handle-disabled",
                   )}
                 />
               </span>

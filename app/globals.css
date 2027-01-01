@@ -708,9 +708,7 @@ body {
 @utility listbox-surface {
   background: var(--color-neutral-50);
   color: var(--color-neutral-700);
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.06),
-    0 8px 20px rgb(0 0 0 / 0.08);
+  box-shadow: 0 0 0 1px var(--color-neutral-200);
 
   @media (prefers-color-scheme: dark) {
     background: var(--color-neutral-800);

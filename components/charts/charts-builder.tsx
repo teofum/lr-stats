@@ -375,7 +375,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
             Stack series
           </Switch>
 
-          <div title={hasGroups ? undefined : "Requires Group by"}>
+          <div className="flex items-center" title={hasGroups ? undefined : "Requires Group by"}>
             <Switch
               checked={query.display.normalized}
               disabled={!hasGroups}

@@ -5,7 +5,7 @@ import {
   ToggleButton as AriaToggleButton,
   ToggleButtonGroup,
 } from "react-aria-components";
-import { forwardRef, type ComponentProps, type ReactNode } from "react";
+import { forwardRef, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 
 type ToggleGroupBaseProps = Omit<
   ComponentProps<typeof ToggleButtonGroup>,
@@ -87,15 +87,26 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
 );
 
 type ToggleItemSize = "md" | "icon";
-type ToggleItemTone = "default" | "red" | "yellow" | "green" | "sky" | "purple";
+type ToggleItemTone = "default" | "red" | "yellow" | "green" | "blue" | "sky" | "purple";
 
 const TONE_CLASSES: Record<ToggleItemTone, string | undefined> = {
   default: undefined,
   red: "text-red-600 dark:text-red-400",
   yellow: "text-yellow-600 dark:text-yellow-400",
   green: "text-green-600 dark:text-green-400",
+  blue: "text-blue-600 dark:text-blue-400",
   sky: "text-sky-600 dark:text-sky-400",
   purple: "text-purple-600 dark:text-purple-400",
+};
+
+const TONE_COLORS: Record<ToggleItemTone, string | undefined> = {
+  default: undefined,
+  red: "var(--color-red-500)",
+  yellow: "var(--color-yellow-500)",
+  green: "var(--color-green-500)",
+  blue: "var(--color-blue-500)",
+  sky: "var(--color-sky-500)",
+  purple: "var(--color-purple-500)",
 };
 
 interface ToggleItemProps
@@ -116,15 +127,25 @@ export const ToggleItem = forwardRef<HTMLButtonElement, ToggleItemProps>(
       size = "md",
       tone = "default",
       children,
+      style,
       ...props
     },
     ref,
   ) {
+    const toneColor = TONE_COLORS[tone];
+    const buttonStyle = toneColor
+      ? ({
+          ...style,
+          "--button-color": toneColor,
+        } as CSSProperties)
+      : style;
+
     return (
       <AriaToggleButton
         ref={ref}
         id={value}
         isDisabled={disabled}
+        style={buttonStyle}
         className={({ isSelected }) =>
           cn(
             "button-base group relative -ml-px inline-flex cursor-pointer select-none items-center justify-center font-medium first:ml-0 first:rounded-l-lg last:rounded-r-lg",

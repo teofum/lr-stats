@@ -382,11 +382,12 @@ body {
   position: relative;
   z-index: 1;
   box-sizing: border-box;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  margin: 2px 0;
-  padding: 0 2px;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  padding: 0;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
@@ -444,12 +445,9 @@ body {
 
     border-radius: 0;
     background: var(--range-bg);
-    border-color: var(--range-border);
-    border-style: solid;
-    border-width: 0;
-    border-top-width: 0.5px;
-    border-bottom-width: 0.5px;
-    margin: 1.5px 0;
+    box-shadow:
+      inset 0 0.5px 0 var(--range-border),
+      inset 0 -0.5px 0 var(--range-border);
 
     @media (prefers-color-scheme: dark) {
       --range-bg: oklch(from var(--color-accent-500) 29.6725% calc(c * 0.5) h);
@@ -461,9 +459,10 @@ body {
     &:is([aria-disabled] + td > *) {
       border-start-start-radius: 9999px;
       border-end-start-radius: 9999px;
-      border-inline-start-width: 0.5px;
-      margin-inline-start: 1.5px;
-      padding-inline-start: 0;
+      box-shadow:
+        inset 0 0.5px 0 var(--range-border),
+        inset 0 -0.5px 0 var(--range-border),
+        inset 0.5px 0 0 var(--range-border);
     }
 
     &[data-selection-end],
@@ -471,9 +470,19 @@ body {
     &:is(td:has(+ [aria-disabled]) > *) {
       border-end-end-radius: 9999px;
       border-start-end-radius: 9999px;
-      border-inline-end-width: 0.5px;
-      margin-inline-end: 1.5px;
-      padding-inline-end: 0;
+      box-shadow:
+        inset 0 0.5px 0 var(--range-border),
+        inset 0 -0.5px 0 var(--range-border),
+        inset -0.5px 0 0 var(--range-border);
+    }
+
+    &[data-selection-start][data-selection-end],
+    &:is(td:first-child:last-child > *) {
+      box-shadow:
+        inset 0 0.5px 0 var(--range-border),
+        inset 0 -0.5px 0 var(--range-border),
+        inset 0.5px 0 0 var(--range-border),
+        inset -0.5px 0 0 var(--range-border);
     }
 
     &[data-selection-start],

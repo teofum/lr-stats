@@ -30,7 +30,7 @@ const COLOR_OPTIONS = [
     value: COLOR_LABEL_VALUES.blue,
     label: "Blue",
     icon: Circle,
-    tone: "sky",
+    tone: "blue",
   },
   {
     value: COLOR_LABEL_VALUES.purple,

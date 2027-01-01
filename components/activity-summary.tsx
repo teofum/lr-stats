@@ -18,13 +18,8 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 });
 const numberFormatter = new Intl.NumberFormat();
 
-const LEVEL_CLASSES = [
-  "bg-neutral-200 dark:bg-neutral-800",
-  "bg-accent-200 dark:bg-accent-900",
-  "bg-accent-300 dark:bg-accent-800",
-  "bg-accent-400 dark:bg-accent-700",
-  "bg-accent-600 dark:bg-accent-400",
-] as const;
+const CELL_BASE_CLASSES = "bg-neutral-200 dark:bg-neutral-800";
+const CELL_OVERLAY_CLASSES = "bg-accent-600 dark:bg-accent-400";
 
 function addDays(date: Date, days: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
@@ -46,18 +41,6 @@ function formatDisplayDate(date: Date): string {
 
 function formatPhotoCount(count: number): string {
   return `${numberFormatter.format(count)} ${count === 1 ? "photo" : "photos"}`;
-}
-
-function activityLevel(count: number, maxCount: number): number {
-  if (count <= 0 || maxCount <= 0) {
-    return 0;
-  }
-
-  const ratio = count / maxCount;
-  if (ratio <= 0.25) return 1;
-  if (ratio <= 0.5) return 2;
-  if (ratio <= 0.75) return 3;
-  return 4;
 }
 
 interface ActivityCell {
@@ -126,7 +109,8 @@ export default function ActivitySummary({ activity }: ActivitySummaryProps) {
       <Card>
         <div className="grid w-full grid-flow-col grid-cols-52 grid-rows-7 gap-0.5 sm:gap-1">
           {cells.map((cell) => {
-            const level = activityLevel(cell.count, maxCount);
+            const overlayOpacity =
+              maxCount > 0 ? Math.min(cell.count / maxCount, 1) : 0;
             const displayDate = formatDisplayDate(cell.date);
             const photoCount = formatPhotoCount(cell.count);
 
@@ -147,12 +131,21 @@ export default function ActivitySummary({ activity }: ActivitySummaryProps) {
                 <Button
                   aria-label={`${displayDate}: ${photoCount}`}
                   className={cn(
-                    "block aspect-square w-full cursor-default rounded-xs outline-none",
+                    "relative block aspect-square w-full cursor-default overflow-hidden rounded-xs outline-none",
                     "transition-transform duration-200 ease-out hover:scale-105",
                     "focus-visible:ring-2 focus-visible:ring-accent-500",
-                    LEVEL_CLASSES[level],
+                    CELL_BASE_CLASSES,
                   )}
-                />
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "pointer-events-none absolute inset-0",
+                      CELL_OVERLAY_CLASSES,
+                    )}
+                    style={{ opacity: overlayOpacity }}
+                  />
+                </Button>
               </HoverPopover>
             );
           })}

@@ -15,16 +15,11 @@ export default function ChartsPage() {
   return (
     <div className="flex flex-1 flex-col gap-8">
       <header className="space-y-3">
-        <p className="inline-flex items-center rounded-full bg-accent-100 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-accent-800 dark:bg-accent-950/70 dark:text-accent-300">
-          Lightroom Classic
-        </p>
-        <h1 className="text-4xl font-semibold tracking-tight text-neutral-900 sm:text-5xl dark:text-neutral-100">
+        <h1 className="text-3xl font-semibold tracking-tight text-neutral-900 sm:text-4xl dark:text-neutral-100">
           Stats charts
         </h1>
         <p className="max-w-2xl text-base text-neutral-600 dark:text-neutral-400">
-          Build flexible stats views from your catalog: filter photos, pick an X
-          and Y axis, optionally group by another property, and switch between
-          chart and table views.
+          Build custom charts and tables from your filtered catalog stats.
         </p>
       </header>
 

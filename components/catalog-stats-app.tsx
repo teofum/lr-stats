@@ -19,16 +19,12 @@ export default function CatalogStatsApp() {
   return (
     <div className="flex flex-1 flex-col gap-8">
       <header className="space-y-3">
-        <p className="inline-flex items-center rounded-full bg-accent-100 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-accent-800 dark:bg-accent-950/70 dark:text-accent-300">
-          Lightroom Classic
-        </p>
-        <h1 className="text-4xl font-semibold tracking-tight text-neutral-900 sm:text-5xl dark:text-neutral-100">
+        <h1 className="text-3xl font-semibold tracking-tight text-neutral-900 sm:text-4xl dark:text-neutral-100">
           Catalog stats
         </h1>
         <p className="max-w-2xl text-base text-neutral-600 dark:text-neutral-400">
-          Load a <code className="font-mono text-sm">.lrcat</code> file to see
-          photo counts by camera and lens. Everything runs locally in your
-          browser — the catalog is never uploaded.
+          Explore your catalog&apos;s activity, gear, and photo stats — all
+          local.
         </p>
       </header>
 

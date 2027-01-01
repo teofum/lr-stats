@@ -94,12 +94,14 @@ interface StatsChartProps {
   chartData: ChartData;
   size?: keyof typeof CHART_HEIGHT_CLASSES;
   showLegend?: boolean;
+  animated?: boolean;
 }
 
 export default function StatsChart({
   chartData,
   size = "md",
   showLegend = true,
+  animated = true,
 }: StatsChartProps) {
   const {
     data,
@@ -194,6 +196,7 @@ export default function StatsChart({
                   dot={data.length <= 24 ? { r: 2 } : false}
                   activeDot={{ r: 4 }}
                   connectNulls={false}
+                  isAnimationActive={animated}
                 />
               ))}
             </LineChart>
@@ -222,6 +225,7 @@ export default function StatsChart({
                     stackId={stacked ? "stack" : undefined}
                     dot={data.length <= 24 ? { r: 2, strokeWidth: 0 } : false}
                     activeDot={{ r: 4 }}
+                    isAnimationActive={animated}
                   />
                 );
               })}
@@ -245,6 +249,7 @@ export default function StatsChart({
                   stackId={stacked ? "stack" : undefined}
                   radius={stacked ? undefined : [3, 3, 0, 0]}
                   maxBarSize={48}
+                  isAnimationActive={animated}
                 />
               ))}
             </BarChart>

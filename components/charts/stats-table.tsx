@@ -76,7 +76,7 @@ export default function StatsTable({ chartData }: StatsTableProps) {
         </table>
       </div>
       <div className="mt-3 flex justify-end">
-        <Button size="sm" onClick={handleDownloadCsv}>
+        <Button onClick={handleDownloadCsv}>
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
           Download CSV
         </Button>

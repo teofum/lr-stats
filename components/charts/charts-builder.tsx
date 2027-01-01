@@ -253,9 +253,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
     ranges: metadataRanges,
   });
   const resultsSubtitle = chartData
-    ? filterSummary.length > 0
-      ? filterSummary.join(" · ")
-      : "No filters applied"
+    ? filterSummary.join(" · ")
     : "Adjust the query above to see results.";
 
   const filterSetId = filterSet.id;

@@ -40,7 +40,7 @@ export function MultiSelectListbox({
       aria-multiselectable="true"
       aria-label={ariaLabel}
       className={cn(
-        "listbox-surface min-h-36 overflow-y-auto rounded-lg p-1",
+        "listbox-surface min-h-36 overflow-y-auto rounded-xl p-1",
         className,
       )}
     >
@@ -61,17 +61,17 @@ export function MultiSelectListbox({
               onClick={() => toggle(option.value)}
               title={option.label}
               className={cn(
-                "flex min-h-8 w-full cursor-default items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs outline-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-500",
+                "flex w-full cursor-pointer items-center gap-2 rounded-[7px] px-1.5 py-1 text-left text-xs outline-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-500",
                 isSelected
-                  ? "bg-accent-600 text-white"
-                  : "text-neutral-700 hover:bg-neutral-200/70 dark:text-neutral-300 dark:hover:bg-neutral-700/70",
+                  ? "text-neutral-950 dark:text-neutral-50"
+                  : "text-neutral-600 hover:bg-neutral-200/60 dark:text-neutral-400 dark:hover:bg-neutral-700/60",
               )}
             >
               <span
                 className={cn(
                   "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border transition-colors",
                   isSelected
-                    ? "border-white/70 bg-white/20 text-white"
+                    ? "border-neutral-900 bg-neutral-900 text-neutral-50 dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900"
                     : "border-neutral-400 dark:border-neutral-500",
                 )}
               >
@@ -94,10 +94,7 @@ export function MultiSelectListbox({
               {typeof option.count === "number" && (
                 <span
                   className={cn(
-                    "ml-auto shrink-0 text-xs tabular-nums",
-                    isSelected
-                      ? "text-white/80"
-                      : "text-neutral-500 dark:text-neutral-400",
+                    "ml-auto shrink-0 text-xs tabular-nums text-neutral-500 dark:text-neutral-400",
                     isZeroUnselected && "opacity-50",
                   )}
                 >

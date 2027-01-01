@@ -73,7 +73,7 @@ export default function StarRatingFilter({
 
   return (
     <div
-      className="inline-flex h-8 items-center rounded-lg border border-neutral-300 bg-neutral-50 p-0.5 shadow-sm dark:border-neutral-700 dark:bg-neutral-800"
+      className="field-inset inline-flex h-8 items-center rounded-lg p-0.5"
       role="group"
       aria-label="Star rating filter"
     >

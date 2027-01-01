@@ -160,7 +160,7 @@ export const SelectItem = forwardRef<HTMLDivElement, SelectItemProps>(
         textValue={textValue}
         isDisabled={disabled}
         className={cn(
-          "group/item relative flex min-h-8 cursor-default select-none items-center rounded-lg px-3 py-1.5 text-sm font-medium text-neutral-700 outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[focused]:bg-accent-600 data-[focused]:text-white dark:text-neutral-300 dark:data-[focused]:text-white",
+          "group/item relative flex min-h-7.5 cursor-default select-none items-center rounded-lg py-1 pl-6 pr-2.5 text-sm font-medium text-neutral-700 outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[focused]:bg-accent-600 data-[focused]:text-white dark:text-neutral-300 dark:data-[focused]:text-white",
           className,
         )}
         {...props}
@@ -170,13 +170,13 @@ export const SelectItem = forwardRef<HTMLDivElement, SelectItemProps>(
             {isSelected && (
               <span className="absolute left-1.5 inline-flex items-center">
                 <Check
-                  className="h-4 w-4"
+                  className="h-3.5 w-3.5"
                   strokeWidth={3}
                   aria-hidden="true"
                 />
               </span>
             )}
-            <span className={cn(isSelected && "pl-4")}>{children}</span>
+            <span>{children}</span>
           </>
         )}
       </ListBoxItem>

@@ -194,10 +194,11 @@ Rules:
     `col-span-<n>` or flex utilities (`flex-1`, `w-32`, etc.) instead of
     arbitrary bracket `grid-cols` templates.
   - **Radii:** the React Aria demo-inspired style uses `rounded-lg` for
-    buttons, inputs, selects, trigger panels, and list items; `rounded-xl` for
-    cards and popovers; `rounded-full` for circular icon buttons, switches,
-    avatars, and calendar cells. Keep nested corners concentric when a padded
-    outer container wraps inner controls.
+    buttons, inputs, selects, and trigger panels; `rounded-xl` for cards,
+    popovers, and listbox containers; `rounded-full` for circular icon
+    buttons, switches, avatars, and calendar cells. Keep nested corners
+    concentric: a `p-1` (4px) + 1px inset-border listbox (`rounded-xl`, 12px)
+    uses `rounded-[7px]` for its inner items (12 - 4 - 1 = 7).
   - **Typography is doubly strict:** text sizes must only use the standard scale
     (`text-xs`, `text-sm`, `text-base`, `text-lg`, ...). Never put a raw font
     size in a bracket text utility; if existing text is off-scale, snap it to

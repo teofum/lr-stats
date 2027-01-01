@@ -240,7 +240,9 @@ Rules:
 - Segmented/toggle groups use `ToggleGroup`/`ToggleItem` backed by
   `button-base` (connected buttons with shared borders and rounded outer ends);
   keep new toggle buttons on that component rather than recreating the group
-  chrome. Icon-only `Button` controls are circular (`size="icon"`).
+  chrome. Toggle-group items scale only their inner content on press (the
+  button itself stays put), matching the React Aria demo. Icon-only `Button`
+  controls are circular (`size="icon"`).
 
 ### Styling, theme, and custom utilities
 

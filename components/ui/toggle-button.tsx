@@ -2,7 +2,7 @@
 
 import cn from "classnames";
 import { ToggleButton as AriaToggleButton } from "react-aria-components";
-import { forwardRef, type ComponentProps } from "react";
+import { forwardRef, type ComponentProps, type ReactNode } from "react";
 import {
   buttonClassName,
   buttonDataVariant,
@@ -13,8 +13,9 @@ import {
 interface ToggleButtonProps
   extends Omit<
     ComponentProps<typeof AriaToggleButton>,
-    "isSelected" | "defaultSelected" | "onChange" | "isDisabled" | "id"
+    "isSelected" | "defaultSelected" | "onChange" | "isDisabled" | "id" | "children"
   > {
+  children?: ReactNode;
   variant?: ButtonVariant;
   size?: ButtonSize;
   pressed?: boolean;
@@ -35,6 +36,7 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
       onPressedChange,
       disabled,
       id,
+      children,
       ...props
     },
     ref,
@@ -50,7 +52,11 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
         data-variant={buttonDataVariant(variant)}
         className={cn(buttonClassName({ variant, size }), className)}
         {...props}
-      />
+      >
+        <span className="inline-flex items-center justify-center gap-1.5">
+          {children}
+        </span>
+      </AriaToggleButton>
     );
   },
 );

@@ -69,13 +69,14 @@ body {
 
 /* Raised, slightly glossy button surface from the React Aria demo theme. */
 @utility button-base {
-  --btn-bg: var(--color-accent-50);
-  --btn-bg-pressed: var(--color-accent-100);
-  --btn-text: var(--color-accent-900);
-  --btn-border: var(--color-accent-200);
+  --button-color: var(--color-accent-500);
+  --btn-bg: oklch(from var(--button-color) 98.1187% calc(c * 0.5) h);
+  --btn-bg-pressed: oklch(from var(--button-color) 95.2045% calc(c * 0.6) h);
+  --btn-gradient: oklch(from var(--button-color) 95.2045% calc(c * 0.6) h);
+  --btn-border: oklch(from var(--button-color) 91.1434% calc(c * 0.7) h);
   --btn-highlight: rgb(255 255 255 / 0.8);
-  --btn-shadow: var(--color-accent-300);
-  --btn-gradient: var(--color-accent-100);
+  --btn-shadow: oklch(from var(--button-color) 85.1751% calc(c * 0.8) h);
+  --btn-text: oklch(from var(--button-color) 29.6725% c h);
   --btn-gradient-size: 8px;
 
   background: var(--btn-bg);
@@ -94,66 +95,23 @@ body {
   -webkit-tap-highlight-color: transparent;
 
   @media (prefers-color-scheme: dark) {
-    --btn-bg: var(--color-accent-950);
-    --btn-bg-pressed: var(--color-accent-900);
-    --btn-text: var(--color-accent-200);
-    --btn-border: var(--color-accent-800);
+    --btn-bg: oklch(from var(--button-color) 29.6725% calc(c * 0.5) h);
+    --btn-bg-pressed: oklch(from var(--button-color) 35.3616% calc(c * 0.6) h);
+    --btn-gradient: oklch(from var(--button-color) 35.3616% calc(c * 0.6) h);
+    --btn-border: oklch(from var(--button-color) 41.0821% calc(c * 0.7) h);
     --btn-highlight: rgb(255 255 255 / 0.15);
-    --btn-shadow: var(--color-accent-700);
-    --btn-gradient: var(--color-accent-900);
-  }
-
-  &:where([data-variant="secondary"]) {
-    --btn-bg: var(--color-neutral-50);
-    --btn-bg-pressed: var(--color-neutral-100);
-    --btn-text: var(--color-neutral-800);
-    --btn-border: var(--color-neutral-200);
-    --btn-highlight: rgb(255 255 255 / 0.8);
-    --btn-shadow: var(--color-neutral-300);
-    --btn-gradient: var(--color-neutral-100);
-
-    @media (prefers-color-scheme: dark) {
-      --btn-bg: var(--color-neutral-800);
-      --btn-bg-pressed: var(--color-neutral-700);
-      --btn-text: var(--color-neutral-200);
-      --btn-border: var(--color-neutral-700);
-      --btn-highlight: rgb(255 255 255 / 0.15);
-      --btn-shadow: var(--color-neutral-900);
-      --btn-gradient: var(--color-neutral-900);
-    }
-  }
-
-  &:where([data-variant="quiet"]) {
-    background: none;
-    color: var(--color-neutral-700);
-    box-shadow: 0 0 0 1px transparent;
-    --btn-bg-pressed: var(--color-accent-100);
-
-    @media (prefers-color-scheme: dark) {
-      color: var(--color-neutral-300);
-      --btn-bg-pressed: var(--color-accent-900);
-    }
-
-    &:where([data-hovered], [data-pressed]) {
-      background: var(--color-accent-50);
-      color: var(--color-accent-900);
-      box-shadow: 0 0 0 1px var(--color-accent-100);
-
-      @media (prefers-color-scheme: dark) {
-        background: var(--color-accent-950);
-        color: var(--color-accent-200);
-        box-shadow: 0 0 0 1px var(--color-accent-900);
-      }
-    }
-
-    &:where([data-pressed]) {
-      background: var(--btn-bg-pressed);
-    }
+    --btn-shadow: oklch(from var(--button-color) 46.9058% calc(c * 0.8) h);
+    --btn-text: oklch(from var(--button-color) 91.1434% c h);
+    box-shadow:
+      inset 0 1px 0 var(--btn-highlight),
+      inset 0 -1px 0 var(--btn-shadow),
+      inset 0 0 0 1px var(--btn-border),
+      inset 0 var(--btn-gradient-size) var(--btn-gradient-size) -2px
+        var(--btn-gradient);
   }
 
   &:where([data-pressed]) {
     background: var(--btn-bg-pressed);
-    scale: 0.95;
   }
 
   &:where([data-focus-visible]) {
@@ -161,33 +119,77 @@ body {
     outline-offset: 2px;
   }
 
-  &:where([data-selected]) {
-    --btn-bg: var(--color-accent-600);
-    --btn-bg-pressed: var(--color-accent-700);
-    --btn-text: white;
-    --btn-border: var(--color-accent-700);
-    --btn-highlight: rgb(255 255 255 / 0.2);
-    --btn-shadow: var(--color-accent-800);
-    --btn-gradient: var(--color-accent-700);
+  &:where([data-variant="secondary"]) {
+    --button-color: var(--color-neutral-500);
+  }
 
+  &:where([data-variant="quiet"]) {
+    background: none;
+    color: var(--foreground);
+    box-shadow: 0 0 0 1px transparent;
+
+    &:where([data-hovered], [data-pressed]) {
+      background: oklch(from var(--color-accent-500) 95.2045% calc(c * 0.6) h);
+      color: oklch(from var(--color-accent-500) 29.6725% c h);
+      box-shadow: 0 0 0 1px
+        oklch(from var(--color-accent-500) 95.2045% calc(c * 0.6) h);
+
+      @media (prefers-color-scheme: dark) {
+        background: oklch(
+          from var(--color-accent-500) 35.3616% calc(c * 0.6) h
+        );
+        color: oklch(from var(--color-accent-500) 91.1434% c h);
+        box-shadow: 0 0 0 1px
+          oklch(from var(--color-accent-500) 35.3616% calc(c * 0.6) h);
+      }
+    }
+  }
+
+  &:where([data-selected]) {
+    --btn-bg: oklch(from var(--button-color) 55% c h);
+    --btn-bg-pressed: oklch(from var(--button-color) 50% c h);
+    --btn-border: oklch(from var(--button-color) 50% c h);
+    --btn-gradient: var(--btn-border);
+    --btn-highlight: rgb(255 255 255 / 0.2);
+    --btn-shadow: oklch(from var(--button-color) 30% c h);
+    --btn-text: white;
+
+    background: var(--btn-bg);
     color: var(--btn-text);
+    box-shadow:
+      inset 0 -1px 0 var(--btn-shadow),
+      inset 0 0 0 1px var(--btn-border),
+      inset 0 2px 0 var(--btn-highlight),
+      inset 0 calc(-1 * var(--btn-gradient-size)) var(--btn-gradient-size) 0
+        var(--btn-gradient);
 
     @media (prefers-color-scheme: dark) {
       --btn-highlight: rgb(255 255 255 / 0.4);
       --btn-gradient: rgb(255 255 255 / 0.2);
       --btn-shadow: var(--btn-border);
+      box-shadow:
+        inset 0 1px 0 var(--btn-highlight),
+        inset 0 var(--btn-gradient-size) var(--btn-gradient-size) 0
+          var(--btn-gradient),
+        inset 0 0 0 1px var(--btn-border);
+    }
+
+    &:where([data-pressed]) {
+      background: var(--btn-bg-pressed);
     }
   }
 
   &:where([data-disabled]) {
-    background: var(--color-neutral-200);
-    color: var(--color-neutral-500);
+    --btn-bg: oklch(from var(--color-neutral-500) 91.1434% 0 h);
+    --btn-text: oklch(from var(--color-neutral-500) 72.3297% 0 h);
+    background: var(--btn-bg);
+    color: var(--btn-text);
     box-shadow: none;
     cursor: not-allowed;
 
     @media (prefers-color-scheme: dark) {
-      background: var(--color-neutral-700);
-      color: var(--color-neutral-400);
+      --btn-bg: oklch(from var(--color-neutral-500) 41.0821% 0 h);
+      --btn-text: oklch(from var(--color-neutral-500) 57.9699% 0 h);
     }
 
     &:where([data-variant="quiet"]) {

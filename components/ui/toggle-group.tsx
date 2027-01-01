@@ -5,7 +5,7 @@ import {
   ToggleButton as AriaToggleButton,
   ToggleButtonGroup,
 } from "react-aria-components";
-import { forwardRef, type ComponentProps } from "react";
+import { forwardRef, type ComponentProps, type ReactNode } from "react";
 
 type ToggleGroupBaseProps = Omit<
   ComponentProps<typeof ToggleButtonGroup>,
@@ -89,8 +89,8 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
 type ToggleItemSize = "md" | "icon";
 type ToggleItemTone = "default" | "red" | "yellow" | "green" | "sky" | "purple";
 
-const TONE_CLASSES: Record<ToggleItemTone, string> = {
-  default: "text-neutral-700 dark:text-neutral-300",
+const TONE_CLASSES: Record<ToggleItemTone, string | undefined> = {
+  default: undefined,
   red: "text-red-600 dark:text-red-400",
   yellow: "text-yellow-600 dark:text-yellow-400",
   green: "text-green-600 dark:text-green-400",
@@ -99,8 +99,9 @@ const TONE_CLASSES: Record<ToggleItemTone, string> = {
 };
 
 interface ToggleItemProps
-  extends Omit<ComponentProps<typeof AriaToggleButton>, "id" | "isDisabled"> {
+  extends Omit<ComponentProps<typeof AriaToggleButton>, "id" | "isDisabled" | "children"> {
   value: string;
+  children?: ReactNode;
   disabled?: boolean;
   size?: ToggleItemSize;
   tone?: ToggleItemTone;
@@ -114,6 +115,7 @@ export const ToggleItem = forwardRef<HTMLButtonElement, ToggleItemProps>(
       disabled,
       size = "md",
       tone = "default",
+      children,
       ...props
     },
     ref,
@@ -123,10 +125,9 @@ export const ToggleItem = forwardRef<HTMLButtonElement, ToggleItemProps>(
         ref={ref}
         id={value}
         isDisabled={disabled}
-        data-variant="secondary"
         className={({ isSelected }) =>
           cn(
-            "button-base relative -ml-px inline-flex cursor-pointer select-none items-center justify-center gap-1.5 font-medium first:ml-0 first:rounded-l-lg last:rounded-r-lg",
+            "button-base group relative -ml-px inline-flex cursor-pointer select-none items-center justify-center font-medium first:ml-0 first:rounded-l-lg last:rounded-r-lg",
             "data-[selected]:z-10 data-[focus-visible]:z-10",
             size === "icon" ? "h-8 w-8 px-0 text-sm" : "h-8 px-3 text-sm",
             isSelected ? "text-white" : TONE_CLASSES[tone],
@@ -134,7 +135,11 @@ export const ToggleItem = forwardRef<HTMLButtonElement, ToggleItemProps>(
           )
         }
         {...props}
-      />
+      >
+        <span className="inline-flex items-center justify-center gap-1.5 transition-transform duration-200 group-data-[pressed]:scale-90">
+          {children}
+        </span>
+      </AriaToggleButton>
     );
   },
 );

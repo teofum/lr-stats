@@ -29,7 +29,7 @@ export function buttonClassName(
   className?: string,
 ) {
   return cn(
-    "button-base inline-flex cursor-pointer select-none items-center justify-center gap-1.5 font-medium",
+    "button-base inline-flex cursor-pointer select-none items-center justify-center gap-1.5 font-medium data-[pressed]:scale-95",
     {
       "h-6 px-2 text-xs": size === "xs",
       "h-7 px-2.5 text-xs": size === "sm",

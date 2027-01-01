@@ -110,7 +110,9 @@ export default function ActivitySummary({ activity }: ActivitySummaryProps) {
         <div className="grid w-full grid-flow-col grid-cols-52 grid-rows-7 gap-0.5 sm:gap-1">
           {cells.map((cell) => {
             const overlayOpacity =
-              maxCount > 0 ? Math.min(cell.count / maxCount, 1) : 0;
+              cell.count > 0 && maxCount > 0
+                ? 0.25 + 0.75 * Math.min(cell.count / maxCount, 1)
+                : 0;
             const displayDate = formatDisplayDate(cell.date);
             const photoCount = formatPhotoCount(cell.count);
 

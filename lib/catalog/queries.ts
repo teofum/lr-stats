@@ -1,6 +1,6 @@
 import type { Database } from "sql.js";
 import { CATALOG_TABLES, REQUIRED_CATALOG_TABLES } from "./schema";
-import type { BreakdownEntry, CatalogStats } from "./types";
+import type { BreakdownEntry, CatalogStats, DailyPhotoCount } from "./types";
 
 /**
  * Centralized home for all SQL used by the app. UI components and the loader
@@ -44,8 +44,23 @@ const LENS_BREAKDOWN_SQL = `
   ORDER BY count DESC, name ASC
 `;
 
+const DAILY_ACTIVITY_SQL = `
+  SELECT substr(captureTime, 1, 10) AS date,
+         COUNT(*) AS count
+  FROM ${CATALOG_TABLES.images}
+  WHERE captureTime IS NOT NULL
+    AND length(captureTime) >= 10
+  GROUP BY substr(captureTime, 1, 10)
+  ORDER BY date ASC
+`;
+
 interface RawBreakdownRow {
   name: string;
+  count: number;
+}
+
+interface RawActivityRow {
+  date: string;
   count: number;
 }
 
@@ -108,6 +123,13 @@ export function queryCatalogStats(db: Database): CatalogStats {
     queryRows<RawBreakdownRow>(db, LENS_BREAKDOWN_SQL),
     totalImages,
   );
+  const activity: DailyPhotoCount[] = queryRows<RawActivityRow>(
+    db,
+    DAILY_ACTIVITY_SQL,
+  ).map((row) => ({
+    date: row.date,
+    count: Number(row.count),
+  }));
 
-  return { totalImages, cameras, lenses };
+  return { totalImages, cameras, lenses, activity };
 }

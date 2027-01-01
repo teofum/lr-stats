@@ -17,18 +17,11 @@ import {
 } from "recharts";
 import type { ChartData } from "@/lib/catalog";
 
-const CHART_COLORS = [
-  "var(--color-accent-600)",
-  "var(--color-amber-500)",
-  "var(--color-emerald-500)",
-  "var(--color-rose-500)",
-  "var(--color-sky-500)",
-  "var(--color-violet-500)",
-  "var(--color-orange-500)",
-  "var(--color-teal-500)",
-  "var(--color-pink-500)",
-  "var(--color-indigo-400)",
-];
+const CHART_COLOR_COUNT = 33;
+const CHART_COLORS = Array.from(
+  { length: CHART_COLOR_COUNT },
+  (_, index) => `var(--chart-series-${index + 1})`,
+);
 
 interface TooltipEntry {
   name?: string | number;
@@ -92,11 +85,22 @@ function ChartTooltip({
   );
 }
 
+const CHART_HEIGHT_CLASSES = {
+  md: "h-105",
+  sm: "h-80",
+} as const;
+
 interface StatsChartProps {
   chartData: ChartData;
+  size?: keyof typeof CHART_HEIGHT_CLASSES;
+  showLegend?: boolean;
 }
 
-export default function StatsChart({ chartData }: StatsChartProps) {
+export default function StatsChart({
+  chartData,
+  size = "md",
+  showLegend = true,
+}: StatsChartProps) {
   const {
     data,
     series,
@@ -156,16 +160,18 @@ export default function StatsChart({ chartData }: StatsChartProps) {
       content={<ChartTooltip formatValue={formatValue} />}
     />
   );
-  const legend = (
+  const legend = showLegend ? (
     <Legend
       verticalAlign="bottom"
       wrapperStyle={{ fontSize: 12, paddingTop: 12 }}
     />
-  );
+  ) : null;
 
   return (
     <figure className="w-full">
-      <div className="h-105 w-full text-neutral-500 dark:text-neutral-400">
+      <div
+        className={`${CHART_HEIGHT_CLASSES[size]} w-full text-neutral-500 dark:text-neutral-400`}
+      >
         <ResponsiveContainer width="100%" height="100%">
           {chartType === "line" ? (
             <LineChart

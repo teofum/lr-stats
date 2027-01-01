@@ -72,6 +72,7 @@ interface QueryStoreState {
   ) => void;
   removeResultFilter: (queryId: string, filterId: string) => void;
   setMinResultsFilter: (queryId: string, value: number | null) => void;
+  openQuery: (query: StatsQuery, filterSet: FilterSet) => void;
   resetQueries: () => void;
 }
 
@@ -360,6 +361,31 @@ export const useQueryStore = create<QueryStoreState>()((set) => ({
         };
       }),
     );
+  },
+
+  openQuery: (query, filterSet) => {
+    set((state) => ({
+      filterSets: {
+        ...state.filterSets,
+        [filterSet.id]: {
+          ...filterSet,
+          filters: filterSet.filters.map((filter) => ({ ...filter })),
+        },
+      },
+      queries: {
+        ...state.queries,
+        [query.id]: {
+          ...query,
+          display: {
+            ...query.display,
+            resultFilters: query.display.resultFilters.map((filter) => ({
+              ...filter,
+            })),
+          },
+        },
+      },
+      activeQueryId: query.id,
+    }));
   },
 
   resetQueries: () => {

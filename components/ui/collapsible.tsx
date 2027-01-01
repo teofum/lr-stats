@@ -64,9 +64,7 @@ export function Collapsible({
             {action}
           </div>
           {isExpanded && (
-            <DisclosurePanel
-              className={cn("overflow-hidden", contentClassName)}
-            >
+            <DisclosurePanel className={contentClassName}>
               <div className="pt-3">{children}</div>
             </DisclosurePanel>
           )}

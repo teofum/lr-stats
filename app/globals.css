@@ -389,9 +389,11 @@ body {
     }
   }
 
-  &:focus-within,
-  &:focus-visible,
-  &:where([data-focus-within], [data-focus-visible]) {
+  &:focus-within:not([data-no-focus-ring]),
+  &:focus-visible:not([data-no-focus-ring]),
+  &:where([data-focus-within], [data-focus-visible]):not(
+      [data-no-focus-ring]
+    ) {
     outline: 2px solid var(--color-accent-500);
     outline-offset: -1px;
   }

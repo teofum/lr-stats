@@ -76,13 +76,14 @@ export default function StarRatingFilter({
       className="field-inset inline-flex h-8 items-center rounded-lg p-0.5"
       role="group"
       aria-label="Star rating filter"
+      data-no-focus-ring
     >
       <button
         type="button"
         onClick={cycleOperator}
         aria-label={`Rating filter operator: ${OPERATOR_LABELS[operator]}. Click to change.`}
         title={`Rating ${OPERATOR_LABELS[operator]}`}
-        className="focus-ring inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-sm font-semibold text-neutral-600 outline-none transition-colors hover:bg-neutral-200 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-100"
+        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-sm font-semibold text-neutral-600 outline-none transition-colors hover:bg-neutral-200 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-100"
       >
         {OPERATOR_SYMBOLS[operator]}
       </button>
@@ -93,7 +94,7 @@ export default function StarRatingFilter({
           onClick={() => selectRating(star)}
           aria-label={`${OPERATOR_LABELS[operator]} ${star} star${star === 1 ? "" : "s"}`}
           aria-pressed={star <= rating}
-          className="focus-ring inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md outline-none transition-colors hover:bg-neutral-200 dark:hover:bg-neutral-700"
+          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md outline-none transition-colors hover:bg-neutral-200 dark:hover:bg-neutral-700"
         >
           <Star
             className={cn(

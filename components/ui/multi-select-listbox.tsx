@@ -61,10 +61,10 @@ export function MultiSelectListbox({
               onClick={() => toggle(option.value)}
               title={option.label}
               className={cn(
-                "flex w-full cursor-pointer items-center gap-2 rounded-[7px] px-1.5 py-1 text-left text-xs outline-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-500",
+                "flex w-full cursor-pointer items-center gap-2 rounded-[7px] px-1.5 py-1 text-left text-xs outline-none transition-colors hover:bg-neutral-200/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-500 dark:hover:bg-neutral-700/60",
                 isSelected
                   ? "text-neutral-950 dark:text-neutral-50"
-                  : "text-neutral-600 hover:bg-neutral-200/60 dark:text-neutral-400 dark:hover:bg-neutral-700/60",
+                  : "text-neutral-600 dark:text-neutral-400",
               )}
             >
               <span

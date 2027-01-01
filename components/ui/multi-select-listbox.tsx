@@ -1,7 +1,6 @@
 "use client";
 
 import cn from "classnames";
-import { Check } from "lucide-react";
 
 export interface ListboxOption {
   value: string;
@@ -61,27 +60,19 @@ export function MultiSelectListbox({
               onClick={() => toggle(option.value)}
               title={option.label}
               className={cn(
-                "flex w-full cursor-pointer items-center gap-2 rounded-[7px] px-1.5 py-1 text-left text-xs outline-none transition-colors hover:bg-neutral-200/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-500 dark:hover:bg-neutral-700/60",
+                "group flex w-full cursor-pointer items-center gap-2 rounded-[7px] px-1.5 py-1 text-left text-xs outline-none transition-colors hover:bg-neutral-200/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-500 dark:hover:bg-neutral-700/60",
                 isSelected
                   ? "text-neutral-950 dark:text-neutral-50"
                   : "text-neutral-600 dark:text-neutral-400",
               )}
             >
               <span
-                className={cn(
-                  "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border transition-colors",
-                  isSelected
-                    ? "border-neutral-900 bg-neutral-900 text-neutral-50 dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900"
-                    : "border-neutral-400 dark:border-neutral-500",
-                )}
+                data-selected={isSelected || undefined}
+                className="indicator flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-md transition-all duration-200 group-active:scale-90"
               >
-                {isSelected && (
-                  <Check
-                    className="h-2.5 w-2.5"
-                    strokeWidth={3}
-                    aria-hidden="true"
-                  />
-                )}
+                <svg viewBox="0 0 18 18" aria-hidden="true" className="checkbox-check">
+                  <polyline points="2 9 7 14 16 4" />
+                </svg>
               </span>
               <span
                 className={cn(

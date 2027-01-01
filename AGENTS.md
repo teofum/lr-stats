@@ -266,6 +266,9 @@ into Tailwind. Keep the core of that theme in `app/globals.css`:
     `switch-handle-disabled` — React Aria demo switch handle colors, selected
     inset shadows, and pressed horizontal stretch (the track itself does not
     scale on press).
+  - `checkbox-check` — React Aria demo checkbox checkmark stroke/dash
+    animation (the surrounding checkbox uses `indicator` for its glossy
+    off/on shading).
   - `field-inset` — inset input/field surface with focus-within and disabled
     states (inputs, date-range field group, select-like fields).
   - `track-inset` / `slider-fill` — inset slider/progress track and accent

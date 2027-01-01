@@ -359,6 +359,24 @@ body {
   }
 }
 
+/* Checkbox checkmark stroke matching the React Aria demo Checkbox.css. */
+@utility checkbox-check {
+  width: calc(100% - 0.5rem);
+  height: calc(100% - 0.5rem);
+  fill: none;
+  stroke: white;
+  stroke-width: 3px;
+  stroke-dasharray: 22px;
+  stroke-dashoffset: 66;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: all 200ms;
+
+  :where([data-selected]) > & {
+    stroke-dashoffset: 44;
+  }
+}
+
 /* Inset field surface used by inputs, selects, date fields, and listboxes. */
 @utility field-inset {
   --inset-bg: var(--color-neutral-50);

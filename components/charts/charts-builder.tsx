@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Database } from "sql.js";
 import {
   ChartArea,
-  ChartBar,
   ChartColumn,
   ChartLine,
   Plus,
@@ -47,6 +46,7 @@ import { Select, SelectItem } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleItem } from "@/components/ui/toggle-group";
+import ChartPngExport from "./chart-png-export";
 import ColorLabelFilter from "./color-label-filter";
 import ExportStatusFilter from "./export-status-filter";
 import FilterRow from "./filter-row";
@@ -66,7 +66,7 @@ const Y_AXIS_OPTIONS = METRIC_LIST.map((metric) => ({
 }));
 
 const CHART_TYPE_OPTIONS = [
-  { value: "bar", label: "Bar", icon: ChartBar },
+  { value: "bar", label: "Bar", icon: ChartColumn },
   { value: "line", label: "Line", icon: ChartLine },
   { value: "area", label: "Area", icon: ChartArea },
 ] as const;
@@ -246,6 +246,13 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
   const resultsTitle = `${getMetric(query.yAxis).label} by ${getProperty(query.xAxis).label}${
     query.groupBy ? ` and ${getProperty(query.groupBy).label}` : ""
   }`;
+  const resultsSubtitle = chartData
+    ? `${chartData.data.length} ${
+        chartData.data.length === 1 ? "category" : "categories"
+      }${query.groupBy ? ` · ${chartData.series.length} series` : ""}${
+        chartData.normalized ? " · normalized" : ""
+      }`
+    : "Adjust the query above to see results.";
 
   const filterSetId = filterSet.id;
 
@@ -538,15 +545,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <CardTitle>{resultsTitle}</CardTitle>
-              <CardDescription>
-                {chartData
-                  ? `${chartData.data.length} ${
-                      chartData.data.length === 1 ? "category" : "categories"
-                    }${query.groupBy ? ` · ${chartData.series.length} series` : ""}${
-                      chartData.normalized ? " · normalized" : ""
-                    }`
-                  : "Adjust the query above to see results."}
-              </CardDescription>
+              <CardDescription>{resultsSubtitle}</CardDescription>
             </div>
 
             {chartData && !isEmpty && (
@@ -573,6 +572,11 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
             <div className="mt-4">
               <TabsContent value="chart">
                 <StatsChart chartData={chartData} />
+                <ChartPngExport
+                  chartData={chartData}
+                  title={resultsTitle}
+                  subtitle={resultsSubtitle}
+                />
               </TabsContent>
               <TabsContent value="table">
                 <StatsTable chartData={chartData} />

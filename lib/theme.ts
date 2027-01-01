@@ -1,3 +1,9 @@
+import {
+  ACCENT_IDS,
+  ACCENT_STORAGE_KEY,
+  DEFAULT_ACCENT,
+} from "./accent";
+
 export const THEME_STORAGE_KEY = "lr-stats-theme";
 
 export type Theme = "light" | "dark" | "system";
@@ -38,9 +44,13 @@ export function storeTheme(theme: Theme): void {
 }
 
 /**
- * Inline script source that applies the saved theme before the first paint,
- * avoiding a light/dark flash on initial load.
+ * Inline script source that applies the saved theme and accent before the
+ * first paint, avoiding a flash on initial load.
  */
-export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem(${JSON.stringify(
+export const THEME_INIT_SCRIPT = `(function(){var r=document.documentElement;var t=null;try{t=localStorage.getItem(${JSON.stringify(
   THEME_STORAGE_KEY,
-)});var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";}catch(e){}})();`;
+)});}catch(e){}var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";var a=null;try{a=localStorage.getItem(${JSON.stringify(
+  ACCENT_STORAGE_KEY,
+)});}catch(e){}if(${JSON.stringify(
+  ACCENT_IDS,
+)}.indexOf(a)<0){a=${JSON.stringify(DEFAULT_ACCENT)};}r.dataset.accent=a;})();`;

@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/button";
 import { Popover } from "@/components/ui/popover";
 import CatalogUploader from "./catalog-uploader";
+import AccentToggle from "./accent-toggle";
 import ThemeToggle from "./theme-toggle";
 
 const NAV_ITEMS = [
@@ -83,6 +84,7 @@ export default function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          <AccentToggle />
           {status !== "idle" && fileName && (
             <Popover
               open={uploaderOpen}

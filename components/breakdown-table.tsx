@@ -29,7 +29,7 @@ export default function BreakdownTable({
       {entries.length === 0 ? (
         <CardDescription>No data found in this catalog.</CardDescription>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-hidden">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">

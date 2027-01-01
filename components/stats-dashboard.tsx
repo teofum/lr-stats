@@ -1,5 +1,6 @@
 import type { BreakdownEntry, CatalogStats } from "@/lib/catalog";
 import { Card, CardDescription } from "@/components/ui/card";
+import ActivitySummary from "./activity-summary";
 import AnimatedNumber from "./animated-number";
 import BreakdownTable from "./breakdown-table";
 
@@ -90,6 +91,8 @@ export default function StatsDashboard({
           entryDelay={BREAKDOWN_START_MS + BREAKDOWN_STAGGER_MS}
         />
       </div>
+
+      <ActivitySummary activity={stats.activity} />
     </div>
   );
 }

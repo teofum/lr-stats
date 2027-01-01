@@ -6,6 +6,7 @@ export {
 export type {
   BreakdownEntry,
   CatalogStats,
+  DailyPhotoCount,
 } from "./types";
 export {
   AXIS_PROPERTIES,

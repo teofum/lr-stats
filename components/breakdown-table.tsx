@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import type { BreakdownEntry } from "@/lib/catalog";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 
@@ -7,15 +8,19 @@ interface BreakdownTableProps {
   title: string;
   subtitle: string;
   entries: BreakdownEntry[];
+  className?: ComponentProps<typeof Card>["className"];
+  style?: ComponentProps<typeof Card>["style"];
 }
 
 export default function BreakdownTable({
   title,
   subtitle,
   entries,
+  className,
+  style,
 }: BreakdownTableProps) {
   return (
-    <Card>
+    <Card className={className} style={style}>
       <header className="mb-4">
         <CardTitle>{title}</CardTitle>
         <CardDescription>{subtitle}</CardDescription>

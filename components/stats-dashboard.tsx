@@ -1,8 +1,34 @@
-import type { CatalogStats } from "@/lib/catalog";
+import type { BreakdownEntry, CatalogStats } from "@/lib/catalog";
 import { Card, CardDescription } from "@/components/ui/card";
 import BreakdownTable from "./breakdown-table";
 
 const numberFormatter = new Intl.NumberFormat();
+const MAX_BREAKDOWN_ENTRIES = 5;
+const SUMMARY_STAGGER_MS = 100;
+const BREAKDOWN_START_MS = 500;
+const BREAKDOWN_STAGGER_MS = 200;
+
+function limitBreakdown(entries: BreakdownEntry[]): BreakdownEntry[] {
+  if (entries.length <= MAX_BREAKDOWN_ENTRIES) {
+    return entries;
+  }
+
+  const topEntries = entries.slice(0, MAX_BREAKDOWN_ENTRIES - 1);
+  const remainingEntries = entries.slice(MAX_BREAKDOWN_ENTRIES - 1);
+  const otherCount = remainingEntries.reduce(
+    (total, entry) => total + entry.count,
+    0,
+  );
+  const otherShare = remainingEntries.reduce(
+    (total, entry) => total + entry.share,
+    0,
+  );
+
+  return [
+    ...topEntries,
+    { name: "Other", count: otherCount, share: otherShare },
+  ];
+}
 
 interface StatsDashboardProps {
   fileName: string;
@@ -31,10 +57,11 @@ export default function StatsDashboard({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        {summaryCards.map((card) => (
+        {summaryCards.map((card, index) => (
           <Card
             key={card.label}
-            className="border-t-2 border-accent-500/70 dark:border-accent-400/70"
+            className="slide-up-entry border-t-2 border-accent-500/70 dark:border-accent-400/70"
+            style={{ animationDelay: `${index * SUMMARY_STAGGER_MS}ms` }}
           >
             <CardDescription>{card.label}</CardDescription>
             <p className="mt-2 text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-100">
@@ -46,14 +73,20 @@ export default function StatsDashboard({
 
       <div className="grid gap-6 lg:grid-cols-2">
         <BreakdownTable
-          title="Camera breakdown"
+          title="Top cameras"
           subtitle="Images grouped by camera model from EXIF metadata"
-          entries={stats.cameras}
+          entries={limitBreakdown(stats.cameras)}
+          className="slide-up-entry"
+          style={{ animationDelay: `${BREAKDOWN_START_MS}ms` }}
         />
         <BreakdownTable
-          title="Lens breakdown"
+          title="Top lenses"
           subtitle="Images grouped by lens from EXIF metadata"
-          entries={stats.lenses}
+          entries={limitBreakdown(stats.lenses)}
+          className="slide-up-entry"
+          style={{
+            animationDelay: `${BREAKDOWN_START_MS + BREAKDOWN_STAGGER_MS}ms`,
+          }}
         />
       </div>
     </div>

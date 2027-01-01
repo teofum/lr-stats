@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -9,7 +9,10 @@ import {
   Database,
   LayoutDashboard,
 } from "lucide-react";
-import { useCatalogStore } from "@/stores/catalog-store";
+import {
+  hydrateCatalogStore,
+  useCatalogStore,
+} from "@/stores/catalog-store";
 import { Popover } from "@/components/ui/popover";
 import CatalogUploader from "./catalog-uploader";
 
@@ -24,6 +27,10 @@ export default function SiteHeader() {
   const status = useCatalogStore((state) => state.status);
   const loadCatalog = useCatalogStore((state) => state.loadCatalog);
   const [uploaderOpen, setUploaderOpen] = useState(false);
+
+  useEffect(() => {
+    void hydrateCatalogStore();
+  }, []);
 
   return (
     <header className="border-b border-neutral-200/70 bg-background/85 backdrop-blur dark:border-neutral-800">

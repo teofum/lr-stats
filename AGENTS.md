@@ -104,8 +104,14 @@ catalog schema documentation lives at `../docs/schema.md` and
     shutter speed, and ISO (file format remains selectable).
 - `stores/` — Zustand client stores:
   - `catalog-store.ts` — immutable loaded catalog (`db`, filename, load
-    status/error, `loadCatalog`/`resetCatalog`).
-  - `query-store.ts` — filter sets, queries, active query, and mutations.
+    status/error, `loadCatalog`/`resetCatalog`). Persisted via Zustand
+    `persist` to OPFS (`stores/storage/opfs-storage.ts`): catalog bytes are
+    stored as an OPFS binary file with small JSON metadata and re-opened with
+    sql.js on reload.
+  - `query-store.ts` — filter sets, queries, active query, and mutations;
+    persisted to localStorage via Zustand `persist`.
+  - `storage/opfs-storage.ts` — custom Zustand `PersistStorage` using OPFS
+    for binary state payloads (serialized operations, metadata-only updates).
 - `lib/catalog/` — catalog data/query layer; no React and no UI:
   - `schema.ts` — Lightroom table constants and required tables.
   - `types.ts` — dashboard/domain result types.
@@ -386,9 +392,12 @@ Two stores with clear separation of concerns:
    - Loading a new catalog closes the previous `Database` and replaces state;
      a load-id guard prevents stale async loads from winning. Never mutate
      catalog data in place.
-   - `Database` is non-serializable and must stay out of persistence. If we
-     persist anything later, persist original bytes in OPFS/IndexedDB, not the
-     live handle or JSON stats.
+   - `Database` is non-serializable and must stay out of persistence. The
+     original catalog bytes are persisted in OPFS instead (with filename
+     metadata in OPFS); the live handle and JSON stats are never persisted.
+   - Hydration is started after mount (`hydrateCatalogStore`) and re-opens the
+     saved bytes with sql.js; `catalogBytes` is held only while loading/opening,
+     not for the lifetime of the loaded catalog.
    - Components subscribe narrowly via selectors.
 
 2. **`useQueryStore`** (`stores/query-store.ts`) — UI/query settings, separate
@@ -407,8 +416,9 @@ Two stores with clear separation of concerns:
      `chartType` (`bar | line | area`), `stacked`, `normalized`, and
      `resultFilters` (post-query category filters).
    - UI-only view state (e.g. chart/table tab) stays local in React for now.
-   - Can later use Zustand `persist` (localStorage) for filters/query config
-     and/or URL params; catalog bytes/content must never leave the browser.
+   - Persisted to localStorage via Zustand `persist` (`lr-stats-query-store`):
+     `filterSets`, `queries`, and `activeQueryId`. Catalog bytes/content must
+     never leave the browser.
 
 Avoid a single giant store. No server/API routes for catalog data; everything
 remains local in the browser.
@@ -606,14 +616,16 @@ chart components.
   `docs/radix-to-react-aria-migration.md` records the completed wrapper
   inventory, state-selector mapping, and gotchas.
 
-## Future persistence ideas
+## Persistence
 
-- `useCatalogStore` is non-persisted (live `Database`). For quick reloads,
-  save uploaded catalog bytes to OPFS/IndexedDB and re-open with sql.js,
-  showing filename/size and an option to clear.
-- `useQueryStore` can use Zustand `persist` (localStorage) for filter sets and
-  query config; consider URL params for shareable views. Catalog content
-  itself should never be sent to a server.
+- `useCatalogStore` persists filename metadata and the original catalog bytes
+  to OPFS (`lr-stats/lr-stats-catalog.*`) via the custom OPFS `PersistStorage`
+  adapter and re-opens the database with sql.js on reload; `resetCatalog`
+  clears the persisted entry.
+- `useQueryStore` persists filter sets, queries, and `activeQueryId` to
+  localStorage (`lr-stats-query-store`) so chart settings survive reloads.
+- Future ideas: show catalog size / clear-catalog UI, and optional URL params
+  for shareable query views. Catalog content must never be sent to a server.
 
 ## Implementation status / phases
 

@@ -17,6 +17,7 @@ import {
 import {
   Button,
   buttonClassName,
+  buttonContentClassName,
   buttonDataVariant,
 } from "@/components/ui/button";
 import { Popover } from "@/components/ui/popover";
@@ -53,7 +54,7 @@ export default function SiteHeader() {
             />
             LR Stats
           </Link>
-          <nav className="flex items-center gap-1" aria-label="Main navigation">
+          <nav className="flex items-center" aria-label="Main navigation">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href;
@@ -65,12 +66,14 @@ export default function SiteHeader() {
                   data-variant={buttonDataVariant("outline")}
                   data-selected={active || undefined}
                   className={buttonClassName(
-                    { variant: "outline", size: "md" },
-                    "focus-ring rounded-lg",
+                    { variant: "outline", size: "md", joined: true },
+                    "focus-ring data-[selected]:z-10",
                   )}
                 >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                  {item.label}
+                  <span className={buttonContentClassName("group-active:scale-90")}>
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    {item.label}
+                  </span>
                 </Link>
               );
             })}

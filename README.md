@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LR Stats
 
-## Getting Started
+Live website: [lr-stats.vercel.app](https://lr-stats.vercel.app)
 
-First, run the development server:
+A web app for viewing statistics from a Lightroom Classic catalog. It loads a
+`.lrcat` file in the browser using `sql.js` and displays metadata charts and
+tables. Catalog files are processed locally and are not uploaded anywhere.
+
+## Building
+
+Requires [Node.js](https://nodejs.org/) and [pnpm](https://pnpm.io/).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To build and run a production build:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm build
+pnpm start
+```
 
-## Learn More
+### LAN development
 
-To learn more about Next.js, take a look at the following resources:
+The dev server allows connections from non-internal IPv4 addresses. To allow
+additional origins, set a comma-separated list in `ALLOWED_DEV_ORIGINS`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+ALLOWED_DEV_ORIGINS=http://192.168.1.10:3000 pnpm dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Usage
 
-## Deploy on Vercel
+1. Open the app and drop in a `.lrcat` file (or click to browse).
+2. Visit **Dashboard** for an overview of your catalog.
+3. Visit **Charts** to build a stats query: choose the X axis dimension, the
+   metric, an optional group-by, filters, and display options.
+4. Switch between the chart and table views, and export charts or data when
+   needed.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Privacy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+All catalog processing happens in the browser. The catalog file is stored
+locally in OPFS so it can be reopened on reload, and chart/filter settings are
+saved in `localStorage`.
+
+## Tech stack
+
+- [Next.js](https://nextjs.org/) 16 (App Router, Turbopack)
+- [React](https://react.dev/) 19 and TypeScript
+- [Tailwind CSS](https://tailwindcss.com/) 4
+- [sql.js](https://sql.js.org/) for in-browser SQLite
+- [Zustand](https://zustand.docs.pmnd.rs/) for state management
+- [React Aria Components](https://react-spectrum.adobe.com/react-aria/) for accessible UI primitives
+- [Recharts](https://recharts.org/) for charting
+
+## Project structure
+
+- `app/` — Next.js App Router pages (`/` dashboard, `/charts` query builder).
+- `components/` — UI components, including `components/ui` primitives and
+  `components/charts` chart builder/visualization components.
+- `lib/catalog/` — catalog loading, schema constants, query compilation and
+  execution, property registry, and chart data shaping.
+- `stores/` — Zustand stores for catalog state (OPFS-persisted) and query
+  settings (localStorage-persisted).
+- `public/sql-wasm.wasm` — local SQLite WebAssembly binary used by `sql.js`.
+
+## Documentation
+
+- [`AGENTS.md`](AGENTS.md) — detailed project architecture and development
+  conventions.
+
+## Roadmap
+
+- Keywords and collections support (to-many properties)
+- More EXIF/edit properties and metrics
+- Multiple saved queries/filter sets in the UI
+- More post-query result transforms and chart polish

@@ -11,14 +11,14 @@ import {
   type StatsQuery,
 } from "@/lib/catalog";
 import { Alert } from "@/components/ui/alert";
-import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { Card, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import StatsChart from "./stats-chart";
 
 interface PresetChartDefinition {
   id: string;
   title: string;
-  description: string;
+  showLegend: boolean;
   query: StatsQuery;
   filterSet: FilterSet;
 }
@@ -52,7 +52,7 @@ function buildPresetCharts(db: Database): PresetChartDefinition[] {
     {
       id: "preset-photos-by-month",
       title: "Photos by year and month",
-      description: "Capture year and month · Last 10 years",
+      showLegend: false,
       filterSet: lastTenYearsFilterSet,
       query: {
         id: "preset-photos-by-month",
@@ -71,8 +71,8 @@ function buildPresetCharts(db: Database): PresetChartDefinition[] {
     },
     {
       id: "preset-photos-by-year-lens",
-      title: "Photos by year grouped by lens",
-      description: "Last 10 years · At least 40 results · Normalized",
+      title: "Lens use year to year",
+      showLegend: false,
       filterSet: lastTenYearsFilterSet,
       query: {
         id: "preset-photos-by-year-lens",
@@ -94,7 +94,7 @@ function buildPresetCharts(db: Database): PresetChartDefinition[] {
     {
       id: "preset-photos-by-focal-length",
       title: "Photos by focal length",
-      description: "Images grouped by EXIF focal length",
+      showLegend: false,
       filterSet: allPhotosFilterSet,
       query: {
         id: "preset-photos-by-focal-length",
@@ -113,8 +113,8 @@ function buildPresetCharts(db: Database): PresetChartDefinition[] {
     },
     {
       id: "preset-photos-by-rating-export",
-      title: "Photos by star rating grouped by export status",
-      description: "Stacked bar chart",
+      title: "Photos by rating and export status",
+      showLegend: true,
       filterSet: allPhotosFilterSet,
       query: {
         id: "preset-photos-by-rating-export",
@@ -162,7 +162,6 @@ function PresetChartCard({ db, preset }: PresetChartCardProps) {
     <Card>
       <header className="mb-4">
         <CardTitle>{preset.title}</CardTitle>
-        <CardDescription>{preset.description}</CardDescription>
       </header>
 
       {error ? (
@@ -170,7 +169,11 @@ function PresetChartCard({ db, preset }: PresetChartCardProps) {
       ) : isEmpty ? (
         <EmptyState className="py-10">No data matches this chart.</EmptyState>
       ) : chartData ? (
-        <StatsChart chartData={chartData} />
+        <StatsChart
+          chartData={chartData}
+          size="sm"
+          showLegend={preset.showLegend}
+        />
       ) : null}
     </Card>
   );
@@ -184,9 +187,9 @@ export default function PresetCharts({ db }: PresetChartsProps) {
   const presets = useMemo(() => buildPresetCharts(db), [db]);
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 pt-4">
       <h2 className="text-xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
-        Preset charts
+        Your stats
       </h2>
       <div className="grid gap-6 lg:grid-cols-2">
         {presets.map((preset) => (

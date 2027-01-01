@@ -19,7 +19,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 const numberFormatter = new Intl.NumberFormat();
 
 const CELL_BASE_CLASSES = "bg-neutral-200 dark:bg-neutral-800";
-const CELL_OVERLAY_CLASSES = "bg-accent-600 dark:bg-accent-400";
+const CELL_OVERLAY_CLASSES = "bg-emerald-600 dark:bg-emerald-400";
 
 function addDays(date: Date, days: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
@@ -102,7 +102,7 @@ export default function ActivitySummary({ activity }: ActivitySummaryProps) {
   );
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 pt-4">
       <h2 className="text-xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
         Activity summary
       </h2>

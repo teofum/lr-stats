@@ -92,11 +92,22 @@ function ChartTooltip({
   );
 }
 
+const CHART_HEIGHT_CLASSES = {
+  md: "h-105",
+  sm: "h-80",
+} as const;
+
 interface StatsChartProps {
   chartData: ChartData;
+  size?: keyof typeof CHART_HEIGHT_CLASSES;
+  showLegend?: boolean;
 }
 
-export default function StatsChart({ chartData }: StatsChartProps) {
+export default function StatsChart({
+  chartData,
+  size = "md",
+  showLegend = true,
+}: StatsChartProps) {
   const {
     data,
     series,
@@ -156,16 +167,18 @@ export default function StatsChart({ chartData }: StatsChartProps) {
       content={<ChartTooltip formatValue={formatValue} />}
     />
   );
-  const legend = (
+  const legend = showLegend ? (
     <Legend
       verticalAlign="bottom"
       wrapperStyle={{ fontSize: 12, paddingTop: 12 }}
     />
-  );
+  ) : null;
 
   return (
     <figure className="w-full">
-      <div className="h-105 w-full text-neutral-500 dark:text-neutral-400">
+      <div
+        className={`${CHART_HEIGHT_CLASSES[size]} w-full text-neutral-500 dark:text-neutral-400`}
+      >
         <ResponsiveContainer width="100%" height="100%">
           {chartType === "line" ? (
             <LineChart

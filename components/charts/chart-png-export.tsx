@@ -72,7 +72,11 @@ export default function ChartPngExport({
         />
       </div>
       <div className="mt-3 flex justify-end">
-        <Button onClick={() => void handleSave()} disabled={saving}>
+        <Button
+          className="min-w-34"
+          onClick={() => void handleSave()}
+          disabled={saving}
+        >
           <Download className="h-4 w-4" aria-hidden="true" />
           {saving ? "Saving..." : "Save as PNG"}
         </Button>

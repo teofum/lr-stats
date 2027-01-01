@@ -8,11 +8,13 @@ import {
   ChevronDown,
   Database,
   LayoutDashboard,
+  Trash2,
 } from "lucide-react";
 import {
   hydrateCatalogStore,
   useCatalogStore,
 } from "@/stores/catalog-store";
+import { Button } from "@/components/ui/button";
 import { Popover } from "@/components/ui/popover";
 import CatalogUploader from "./catalog-uploader";
 
@@ -26,6 +28,7 @@ export default function SiteHeader() {
   const fileName = useCatalogStore((state) => state.fileName);
   const status = useCatalogStore((state) => state.status);
   const loadCatalog = useCatalogStore((state) => state.loadCatalog);
+  const resetCatalog = useCatalogStore((state) => state.resetCatalog);
   const [uploaderOpen, setUploaderOpen] = useState(false);
 
   useEffect(() => {
@@ -101,6 +104,18 @@ export default function SiteHeader() {
               }}
               loading={status === "loading"}
             />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-3 w-full"
+              onClick={() => {
+                resetCatalog();
+                setUploaderOpen(false);
+              }}
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Remove catalog
+            </Button>
           </Popover>
         )}
       </div>

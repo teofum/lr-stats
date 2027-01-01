@@ -269,6 +269,9 @@ into Tailwind. Keep the core of that theme in `app/globals.css`:
   - `checkbox-check` — React Aria demo checkbox checkmark stroke/dash
     animation (the surrounding checkbox uses `indicator` for its glossy
     off/on shading).
+  - `range-calendar-cell` — React Aria demo range-calendar cell background,
+    borders, and rounded range endpoints (the inner span uses `button-base`
+    quiet/selected for the glossy start/end days).
   - `field-inset` — inset input/field surface with focus-within and disabled
     states (inputs, date-range field group, select-like fields).
   - `track-inset` / `slider-fill` — inset slider/progress track and accent

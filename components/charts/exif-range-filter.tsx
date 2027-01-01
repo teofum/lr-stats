@@ -105,7 +105,7 @@ export default function ExifRangeFilter({
       <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
         {scale.label}
       </h3>
-      <div className="flex h-5 items-center gap-2">
+      <div className="flex h-5 items-center gap-3">
         <RangeSlider
           min={bounds[0]}
           max={bounds[1]}

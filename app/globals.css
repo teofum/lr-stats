@@ -377,6 +377,120 @@ body {
   }
 }
 
+/* Range calendar cell styling adapted from the React Aria demo RangeCalendar.css. */
+@utility range-calendar-cell {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  margin: 2px 0;
+  padding: 0 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  cursor: default;
+  outline: none;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  forced-color-adjust: none;
+
+  > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    transition: scale 200ms;
+  }
+
+  &[data-pressed] {
+    scale: 1;
+
+    > span {
+      scale: 0.9;
+    }
+  }
+
+  &[data-focus-visible] {
+    z-index: 2;
+
+    > span {
+      outline: 2px solid var(--color-accent-500);
+      outline-offset: 2px;
+    }
+  }
+
+  &[data-outside-month] {
+    color: var(--color-neutral-400);
+
+    @media (prefers-color-scheme: dark) {
+      color: var(--color-neutral-600);
+    }
+  }
+
+  &[data-disabled],
+  &[data-unavailable] {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  &[data-selected] {
+    --range-bg: oklch(from var(--color-accent-500) 98.1187% calc(c * 0.5) h);
+    --range-border: oklch(from var(--color-accent-500) 67.0121% c h);
+
+    border-radius: 0;
+    background: var(--range-bg);
+    border-color: var(--range-border);
+    border-style: solid;
+    border-width: 0;
+    border-top-width: 0.5px;
+    border-bottom-width: 0.5px;
+    margin: 1.5px 0;
+
+    @media (prefers-color-scheme: dark) {
+      --range-bg: oklch(from var(--color-accent-500) 29.6725% calc(c * 0.5) h);
+      --range-border: oklch(from var(--color-accent-500) 56.1347% c h);
+    }
+
+    &[data-selection-start],
+    &:is(td:first-child > *),
+    &:is([aria-disabled] + td > *) {
+      border-start-start-radius: 9999px;
+      border-end-start-radius: 9999px;
+      border-inline-start-width: 0.5px;
+      margin-inline-start: 1.5px;
+      padding-inline-start: 0;
+    }
+
+    &[data-selection-end],
+    &:is(td:last-child > *),
+    &:is(td:has(+ [aria-disabled]) > *) {
+      border-end-end-radius: 9999px;
+      border-start-end-radius: 9999px;
+      border-inline-end-width: 0.5px;
+      margin-inline-end: 1.5px;
+      padding-inline-end: 0;
+    }
+
+    &[data-selection-start],
+    &[data-selection-end] {
+      z-index: 2;
+    }
+
+    &:not([data-selection-start], [data-selection-end]) > span {
+      color: oklch(from var(--color-accent-500) 41.0821% c h);
+
+      @media (prefers-color-scheme: dark) {
+        color: oklch(from var(--color-accent-500) 79.1773% c h);
+      }
+    }
+  }
+}
+
 /* Inset field surface used by inputs, selects, date fields, and listboxes. */
 @utility field-inset {
   --inset-bg: var(--color-neutral-50);

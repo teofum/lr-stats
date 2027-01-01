@@ -159,7 +159,7 @@ export default function YearDateFilter({
   }
 
   return (
-    <div className="inline-flex h-8 items-center gap-2">
+    <div className="inline-flex h-8 items-center gap-4">
       <ToggleGroup
         type="single"
         value={mode}
@@ -178,7 +178,7 @@ export default function YearDateFilter({
       </ToggleGroup>
 
       {mode === "year" && yearRange && (
-        <>
+        <div className="flex items-center gap-3">
           <div className="w-36">
             <RangeSlider
               min={yearRange.min}
@@ -194,7 +194,7 @@ export default function YearDateFilter({
           <span className="text-xs tabular-nums text-neutral-500 dark:text-neutral-400">
             {yearValues[0]}–{yearValues[1]}
           </span>
-        </>
+        </div>
       )}
 
       {mode === "date" && (

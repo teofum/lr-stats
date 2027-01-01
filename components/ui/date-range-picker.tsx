@@ -34,8 +34,8 @@ interface DateRangePickerProps {
 const navButtonClassName =
   "button-base inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full p-0";
 
-const segmentClassName =
-  "rounded px-0.5 tabular-nums outline-none data-[focused]:bg-accent-600 data-[focused]:text-white data-[type=literal]:px-0 data-[type=literal]:text-neutral-500 data-[placeholder]:text-neutral-400 dark:data-[type=literal]:text-neutral-400 dark:data-[placeholder]:text-neutral-500";
+const segmentBaseClassName =
+  "rounded px-0.5 tabular-nums outline-none data-[focused]:bg-accent-600 data-[type=literal]:px-0";
 
 export function DateRangePicker({
   value,
@@ -62,7 +62,21 @@ export function DateRangePicker({
         <div className="flex flex-1 items-center overflow-x-auto">
           <DateInput slot="start" className="flex items-center">
             {(segment) => (
-              <DateSegment segment={segment} className={segmentClassName} />
+              <DateSegment
+                segment={segment}
+                className={({ isFocused, isPlaceholder, type }) =>
+                  cn(
+                    segmentBaseClassName,
+                    isFocused
+                      ? "text-white"
+                      : type === "literal"
+                        ? "text-neutral-500 dark:text-neutral-400"
+                        : isPlaceholder
+                          ? "text-neutral-400 dark:text-neutral-500"
+                          : undefined,
+                  )
+                }
+              />
             )}
           </DateInput>
           <span className="px-1 text-neutral-400" aria-hidden="true">
@@ -70,7 +84,21 @@ export function DateRangePicker({
           </span>
           <DateInput slot="end" className="flex items-center">
             {(segment) => (
-              <DateSegment segment={segment} className={segmentClassName} />
+              <DateSegment
+                segment={segment}
+                className={({ isFocused, isPlaceholder, type }) =>
+                  cn(
+                    segmentBaseClassName,
+                    isFocused
+                      ? "text-white"
+                      : type === "literal"
+                        ? "text-neutral-500 dark:text-neutral-400"
+                        : isPlaceholder
+                          ? "text-neutral-400 dark:text-neutral-500"
+                          : undefined,
+                  )
+                }
+              />
             )}
           </DateInput>
         </div>
@@ -116,7 +144,7 @@ export function DateRangePicker({
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </AriaButton>
             </header>
-            <CalendarGrid className="border-separate border-spacing-0.5">
+            <CalendarGrid className="w-63 table-fixed border-separate border-spacing-0">
               <CalendarGridHeader>
                 {(day) => (
                   <CalendarHeaderCell className="pb-1 text-center text-xs font-medium text-neutral-500 dark:text-neutral-400">
@@ -126,35 +154,32 @@ export function DateRangePicker({
               </CalendarGridHeader>
               <CalendarGridBody>
                 {(date) => (
-                  <CalendarCell
-                    date={date}
-                    className={({
-                      isSelected,
+                  <CalendarCell date={date} className="range-calendar-cell">
+                    {({
+                      defaultChildren,
+                      isHovered,
+                      isPressed,
                       isSelectionStart,
                       isSelectionEnd,
-                      isOutsideMonth,
                       isDisabled,
                       isUnavailable,
-                      isFocusVisible,
-                    }) => {
-                      const isEndpoint = isSelectionStart || isSelectionEnd;
-                      return cn(
-                        "relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-sm tabular-nums outline-none transition-colors",
-                        isOutsideMonth && "text-neutral-400 dark:text-neutral-600",
-                        (isDisabled || isUnavailable) &&
-                          "cursor-not-allowed opacity-40",
-                        isEndpoint
-                          ? "bg-accent-600 font-semibold text-white hover:bg-accent-700"
-                          : isSelected
-                            ? "bg-accent-50 text-accent-900 hover:bg-accent-100 dark:bg-accent-950 dark:text-accent-200 dark:hover:bg-accent-900"
-                            : !isDisabled &&
-                                !isUnavailable &&
-                                "hover:bg-neutral-200 dark:hover:bg-neutral-700",
-                        isFocusVisible &&
-                          "ring-2 ring-accent-500 ring-offset-2 ring-offset-neutral-50 dark:ring-offset-neutral-800",
-                      );
-                    }}
-                  />
+                    }) => (
+                      <span
+                        className="button-base"
+                        data-variant="quiet"
+                        data-hovered={isHovered || undefined}
+                        data-pressed={isPressed || undefined}
+                        data-selected={
+                          isSelectionStart || isSelectionEnd || undefined
+                        }
+                        data-disabled={
+                          isDisabled || isUnavailable || undefined
+                        }
+                      >
+                        {defaultChildren}
+                      </span>
+                    )}
+                  </CalendarCell>
                 )}
               </CalendarGridBody>
             </CalendarGrid>

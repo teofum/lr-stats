@@ -47,6 +47,10 @@ export {
   isCommonFilterId,
 } from "./common-filters";
 export {
+  summarizeFilters,
+  type FilterSummaryContext,
+} from "./filter-summary";
+export {
   STOP_SCALES,
   getStopBounds,
   type ExifRangeKey,

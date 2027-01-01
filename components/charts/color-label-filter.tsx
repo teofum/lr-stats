@@ -117,16 +117,14 @@ export default function ColorLabelFilter({
         const Icon = option.icon;
         return (
           <Tooltip key={option.value} content={option.label}>
-            <span className="inline-flex self-stretch">
-              <ToggleItem
-                value={option.value}
-                size="icon"
-                tone={option.tone}
-                aria-label={option.label}
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-              </ToggleItem>
-            </span>
+            <ToggleItem
+              value={option.value}
+              size="icon"
+              tone={option.tone}
+              aria-label={option.label}
+            >
+              <Icon className="h-4 w-4" aria-hidden="true" />
+            </ToggleItem>
           </Tooltip>
         );
       })}

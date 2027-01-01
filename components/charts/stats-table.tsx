@@ -9,22 +9,22 @@ export default function StatsTable({ chartData }: StatsTableProps) {
 
   if (rows.length === 0) {
     return (
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="text-sm text-neutral-500 dark:text-neutral-400">
         No rows match this query.
       </p>
     );
   }
 
   return (
-    <div className="max-h-130 overflow-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+    <div className="max-h-130 overflow-auto rounded-lg border border-neutral-200 dark:border-neutral-700">
       <table className="w-full border-collapse text-sm">
-        <thead className="sticky top-0 z-10 bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
+        <thead className="sticky top-0 z-10 bg-neutral-100 text-xs uppercase tracking-wide text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
           <tr>
             {columns.map((column) => (
               <th
                 key={column.key}
                 scope="col"
-                className={`border-b border-zinc-200 px-3 py-2.5 font-medium dark:border-zinc-800 ${
+                className={`border-b border-neutral-200 px-3 py-2.5 font-medium dark:border-neutral-700 ${
                   column.align === "right" ? "text-right" : "text-left"
                 }`}
               >
@@ -37,7 +37,7 @@ export default function StatsTable({ chartData }: StatsTableProps) {
           {rows.map((row, rowIndex) => (
             <tr
               key={rowIndex}
-              className="border-b border-zinc-100 last:border-0 dark:border-zinc-900"
+              className="border-b border-neutral-200/70 last:border-0 dark:border-neutral-700/70"
             >
               {columns.map((column) => {
                 const value = row[column.key];

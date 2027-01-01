@@ -37,9 +37,9 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
         <AriaTooltip
           ref={ref}
           placement={side}
-          offset={sideOffset + 5}
+          offset={sideOffset + 4}
           className={cn(
-            "z-50 rounded-md bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-50 shadow-lg dark:bg-zinc-100 dark:text-zinc-900",
+            "z-50 max-w-38 rounded-lg bg-accent-600 px-2 py-1 text-sm text-white shadow-lg outline-none transition duration-200 data-[entering]:opacity-0 data-[exiting]:opacity-0",
             className,
           )}
         >
@@ -47,19 +47,18 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
           <OverlayArrow className="leading-none">
             {({ placement }) => (
               <svg
-                width={10}
-                height={5}
-                viewBox="0 0 30 10"
-                preserveAspectRatio="none"
+                width={8}
+                height={8}
+                viewBox="0 0 8 8"
                 className={cn(
-                  "block fill-zinc-900 dark:fill-zinc-100",
+                  "block fill-accent-600",
                   placement === "bottom" && "rotate-180",
                   placement === "left" && "-rotate-90",
                   placement === "right" && "rotate-90",
                 )}
                 aria-hidden="true"
               >
-                <polygon points="0,0 30,0 15,10" />
+                <path d="M0 0 L4 4 L8 0" />
               </svg>
             )}
           </OverlayArrow>

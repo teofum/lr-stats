@@ -5,8 +5,16 @@
 @source not "../.next";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+  --background: #f8f8f8;
+  --foreground: #525252;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #1b1b1b;
+    --foreground: #d4d4d4;
+  }
 }
 
 @theme inline {
@@ -14,16 +22,484 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Accent ramp: change this alias to re-theme all accent-colored UI. */
+  --color-accent-50: var(--color-indigo-50);
+  --color-accent-100: var(--color-indigo-100);
+  --color-accent-200: var(--color-indigo-200);
+  --color-accent-300: var(--color-indigo-300);
+  --color-accent-400: var(--color-indigo-400);
+  --color-accent-500: var(--color-indigo-500);
+  --color-accent-600: var(--color-indigo-600);
+  --color-accent-700: var(--color-indigo-700);
+  --color-accent-800: var(--color-indigo-800);
+  --color-accent-900: var(--color-indigo-900);
+  --color-accent-950: var(--color-indigo-950);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+/* Shared focus treatment matching the React Aria demo components. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-accent-500);
+    outline-offset: 2px;
+  }
+
+  &[data-focus-visible] {
+    outline: 2px solid var(--color-accent-500);
+    outline-offset: 2px;
+  }
+}
+
+@utility focus-ring-inset {
+  &:focus-visible {
+    outline: 2px solid var(--color-accent-500);
+    outline-offset: -1px;
+  }
+
+  &[data-focus-visible] {
+    outline: 2px solid var(--color-accent-500);
+    outline-offset: -1px;
+  }
+}
+
+/* Raised, slightly glossy button surface from the React Aria demo theme. */
+@utility button-base {
+  --btn-bg: var(--color-accent-50);
+  --btn-bg-pressed: var(--color-accent-100);
+  --btn-text: var(--color-accent-900);
+  --btn-border: var(--color-accent-200);
+  --btn-highlight: rgb(255 255 255 / 0.8);
+  --btn-shadow: var(--color-accent-300);
+  --btn-gradient: var(--color-accent-100);
+  --btn-gradient-size: 8px;
+
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  box-shadow:
+    inset 0 -1px 0 var(--btn-shadow),
+    inset 0 0 0 1px var(--btn-border),
+    inset 0 2px 0 var(--btn-highlight),
+    inset 0 calc(-1 * var(--btn-gradient-size)) var(--btn-gradient-size) -2px
+      var(--btn-gradient);
+  outline: none;
+  transition-property: background, color, scale, box-shadow;
+  transition-duration: 200ms;
+  will-change: scale;
+  forced-color-adjust: none;
+  -webkit-tap-highlight-color: transparent;
+
+  @media (prefers-color-scheme: dark) {
+    --btn-bg: var(--color-accent-950);
+    --btn-bg-pressed: var(--color-accent-900);
+    --btn-text: var(--color-accent-200);
+    --btn-border: var(--color-accent-800);
+    --btn-highlight: rgb(255 255 255 / 0.15);
+    --btn-shadow: var(--color-accent-700);
+    --btn-gradient: var(--color-accent-900);
+  }
+
+  &:where([data-variant="secondary"]) {
+    --btn-bg: var(--color-neutral-50);
+    --btn-bg-pressed: var(--color-neutral-100);
+    --btn-text: var(--color-neutral-800);
+    --btn-border: var(--color-neutral-200);
+    --btn-highlight: rgb(255 255 255 / 0.8);
+    --btn-shadow: var(--color-neutral-300);
+    --btn-gradient: var(--color-neutral-100);
+
+    @media (prefers-color-scheme: dark) {
+      --btn-bg: var(--color-neutral-800);
+      --btn-bg-pressed: var(--color-neutral-700);
+      --btn-text: var(--color-neutral-200);
+      --btn-border: var(--color-neutral-700);
+      --btn-highlight: rgb(255 255 255 / 0.15);
+      --btn-shadow: var(--color-neutral-900);
+      --btn-gradient: var(--color-neutral-900);
+    }
+  }
+
+  &:where([data-variant="quiet"]) {
+    background: none;
+    color: var(--color-neutral-700);
+    box-shadow: 0 0 0 1px transparent;
+    --btn-bg-pressed: var(--color-accent-100);
+
+    @media (prefers-color-scheme: dark) {
+      color: var(--color-neutral-300);
+      --btn-bg-pressed: var(--color-accent-900);
+    }
+
+    &:where([data-hovered], [data-pressed]) {
+      background: var(--color-accent-50);
+      color: var(--color-accent-900);
+      box-shadow: 0 0 0 1px var(--color-accent-100);
+
+      @media (prefers-color-scheme: dark) {
+        background: var(--color-accent-950);
+        color: var(--color-accent-200);
+        box-shadow: 0 0 0 1px var(--color-accent-900);
+      }
+    }
+
+    &:where([data-pressed]) {
+      background: var(--btn-bg-pressed);
+    }
+  }
+
+  &:where([data-pressed]) {
+    background: var(--btn-bg-pressed);
+    scale: 0.95;
+  }
+
+  &:where([data-focus-visible]) {
+    outline: 2px solid var(--color-accent-500);
+    outline-offset: 2px;
+  }
+
+  &:where([data-selected]) {
+    --btn-bg: var(--color-accent-600);
+    --btn-bg-pressed: var(--color-accent-700);
+    --btn-text: white;
+    --btn-border: var(--color-accent-700);
+    --btn-highlight: rgb(255 255 255 / 0.2);
+    --btn-shadow: var(--color-accent-800);
+    --btn-gradient: var(--color-accent-700);
+
+    color: var(--btn-text);
+
+    @media (prefers-color-scheme: dark) {
+      --btn-highlight: rgb(255 255 255 / 0.4);
+      --btn-gradient: rgb(255 255 255 / 0.2);
+      --btn-shadow: var(--btn-border);
+    }
+  }
+
+  &:where([data-disabled]) {
+    background: var(--color-neutral-200);
+    color: var(--color-neutral-500);
+    box-shadow: none;
+    cursor: not-allowed;
+
+    @media (prefers-color-scheme: dark) {
+      background: var(--color-neutral-700);
+      color: var(--color-neutral-400);
+    }
+
+    &:where([data-variant="quiet"]) {
+      background: none;
+    }
+  }
+}
+
+/* Small raised indicator: switch tracks/handles and slider thumbs. */
+@utility indicator {
+  --indicator-color: var(--color-neutral-500);
+  --indicator-bg: color-mix(
+    in oklab,
+    var(--indicator-color) 8%,
+    var(--color-neutral-50)
+  );
+  --indicator-border: color-mix(
+    in oklab,
+    var(--indicator-color) 55%,
+    var(--color-neutral-400)
+  );
+
+  background: var(--indicator-bg);
+  box-shadow:
+    inset 0 0 0 1px var(--indicator-border),
+    inset 0 2px 0 rgb(255 255 255 / 0.85),
+    inset 0 -4px 2px
+      color-mix(in oklab, var(--indicator-color) 16%, transparent);
+  will-change: scale;
+  forced-color-adjust: none;
+
+  @media (prefers-color-scheme: dark) {
+    --indicator-bg: color-mix(
+      in oklab,
+      var(--indicator-color) 18%,
+      var(--color-neutral-800)
+    );
+    --indicator-border: color-mix(
+      in oklab,
+      var(--indicator-color) 45%,
+      var(--color-neutral-500)
+    );
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      inset 0 0 0 1px var(--indicator-border),
+      inset 0 4px 2px rgb(255 255 255 / 0.1);
+  }
+
+  &[data-indicator="accent"] {
+    --indicator-color: var(--color-accent-600);
+  }
+
+  &:where([data-pressed]),
+  :where([data-pressed]) > & {
+    scale: 0.9;
+  }
+
+  :where([data-selected]) > &,
+  &:where([data-selected]) {
+    --indicator-color: var(--color-accent-600);
+    --indicator-bg: var(--color-accent-600);
+    --indicator-border: var(--color-accent-700);
+    --indicator-highlight: rgb(255 255 255 / 0.3);
+    --indicator-shadow: var(--color-accent-800);
+
+    background: var(--indicator-bg);
+    box-shadow:
+      inset 0 -1px 0 var(--indicator-shadow),
+      inset 0 0 0 1px var(--indicator-border),
+      inset 0 2px 0 var(--indicator-highlight);
+
+    @media (prefers-color-scheme: dark) {
+      --indicator-highlight: rgb(255 255 255 / 0.5);
+      --indicator-gradient: rgb(255 255 255 / 0.12);
+      box-shadow:
+        inset 0 1px 0 var(--indicator-highlight),
+        inset 0 4px 2px var(--indicator-gradient),
+        inset 0 0 0 1px var(--indicator-border);
+    }
+  }
+
+  &:where([data-focus-visible]),
+  :where([data-focus-visible]) > & {
+    outline: 2px solid var(--color-accent-500);
+    outline-offset: 2px;
+  }
+
+  &:where([data-disabled]),
+  :where([data-disabled]) > & {
+    background: var(--color-neutral-100);
+    box-shadow: inset 0 0 0 1px var(--color-neutral-200);
+
+    @media (prefers-color-scheme: dark) {
+      background: var(--color-neutral-800);
+      box-shadow: inset 0 0 0 1px var(--color-neutral-700);
+    }
+  }
+}
+
+/* Inset field surface used by inputs, selects, date fields, and listboxes. */
+@utility field-inset {
+  --inset-bg: var(--color-neutral-50);
+  --inset-border: var(--color-neutral-300);
+
+  background: var(--inset-bg);
+  box-shadow:
+    inset 0 0 0 1px var(--inset-border),
+    inset 0 2px 4px rgb(0 0 0 / 0.08),
+    0 1px 0 var(--color-neutral-50);
+  transition: box-shadow 200ms;
+  forced-color-adjust: none;
+
+  @media (prefers-color-scheme: dark) {
+    --inset-bg: var(--color-neutral-800);
+    --inset-border: var(--color-neutral-700);
+    box-shadow:
+      inset 0 0 0 1px var(--inset-border),
+      inset 0 -1px 0 var(--color-neutral-600),
+      inset 0 1px 6px rgb(0 0 0 / 0.5);
+  }
+
+  &:hover {
+    --inset-border: var(--color-neutral-400);
+
+    @media (prefers-color-scheme: dark) {
+      --inset-border: var(--color-neutral-600);
+    }
+  }
+
+  &:focus-within,
+  &:focus-visible,
+  &:where([data-focus-within], [data-focus-visible]) {
+    outline: 2px solid var(--color-accent-500);
+    outline-offset: -1px;
+  }
+
+  &:disabled,
+  &:where([data-disabled]) {
+    --inset-bg: var(--color-neutral-100);
+    --inset-border: var(--color-neutral-200);
+    box-shadow: inset 0 0 0 1px var(--inset-border);
+    color: var(--color-neutral-400);
+
+    @media (prefers-color-scheme: dark) {
+      --inset-bg: var(--color-neutral-900);
+      --inset-border: var(--color-neutral-800);
+      color: var(--color-neutral-500);
+    }
+  }
+}
+
+@utility track-inset {
+  --track-bg: var(--color-neutral-200);
+  --track-border: var(--color-neutral-400);
+
+  background: var(--track-bg);
+  box-shadow:
+    inset 0 0 0 1px var(--track-border),
+    inset 0 1px 3px rgb(0 0 0 / 0.15),
+    0 1px 0 var(--color-neutral-50);
+  forced-color-adjust: none;
+
+  @media (prefers-color-scheme: dark) {
+    --track-bg: var(--color-neutral-800);
+    --track-border: var(--color-neutral-700);
+    box-shadow:
+      inset 0 0 0 1px var(--track-border),
+      inset 0 -1px 0 var(--color-neutral-600),
+      inset 0 1px 5px rgb(0 0 0 / 0.5);
+  }
+}
+
+@utility slider-fill {
+  background: var(--color-accent-600);
+  box-shadow:
+    inset 0 -1px 0 var(--color-accent-700),
+    inset 0 0 0 1px var(--color-accent-700),
+    inset 0 2px 0 rgb(255 255 255 / 0.3),
+    inset 0 3px 2px rgb(255 255 255 / 0.2);
+
+  @media (prefers-color-scheme: dark) {
+    box-shadow:
+      inset 0 -1px 0 var(--color-accent-700),
+      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      inset 0 0 0 1px var(--color-accent-700),
+      inset 0 3px 2px rgb(255 255 255 / 0.2);
+  }
+}
+
+@utility popover-surface {
+  background: var(--color-neutral-50);
+  color: var(--color-neutral-700);
+  box-shadow:
+    0 8px 20px rgb(0 0 0 / 0.12),
+    0 0 0 1px rgb(0 0 0 / 0.06);
+  transition:
+    opacity 200ms,
+    transform 200ms;
+  forced-color-adjust: none;
+
+  @media (prefers-color-scheme: dark) {
+    background: var(--color-neutral-800);
+    color: var(--color-neutral-300);
+    box-shadow:
+      0 8px 20px rgb(0 0 0 / 0.5),
+      0 0 0 1px rgb(255 255 255 / 0.2);
+  }
+
+  &[data-entering],
+  &[data-exiting] {
+    opacity: 0;
+  }
+}
+
+@utility field-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  height: calc(100% - 8px);
+  padding: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-100);
+  color: var(--color-accent-900);
+  transition-property: scale, background-color, color;
+  transition-duration: 200ms;
+  forced-color-adjust: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:where([data-hovered], [data-pressed], :hover) {
+    background: var(--color-accent-200);
+    color: var(--color-accent-800);
+  }
+
+  &:where([data-pressed]) {
+    scale: 0.9;
+  }
+
+  &:focus-visible,
+  &[data-focus-visible] {
+    outline: 2px solid var(--color-accent-500);
+    outline-offset: 2px;
+  }
+
+  &:where([data-disabled]) {
+    background: none;
+    color: var(--color-neutral-400);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    background: color-mix(
+      in oklab,
+      var(--color-accent-500) 25%,
+      var(--color-neutral-800)
+    );
+    color: var(--color-accent-200);
+
+    &:where([data-hovered], [data-pressed], :hover) {
+      background: color-mix(
+        in oklab,
+        var(--color-accent-500) 35%,
+        var(--color-neutral-800)
+      );
+      color: var(--color-accent-100);
+    }
+  }
+}
+
+@utility popover-arrow {
+  display: block;
+  fill: var(--color-neutral-50);
+  stroke: rgb(0 0 0 / 0.08);
+  paint-order: stroke;
+  stroke-width: 2px;
+
+  @media (prefers-color-scheme: dark) {
+    fill: var(--color-neutral-800);
+    stroke: rgb(255 255 255 / 0.2);
+  }
+}
+
+@utility panel-surface {
+  background: var(--color-neutral-50);
+  color: var(--color-neutral-700);
+  box-shadow:
+    0 8px 20px rgb(0 0 0 / 0.1),
+    0 0 0 1px rgb(0 0 0 / 0.06);
+
+  @media (prefers-color-scheme: dark) {
+    background: color-mix(
+      in oklab,
+      var(--color-neutral-800) 85%,
+      transparent
+    );
+    color: var(--color-neutral-300);
+    box-shadow:
+      0 8px 20px rgb(0 0 0 / 0.4),
+      0 0 0 1px rgb(255 255 255 / 0.15);
+  }
+}
+
+@utility listbox-surface {
+  background: var(--color-neutral-50);
+  color: var(--color-neutral-700);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.06),
+    0 8px 20px rgb(0 0 0 / 0.08);
+
+  @media (prefers-color-scheme: dark) {
+    background: var(--color-neutral-800);
+    color: var(--color-neutral-300);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15);
+  }
 }

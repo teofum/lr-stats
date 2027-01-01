@@ -216,7 +216,7 @@ export default function FilterRow({
 
         <div className="min-w-0 sm:col-span-6">
           {isUnary ? (
-            <div className="flex h-9 items-center text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="flex h-8 items-center text-sm text-neutral-500 dark:text-neutral-400">
               No value needed
             </div>
           ) : filter.operator === "between" ? (

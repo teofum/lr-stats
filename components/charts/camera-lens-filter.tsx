@@ -57,7 +57,7 @@ export default function CameraLensFilter({
 
   return (
     <div className="flex min-w-0 flex-col">
-      <h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
         {label}
       </h3>
       <div className="relative min-h-36 flex-1">

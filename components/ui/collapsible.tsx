@@ -1,14 +1,13 @@
 "use client";
 
 import cn from "classnames";
-import { ChevronDown } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import {
   Button as AriaButton,
   Disclosure,
   DisclosurePanel,
 } from "react-aria-components";
 import type { ReactNode } from "react";
-import { sectionHeadingClassName } from "./section-heading";
 
 interface CollapsibleProps {
   title: ReactNode;
@@ -46,20 +45,13 @@ export function Collapsible({
           <div className="flex items-center gap-2">
             <AriaButton
               slot="trigger"
-              className={cn(
-                sectionHeadingClassName,
-                "min-w-0 flex-1 cursor-pointer rounded-xl outline-none transition-colors hover:text-zinc-800 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:hover:text-zinc-200",
-              )}
+              className="focus-ring flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-left text-sm font-semibold text-neutral-700 outline-none transition-[background-color,color,scale] duration-200 hover:bg-neutral-200 data-[pressed]:scale-95 disabled:cursor-not-allowed disabled:text-neutral-400 dark:text-neutral-200 dark:hover:bg-neutral-700 dark:disabled:text-neutral-500"
             >
-              <ChevronDown
-                className="h-3.5 w-3.5 shrink-0 transition-transform group-data-[expanded]/collapsible:rotate-180"
+              <ChevronRight
+                className="h-4 w-4 shrink-0 transition-transform duration-200 group-data-[expanded]/collapsible:rotate-90"
                 aria-hidden="true"
               />
               <span>{title}</span>
-              <span
-                className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800"
-                aria-hidden="true"
-              />
             </AriaButton>
             {action}
           </div>
@@ -67,7 +59,7 @@ export function Collapsible({
             <DisclosurePanel
               className={cn("overflow-hidden", contentClassName)}
             >
-              <div className="pt-3">{children}</div>
+              <div className="px-3 pb-2 pt-1">{children}</div>
             </DisclosurePanel>
           )}
         </>

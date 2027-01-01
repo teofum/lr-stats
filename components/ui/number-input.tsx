@@ -83,14 +83,14 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           )}
           {...props}
         />
-        <div className="absolute inset-y-px right-px flex w-6 flex-col overflow-hidden rounded-r-[11px]">
+        <div className="absolute inset-y-1 right-1 flex w-6 flex-col overflow-hidden rounded-md">
           <button
             type="button"
             tabIndex={-1}
             aria-label="Increase value"
             disabled={disabled || atMax}
             onClick={() => stepBy(1)}
-            className="flex flex-1 cursor-pointer items-center justify-center text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="flex flex-1 cursor-pointer items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-100"
           >
             <ChevronUp className="h-3 w-3" aria-hidden="true" />
           </button>
@@ -100,7 +100,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
             aria-label="Decrease value"
             disabled={disabled || atMin}
             onClick={() => stepBy(-1)}
-            className="flex flex-1 cursor-pointer items-center justify-center text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="flex flex-1 cursor-pointer items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-100"
           >
             <ChevronDown className="h-3 w-3" aria-hidden="true" />
           </button>

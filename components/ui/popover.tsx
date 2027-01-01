@@ -3,6 +3,7 @@
 import cn from "classnames";
 import {
   DialogTrigger,
+  OverlayArrow,
   Popover as AriaPopover,
   Pressable,
   type Placement,
@@ -26,6 +27,7 @@ interface PopoverProps {
   side?: PopoverSide;
   sideOffset?: number;
   collisionPadding?: number;
+  showArrow?: boolean;
   className?: string;
 }
 
@@ -49,6 +51,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
       side = "bottom",
       sideOffset = 6,
       collisionPadding,
+      showArrow = true,
     },
     ref,
   ) {
@@ -64,14 +67,36 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
         <AriaPopover
           ref={ref}
           placement={popoverPlacement(side, align)}
-          offset={sideOffset}
+          offset={sideOffset + (showArrow ? 4 : 0)}
           containerPadding={collisionPadding}
           className={cn(
-            "z-50 rounded-xl border border-zinc-200 bg-white shadow-lg outline-none dark:border-zinc-700 dark:bg-zinc-900",
+            "popover-surface z-50 rounded-xl p-3 outline-none",
+            showArrow &&
+              "data-[placement=top]:mb-1.5 data-[placement=bottom]:mt-1.5 data-[placement=left]:mr-1.5 data-[placement=right]:ml-1.5",
             className,
           )}
         >
           {children}
+          {showArrow && (
+            <OverlayArrow>
+              {({ placement }) => (
+                <svg
+                  width={12}
+                  height={12}
+                  viewBox="0 0 12 12"
+                  className={cn(
+                    "popover-arrow",
+                    placement === "bottom" && "rotate-180",
+                    placement === "left" && "-rotate-90",
+                    placement === "right" && "rotate-90",
+                  )}
+                  aria-hidden="true"
+                >
+                  <path d="M0 0 L6 6 L12 0" />
+                </svg>
+              )}
+            </OverlayArrow>
+          )}
         </AriaPopover>
       </DialogTrigger>
     );

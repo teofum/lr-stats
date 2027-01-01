@@ -47,11 +47,13 @@ export function DropdownMenu({
         offset={sideOffset}
         containerPadding={collisionPadding}
         className={cn(
-          "z-50 min-w-44 rounded-xl border border-zinc-200 bg-white p-1 text-sm text-zinc-900 shadow-lg outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100",
+          "popover-surface z-50 min-w-44 rounded-xl p-0",
           className,
         )}
       >
-        <Menu className="outline-none">{children}</Menu>
+        <Menu className="grid max-h-inherit min-w-0 overflow-auto p-1 outline-none">
+          {children}
+        </Menu>
       </Popover>
     </MenuTrigger>
   );
@@ -85,7 +87,7 @@ export const DropdownMenuItem = forwardRef<HTMLDivElement, DropdownMenuItemProps
         isDisabled={disabled}
         onAction={onSelect}
         className={cn(
-          "relative flex cursor-pointer select-none items-center gap-2 rounded-[7px] px-2 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[focused]:bg-zinc-100 dark:data-[focused]:bg-zinc-800",
+          "relative flex min-h-8 cursor-default select-none items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-neutral-700 outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[focused]:bg-accent-600 data-[focused]:text-white dark:text-neutral-300 dark:data-[focused]:text-white",
           className,
         )}
         {...props}

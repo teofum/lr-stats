@@ -73,7 +73,7 @@ export default function StarRatingFilter({
 
   return (
     <div
-      className="inline-flex h-9 items-center rounded-xl border border-zinc-300 bg-white p-0.75 shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
+      className="inline-flex h-8 items-center rounded-lg border border-neutral-300 bg-neutral-50 p-0.5 shadow-sm dark:border-neutral-700 dark:bg-neutral-800"
       role="group"
       aria-label="Star rating filter"
     >
@@ -82,7 +82,7 @@ export default function StarRatingFilter({
         onClick={cycleOperator}
         aria-label={`Rating filter operator: ${OPERATOR_LABELS[operator]}. Click to change.`}
         title={`Rating ${OPERATOR_LABELS[operator]}`}
-        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-sm font-semibold text-zinc-600 outline-none transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+        className="focus-ring inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-sm font-semibold text-neutral-600 outline-none transition-colors hover:bg-neutral-200 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-100"
       >
         {OPERATOR_SYMBOLS[operator]}
       </button>
@@ -93,12 +93,12 @@ export default function StarRatingFilter({
           onClick={() => selectRating(star)}
           aria-label={`${OPERATOR_LABELS[operator]} ${star} star${star === 1 ? "" : "s"}`}
           aria-pressed={star <= rating}
-          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg outline-none transition-colors hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:hover:bg-zinc-800"
+          className="focus-ring inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md outline-none transition-colors hover:bg-neutral-200 dark:hover:bg-neutral-700"
         >
           <Star
             className={cn(
               "h-4 w-4",
-              star <= rating ? "fill-amber-400 text-amber-500" : "text-zinc-400",
+              star <= rating ? "fill-amber-400 text-amber-500" : "text-neutral-400 dark:text-neutral-500",
             )}
             aria-hidden="true"
           />

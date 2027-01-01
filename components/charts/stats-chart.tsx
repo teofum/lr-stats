@@ -18,16 +18,16 @@ import {
 import type { ChartData } from "@/lib/catalog";
 
 const CHART_COLORS = [
-  "#3b82f6",
-  "#f59e0b",
-  "#10b981",
-  "#ef4444",
-  "#8b5cf6",
-  "#ec4899",
-  "#06b6d4",
-  "#84cc16",
-  "#f97316",
-  "#6366f1",
+  "var(--color-accent-600)",
+  "var(--color-amber-500)",
+  "var(--color-emerald-500)",
+  "var(--color-rose-500)",
+  "var(--color-sky-500)",
+  "var(--color-violet-500)",
+  "var(--color-orange-500)",
+  "var(--color-teal-500)",
+  "var(--color-pink-500)",
+  "var(--color-indigo-400)",
 ];
 
 interface TooltipEntry {
@@ -55,9 +55,11 @@ function ChartTooltip({
   }
 
   return (
-    <div className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-zinc-100 shadow-lg">
+    <div className="popover-surface rounded-xl px-3 py-2 text-xs">
       {label !== undefined && (
-        <p className="mb-1.5 font-semibold text-zinc-100">{label}</p>
+        <p className="mb-1.5 font-semibold text-neutral-900 dark:text-neutral-100">
+          {label}
+        </p>
       )}
       <ul className="space-y-1">
         {payload.map((item, index) => {
@@ -70,14 +72,14 @@ function ChartTooltip({
                 isZero && "opacity-40",
               )}
             >
-              <span className="flex items-center gap-1.5 text-zinc-300">
+              <span className="flex items-center gap-1.5 text-neutral-600 dark:text-neutral-300">
                 <span
                   className="h-2 w-2 shrink-0 rounded-full"
                   style={{ backgroundColor: item.color ?? "#a1a1aa" }}
                 />
                 {item.name ?? item.dataKey ?? "Value"}
               </span>
-              <span className="font-mono tabular-nums text-zinc-100">
+              <span className="font-mono tabular-nums text-neutral-900 dark:text-neutral-100">
                 {typeof item.value === "number"
                   ? formatValue(item.value)
                   : String(item.value ?? "—")}
@@ -140,7 +142,7 @@ export default function StatsChart({ chartData }: StatsChartProps) {
     <CartesianGrid
       strokeDasharray="3 3"
       stroke="currentColor"
-      className="text-zinc-200 dark:text-zinc-800"
+      className="text-neutral-200 dark:text-neutral-700"
     />
   );
   const tooltip = (
@@ -163,7 +165,7 @@ export default function StatsChart({ chartData }: StatsChartProps) {
 
   return (
     <figure className="w-full">
-      <div className="h-105 w-full text-zinc-500 dark:text-zinc-400">
+      <div className="h-105 w-full text-neutral-500 dark:text-neutral-400">
         <ResponsiveContainer width="100%" height="100%">
           {chartType === "line" ? (
             <LineChart

@@ -74,8 +74,8 @@ const CHART_TYPE_OPTIONS = [
 function switchLabelClass(enabled: boolean): string {
   return `inline-flex items-center gap-2 text-sm transition-colors ${
     enabled
-      ? "cursor-pointer text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
-      : "cursor-not-allowed text-zinc-400 dark:text-zinc-600"
+      ? "cursor-pointer text-neutral-700 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-neutral-100"
+      : "cursor-not-allowed text-neutral-400 dark:text-neutral-600"
   }`;
 }
 
@@ -273,7 +273,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           <div className="space-y-1.5">
             <label
               htmlFor="x-axis"
-              className="cursor-pointer text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+              className="block cursor-pointer text-sm font-medium text-neutral-700 dark:text-neutral-300"
             >
               Dimension
             </label>
@@ -295,7 +295,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           <div className="space-y-1.5">
             <label
               htmlFor="y-axis"
-              className="cursor-pointer text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+              className="block cursor-pointer text-sm font-medium text-neutral-700 dark:text-neutral-300"
             >
               Metric
             </label>
@@ -319,7 +319,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           <div className="space-y-1.5">
             <label
               htmlFor="group-by"
-              className="cursor-pointer text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+              className="block cursor-pointer text-sm font-medium text-neutral-700 dark:text-neutral-300"
             >
               Group by
             </label>
@@ -341,7 +341,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-6">
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
           <ToggleGroup
             type="single"
             value={query.display.chartType}
@@ -441,7 +441,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           )}
         </div>
 
-        <div className="mt-4 flex items-center gap-2">
+        <div className="mt-5 flex items-center gap-2">
           <SectionHeading className="min-w-0 flex-1">Filters</SectionHeading>
           <DropdownMenu
             align="end"
@@ -463,7 +463,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
           </DropdownMenu>
         </div>
         <div className="mt-2">
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="mt-2 flex flex-wrap items-center gap-3">
             <StarRatingFilter filterSetId={filterSet.id} />
             <ExportStatusFilter filterSetId={filterSet.id} />
             <ColorLabelFilter filterSetId={filterSet.id} />
@@ -476,7 +476,7 @@ export default function ChartsBuilder({ db }: ChartsBuilderProps) {
 
           <Collapsible
             title="Metadata"
-            className="mt-3"
+            className="mt-4"
             open={metadataOpen}
             onOpenChange={handleMetadataOpenChange}
             action={

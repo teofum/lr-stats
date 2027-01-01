@@ -60,13 +60,15 @@ export default function CameraLensFilter({
       <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
         {label}
       </h3>
-      <MultiSelectListbox
-        options={displayOptions}
-        selected={selected}
-        onSelectionChange={handleSelectionChange}
-        aria-label={`${label} filter`}
-        className="flex-1"
-      />
+      <div className="relative min-h-36 flex-1">
+        <MultiSelectListbox
+          options={displayOptions}
+          selected={selected}
+          onSelectionChange={handleSelectionChange}
+          aria-label={`${label} filter`}
+          className="absolute inset-0"
+        />
+      </div>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import cn from "classnames";
+import { Button } from "react-aria-components";
 import type { DailyPhotoCount } from "@/lib/catalog";
 import { Card } from "@/components/ui/card";
 import { HoverPopover } from "@/components/ui/hover-popover";
@@ -143,11 +144,11 @@ export default function ActivitySummary({ activity }: ActivitySummaryProps) {
                   </div>
                 }
               >
-                <button
-                  type="button"
+                <Button
                   aria-label={`${displayDate}: ${photoCount}`}
                   className={cn(
                     "block aspect-square w-full cursor-default rounded-xs outline-none",
+                    "transition-transform duration-200 ease-out hover:scale-105",
                     "focus-visible:ring-2 focus-visible:ring-accent-500",
                     LEVEL_CLASSES[level],
                   )}

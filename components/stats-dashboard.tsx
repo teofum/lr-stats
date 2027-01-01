@@ -1,8 +1,8 @@
 import type { BreakdownEntry, CatalogStats } from "@/lib/catalog";
 import { Card, CardDescription } from "@/components/ui/card";
+import AnimatedNumber from "./animated-number";
 import BreakdownTable from "./breakdown-table";
 
-const numberFormatter = new Intl.NumberFormat();
 const MAX_BREAKDOWN_ENTRIES = 5;
 const SUMMARY_STAGGER_MS = 100;
 const BREAKDOWN_START_MS = 500;
@@ -65,7 +65,10 @@ export default function StatsDashboard({
           >
             <CardDescription>{card.label}</CardDescription>
             <p className="mt-2 text-3xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-100">
-              {numberFormatter.format(card.value)}
+              <AnimatedNumber
+                value={card.value}
+                delay={index * SUMMARY_STAGGER_MS}
+              />
             </p>
           </Card>
         ))}

@@ -1,5 +1,7 @@
+import type { Database } from "sql.js";
 import type { BreakdownEntry, CatalogStats } from "@/lib/catalog";
 import { Card, CardDescription } from "@/components/ui/card";
+import PresetCharts from "@/components/charts/preset-charts";
 import ActivitySummary from "./activity-summary";
 import AnimatedNumber from "./animated-number";
 import BreakdownTable from "./breakdown-table";
@@ -32,11 +34,13 @@ function limitBreakdown(entries: BreakdownEntry[]): BreakdownEntry[] {
 }
 
 interface StatsDashboardProps {
+  db: Database;
   fileName: string;
   stats: CatalogStats;
 }
 
 export default function StatsDashboard({
+  db,
   fileName,
   stats,
 }: StatsDashboardProps) {
@@ -93,6 +97,8 @@ export default function StatsDashboard({
       </div>
 
       <ActivitySummary activity={stats.activity} />
+
+      <PresetCharts db={db} />
     </div>
   );
 }

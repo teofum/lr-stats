@@ -41,8 +41,8 @@ export default function CatalogStatsApp() {
 
       {status === "error" && error && <Alert>{error}</Alert>}
 
-      {status === "ready" && stats && (
-        <StatsDashboard fileName={fileName} stats={stats} />
+      {status === "ready" && db && stats && (
+        <StatsDashboard db={db} fileName={fileName} stats={stats} />
       )}
     </div>
   );

@@ -17,18 +17,11 @@ import {
 } from "recharts";
 import type { ChartData } from "@/lib/catalog";
 
-const CHART_COLORS = [
-  "var(--color-accent-600)",
-  "var(--color-amber-500)",
-  "var(--color-emerald-500)",
-  "var(--color-rose-500)",
-  "var(--color-sky-500)",
-  "var(--color-violet-500)",
-  "var(--color-orange-500)",
-  "var(--color-teal-500)",
-  "var(--color-pink-500)",
-  "var(--color-indigo-400)",
-];
+const CHART_COLOR_COUNT = 33;
+const CHART_COLORS = Array.from(
+  { length: CHART_COLOR_COUNT },
+  (_, index) => `var(--chart-series-${index + 1})`,
+);
 
 interface TooltipEntry {
   name?: string | number;

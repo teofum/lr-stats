@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useRouter } from "next/navigation";
 import type { Database } from "sql.js";
 import {
   buildChartData,
@@ -10,7 +11,9 @@ import {
   type FilterSet,
   type StatsQuery,
 } from "@/lib/catalog";
+import { useQueryStore } from "@/stores/query-store";
 import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import StatsChart from "./stats-chart";
@@ -140,6 +143,9 @@ interface PresetChartCardProps {
 }
 
 function PresetChartCard({ db, preset }: PresetChartCardProps) {
+  const router = useRouter();
+  const openQuery = useQueryStore((state) => state.openQuery);
+
   const evaluation = useMemo(() => {
     try {
       const plan = compileStatsQuery(preset.query, preset.filterSet);
@@ -158,10 +164,23 @@ function PresetChartCard({ db, preset }: PresetChartCardProps) {
   const { chartData, error } = evaluation;
   const isEmpty = chartData !== null && chartData.data.length === 0;
 
+  function handleShowMore() {
+    openQuery(preset.query, preset.filterSet);
+    router.push("/charts");
+  }
+
   return (
     <Card>
-      <header className="mb-4">
+      <header className="mb-4 flex items-center justify-between gap-3">
         <CardTitle>{preset.title}</CardTitle>
+        <Button
+          variant="ghost"
+          size="xs"
+          className="shrink-0"
+          onClick={handleShowMore}
+        >
+          Show more
+        </Button>
       </header>
 
       {error ? (

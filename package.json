@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@internationalized/date": "^3.12.4",
+    "@vercel/analytics": "^2.0.1",
     "classnames": "^2.5.1",
     "html-to-image": "^2.3.105",
     "lucide-react": "^1.96.0",

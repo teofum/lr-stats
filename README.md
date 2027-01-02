@@ -1,10 +1,18 @@
 # LR Stats
 
-Live website: [lr-stats.vercel.app](https://lr-stats.vercel.app)
+[lr-stats.vercel.app](https://lr-stats.vercel.app)
+
+<img width="2472" height="2376" alt="image" src="https://github.com/user-attachments/assets/a3d6f46a-6722-435e-ad60-da7a76b1dbd1" />
 
 A web app for viewing statistics from a Lightroom Classic catalog. It loads a
 `.lrcat` file in the browser using `sql.js` and displays metadata charts and
 tables. Catalog files are processed locally and are not uploaded anywhere.
+
+### Developer note/LLM disclaimer
+
+This app was a quick experiment and written entirely by an AI coding agent; from reverse engineering the SQL schema of Lightroom catalogs to actually building the app itself. So if you go looking in the code fair warning, here be slop. I barely looked at it myself. This disclaimer and the screenshot above are the full extent of my direct involvement in this little project, beyond prodding the model to arrive at a working app, testing the functionality and pestering the clanker until the ui looked reasonably nice.
+
+In case you're wondering, this was built with OpenCode running DeepSeek Flash, a total token cost of $1.75, and about a day's worth of poking the LLM. Not bad for like, half the price of a burger.
 
 ## Building
 
